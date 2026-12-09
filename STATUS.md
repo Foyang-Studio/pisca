@@ -34,6 +34,7 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - 2026-12-09 — Plantages et analytics : **option (a)**. Aucun service tiers avant M7 ; journal de plantage local joint à la sauvegarde ; Sentry UE avec consentement au lancement public.
 - 2026-12-09 — Essai gratuit : **30 jours du palier Ferme, activés par un code gratuit** (à intégrer au PRD).
 - 2026-12-09 — Licence d'Audrey : **licence Ferme offerte sans limite de durée**, en échange de son accord pour publier un cas chiffré.
+- 2026-12-09 — Prototype : **source d'inspiration, pas plafond**. Pisca doit dépasser le prototype en design (navigation actuelle, Material 3 Expressive) et en fonctions → `docs/01-spec/innovations.md`.
 
 ## Métriques (si lancé)
 - Non lancé.

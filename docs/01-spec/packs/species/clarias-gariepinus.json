@@ -1,0 +1,1107 @@
+{
+  "packType": "SpeciesPack",
+  "id": "clarias-gariepinus",
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "updated": "2026-12-09",
+  "status": "complete",
+  "names": {
+    "fr": "Silure africain (Clarias)",
+    "en": "African catfish (Clarias)",
+    "latin": "Clarias gariepinus"
+  },
+  "sources": {
+    "fao_t9": {
+      "title": "FAO AFFRIS, Table 9 : ration journalière recommandée du silure (Hogendoorn et al. 1983 ; Hecht, Uys & Britz 1988)",
+      "url": "https://www.fao.org/fileadmin/user_upload/affris/docs/North_African_Catfish/English/table_9.htm",
+      "consulted": "2026-12-09"
+    },
+    "hecht2013": {
+      "title": "Hecht T. 2013, FAO Fisheries Technical Paper 583, p. 463-479",
+      "url": "https://www.fao.org/fi/static-media/FI/CDrom/T583/root/17.pdf",
+      "consulted": "2026-12-09"
+    },
+    "oladele2025": {
+      "title": "Oladele O. O. 2025, Catfish farming: avoiding pitfalls (Soy Excellence)",
+      "url": "https://soyexcellence.org/wp-content/uploads/2025/07/Catfish-Farming-1.pdf",
+      "consulted": "2026-12-09"
+    },
+    "coppens2023": {
+      "title": "Alltech Coppens, Catfish 2022-2023",
+      "url": "https://www.alltechcoppens.com/uploads/EN-CATFISH-2023_2023-02-02-122952_fnjy.pdf?v=1675340992",
+      "consulted": "2026-12-09"
+    },
+    "jauncey2007": {
+      "title": "Jauncey, Sorensen & Areola 2007, A short handbook - catfish feed for Nigeria",
+      "url": "https://www.aquafeed.com/documents/15/1221089997_1.pdf",
+      "consulted": "2026-12-09"
+    },
+    "fao_ac182e": {
+      "title": "FAO AC182E, Mass production of fry and fingerlings of the African catfish, Table 3.II",
+      "url": "https://www.fao.org/4/ac182e/AC182E03.htm",
+      "consulted": "2026-12-09"
+    },
+    "fao_ac378e": {
+      "title": "FAO AC378E, Manual on seed production of African catfish, Appendix 4",
+      "url": "https://www.fao.org/4/AC378E/AC378E12.htm",
+      "consulted": "2026-12-09"
+    },
+    "areola2024": {
+      "title": "Areola et al. 2024, Managing fish diseases of Clarias gariepinus in aquaculture in Nigeria, Table 1",
+      "url": "https://kosmospublishers.com/wp-content/uploads/2024/01/Managing-Fish-Diseases-of-Clarias-Gariepinus-in-Aquaculture-in-Nigeria.pdf",
+      "consulted": "2026-12-09"
+    },
+    "fishsite_casi": {
+      "title": "The Fish Site, fiche FAO CASI North African catfish",
+      "url": "https://thefishsite.com/articles/cultured-aquatic-species-north-african-catfish",
+      "consulted": "2026-12-09"
+    },
+    "orisasona2018": {
+      "title": "Orisasona et al. 2018, effet du jeûne avant abattage",
+      "url": "https://journals.ui.edu.ng/index.php/tapi/article/download/1727/1388/4676",
+      "consulted": "2026-12-09"
+    },
+    "koffi2007": {
+      "title": "Koffi K. E. 2007, thèse EISMV n° 7, Dakar",
+      "url": "https://beep.ird.fr/collect/eismv/index/assoc/TD07-7.dir/TD07-7.pdf",
+      "consulted": "2026-12-09"
+    },
+    "mwangi_was": {
+      "title": "Mwangi, Jumbe & Ngugi, résumé WAS sur la fréquence de tri",
+      "url": "https://www.was.org/MeetingAbstracts/ShowAbstract/47140",
+      "consulted": "2026-12-09"
+    },
+    "aquafarm_cm": {
+      "title": "Aquafarm Cameroun, alevins et silures",
+      "url": "https://aquafarmcameroun.cm/alevins.html",
+      "consulted": "2026-12-09"
+    },
+    "researchA": {
+      "title": "Recherche A de Pisca (zootechnie), docs/00-origine/research/A-zootechnie-clarias.md",
+      "url": "docs/00-origine/research/A-zootechnie-clarias.md",
+      "consulted": "2026-12-09"
+    },
+    "researchC": {
+      "title": "Recherche C de Pisca (finances), docs/00-origine/research/C-finances-ventes.md",
+      "url": "docs/00-origine/research/C-finances-ventes.md",
+      "consulted": "2026-12-09"
+    }
+  },
+  "ration": {
+    "formula": "R_jour_kg = biomasse_kg × pct(W,T)/100 × k_appetit ; R_repas = R_jour / nbRepas(W)",
+    "faoTable": {
+      "source": "fao_t9",
+      "status": "SOURCED",
+      "unit": "% biomasse / jour",
+      "interpolation": "bilinéaire ; points d'appui = milieux de classe de poids ; hors bornes : valeur de bord",
+      "weightAnchorsG": [
+        5.5,
+        17.5,
+        37.5,
+        75,
+        200,
+        550
+      ],
+      "weightClassesG": [
+        [
+          1,
+          10
+        ],
+        [
+          10,
+          25
+        ],
+        [
+          25,
+          50
+        ],
+        [
+          50,
+          100
+        ],
+        [
+          100,
+          300
+        ],
+        [
+          300,
+          800
+        ]
+      ],
+      "temperaturesC": [
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32
+      ],
+      "pct": [
+        [
+          1.0,
+          0.6,
+          0.4,
+          0.3,
+          0.2,
+          0.2
+        ],
+        [
+          3.0,
+          1.6,
+          1.0,
+          0.8,
+          0.6,
+          0.5
+        ],
+        [
+          5.0,
+          3.0,
+          2.0,
+          1.5,
+          1.2,
+          1.0
+        ],
+        [
+          6.8,
+          4.5,
+          3.0,
+          2.4,
+          2.0,
+          1.7
+        ],
+        [
+          8.1,
+          6.0,
+          4.0,
+          3.0,
+          2.5,
+          2.2
+        ],
+        [
+          9.5,
+          6.6,
+          5.1,
+          3.6,
+          3.2,
+          2.8
+        ],
+        [
+          10.0,
+          7.0,
+          5.5,
+          4.0,
+          3.5,
+          3.1
+        ],
+        [
+          9.8,
+          6.8,
+          5.3,
+          3.7,
+          3.2,
+          2.9
+        ],
+        [
+          9.5,
+          6.5,
+          5.0,
+          3.5,
+          3.0,
+          2.8
+        ]
+      ]
+    },
+    "above800g": {
+      "source": "oladele2025",
+      "status": "SOURCED",
+      "note": "Au-delà de 800 g, la table FAO s'arrête : table Oladele, sans précision de température (A §0.2).",
+      "bands": [
+        {
+          "fromG": 800,
+          "toG": 1000,
+          "pctMin": 1.4,
+          "pctMax": 1.6
+        },
+        {
+          "fromG": 1000,
+          "toG": 1500,
+          "pctMin": 1.2,
+          "pctMax": 1.4
+        }
+      ],
+      "useValue": "milieu de la fourchette",
+      "clampAboveG": {
+        "value": 2000,
+        "unit": "g",
+        "source": "researchA",
+        "status": "HYPOTHESIS",
+        "confidence": "medium",
+        "editable": true,
+        "note": "Au-delà, plafond de la dernière classe et avertissement « hors table »"
+      }
+    },
+    "temperature": {
+      "maxTableC": 32,
+      "alertAboveC": 32,
+      "veryReducedAtOrBelowC": 16,
+      "source": "researchA",
+      "status": "SOURCED",
+      "note": "A §0.2 : au-dessus de 32 °C, ligne 32 °C et alerte ; à 16 °C ou moins, « alimentation très réduite »"
+    },
+    "appetite": {
+      "kDefault": {
+        "value": 1.0,
+        "source": "jauncey2007",
+        "status": "SOURCED"
+      },
+      "kEconomy": {
+        "value": 0.75,
+        "source": "jauncey2007:p14",
+        "status": "SOURCED",
+        "note": "« feeding rate should be around 75% of the maximal (satiation) level »"
+      },
+      "stepUpAfterTwoEmptyMeals": {
+        "value": 1.1,
+        "source": "researchA",
+        "status": "HYPOTHESIS",
+        "confidence": "medium",
+        "editable": true
+      },
+      "stepDownOnLeftover": {
+        "value": 0.9,
+        "source": "researchA",
+        "status": "HYPOTHESIS",
+        "confidence": "medium",
+        "editable": true
+      },
+      "refusalNextDayFactor": {
+        "value": 0.5,
+        "source": "researchA",
+        "status": "HYPOTHESIS",
+        "confidence": "medium",
+        "editable": true
+      },
+      "kMin": {
+        "value": 0.5,
+        "source": "researchA",
+        "status": "HYPOTHESIS",
+        "confidence": "low",
+        "editable": true,
+        "note": "Borne de sécurité ajoutée en phase 1"
+      },
+      "kMax": {
+        "value": 1.2,
+        "source": "researchA",
+        "status": "HYPOTHESIS",
+        "confidence": "low",
+        "editable": true,
+        "note": "Borne de sécurité ajoutée en phase 1"
+      },
+      "mealDurationMin": {
+        "value": 20,
+        "source": "jauncey2007:p14",
+        "status": "SOURCED"
+      }
+    }
+  },
+  "feedingTable": {
+    "source": "oladele2025",
+    "status": "SOURCED",
+    "note": "Table de terrain, sans température. Colonnes protéines : raccord de Hecht 2013, Coppens et NAERLS (HYPOTHÈSE de découpage, confiance moyenne). Sert au granulé, aux protéines et au contrôle de cohérence ; la ration vient de la table FAO jusqu'à 800 g. La colonne « meals » reproduit la source A §0.3b ; le nombre de repas appliqué vient de « meals.rule ».",
+    "rows": [
+      {
+        "fromG": 1,
+        "toG": 2,
+        "pctMin": 12.0,
+        "pctMax": 15.0,
+        "pelletMm": "0.9-1.3",
+        "proteinPct": "54-56",
+        "meals": "6"
+      },
+      {
+        "fromG": 2,
+        "toG": 5,
+        "pctMin": 9.5,
+        "pctMax": 12.0,
+        "pelletMm": "1.3-1.8",
+        "proteinPct": "54-56",
+        "meals": "6"
+      },
+      {
+        "fromG": 5,
+        "toG": 10,
+        "pctMin": 7.5,
+        "pctMax": 9.5,
+        "pelletMm": "2",
+        "proteinPct": "50-54",
+        "meals": "5-6"
+      },
+      {
+        "fromG": 10,
+        "toG": 30,
+        "pctMin": 5.5,
+        "pctMax": 7.5,
+        "pelletMm": "2",
+        "proteinPct": "45-50",
+        "meals": "4-5"
+      },
+      {
+        "fromG": 30,
+        "toG": 50,
+        "pctMin": 4.5,
+        "pctMax": 5.5,
+        "pelletMm": "3",
+        "proteinPct": "42-48",
+        "meals": "3-4"
+      },
+      {
+        "fromG": 50,
+        "toG": 70,
+        "pctMin": 4.0,
+        "pctMax": 4.5,
+        "pelletMm": "3",
+        "proteinPct": "42-48",
+        "meals": "3-4"
+      },
+      {
+        "fromG": 70,
+        "toG": 100,
+        "pctMin": 3.5,
+        "pctMax": 4.0,
+        "pelletMm": "4.5",
+        "proteinPct": "42",
+        "meals": "3"
+      },
+      {
+        "fromG": 100,
+        "toG": 200,
+        "pctMin": 3.0,
+        "pctMax": 3.5,
+        "pelletMm": "4.5",
+        "proteinPct": "38-42",
+        "meals": "2-3"
+      },
+      {
+        "fromG": 200,
+        "toG": 300,
+        "pctMin": 2.6,
+        "pctMax": 3.0,
+        "pelletMm": "6",
+        "proteinPct": "35-42",
+        "meals": "2"
+      },
+      {
+        "fromG": 300,
+        "toG": 400,
+        "pctMin": 2.3,
+        "pctMax": 2.6,
+        "pelletMm": "6",
+        "proteinPct": "35-42",
+        "meals": "2"
+      },
+      {
+        "fromG": 400,
+        "toG": 500,
+        "pctMin": 2.1,
+        "pctMax": 2.3,
+        "pelletMm": "6",
+        "proteinPct": "35-42",
+        "meals": "2"
+      },
+      {
+        "fromG": 500,
+        "toG": 600,
+        "pctMin": 1.9,
+        "pctMax": 2.1,
+        "pelletMm": "6",
+        "proteinPct": "35-42",
+        "meals": "2"
+      },
+      {
+        "fromG": 600,
+        "toG": 800,
+        "pctMin": 1.6,
+        "pctMax": 1.9,
+        "pelletMm": "6",
+        "proteinPct": "35-42",
+        "meals": "2"
+      },
+      {
+        "fromG": 800,
+        "toG": 1000,
+        "pctMin": 1.4,
+        "pctMax": 1.6,
+        "pelletMm": "6",
+        "proteinPct": "35-42",
+        "meals": "1-2"
+      },
+      {
+        "fromG": 1000,
+        "toG": 1500,
+        "pctMin": 1.2,
+        "pctMax": 1.4,
+        "pelletMm": "6",
+        "proteinPct": "35-42",
+        "meals": "1-2"
+      }
+    ]
+  },
+  "meals": {
+    "rule": [
+      {
+        "belowG": 10,
+        "meals": 6
+      },
+      {
+        "belowG": 100,
+        "meals": 4
+      },
+      {
+        "belowG": 800,
+        "meals": 2
+      },
+      {
+        "belowG": null,
+        "meals": 1
+      }
+    ],
+    "source": "researchA",
+    "status": "HYPOTHESIS",
+    "confidence": "medium",
+    "editable": true,
+    "note": "A §0.5 : > 100 g → 2 repas, > 800 g → 1 repas (Jauncey 2007) ; < 10 g → 6 repas (Coppens) ; seuil de 10 à 100 g à 4 repas = raccord HYPOTHÈSE",
+    "intensiveDensityFishPerM3": {
+      "value": 100,
+      "mealsWhenIntensive": 5,
+      "source": "hecht2013:p464",
+      "status": "SOURCED"
+    },
+    "defaultTimes": {
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "Dernier repas tardif : l'espèce mange surtout la nuit (≈ 70 %, The Fish Site). 6 repas : Coppens",
+      "1": [
+        "08:00"
+      ],
+      "2": [
+        "08:00",
+        "17:30"
+      ],
+      "3": [
+        "08:00",
+        "13:00",
+        "18:00"
+      ],
+      "4": [
+        "08:00",
+        "12:00",
+        "16:00",
+        "20:00"
+      ],
+      "5": [
+        "08:00",
+        "11:00",
+        "14:00",
+        "17:00",
+        "20:00"
+      ],
+      "6": [
+        "08:00",
+        "11:00",
+        "14:00",
+        "17:00",
+        "20:00",
+        "23:00"
+      ]
+    }
+  },
+  "pellets": {
+    "source": "coppens2023",
+    "status": "SOURCED",
+    "note": "Granulés Coppens selon le poids, à 26-28 °C. Lookup : plus grand seuil ≤ W",
+    "byMinWeightG": [
+      {
+        "fromG": 0,
+        "mm": 1.5
+      },
+      {
+        "fromG": 13,
+        "mm": 2.0
+      },
+      {
+        "fromG": 58,
+        "mm": 3.0
+      },
+      {
+        "fromG": 184,
+        "mm": 4.5
+      },
+      {
+        "fromG": 441,
+        "mm": 6.0
+      }
+    ]
+  },
+  "growth": {
+    "interpolation": "W(t) = W1 × exp(SGR × (t − t1)/100), SGR = 100 × (ln W2 − ln W1)/(t2 − t1) (Koffi 2007)",
+    "interpolationSource": "koffi2007",
+    "defaultCurve": "field",
+    "curves": {
+      "field": {
+        "label": {
+          "fr": "Courbe terrain (bacs, Nigeria)",
+          "en": "Field curve (tanks, Nigeria)"
+        },
+        "source": "oladele2025",
+        "status": "SOURCED",
+        "startWeightG": 6,
+        "points": [
+          [
+            0,
+            6
+          ],
+          [
+            14,
+            22
+          ],
+          [
+            28,
+            55
+          ],
+          [
+            42,
+            90
+          ],
+          [
+            56,
+            184
+          ],
+          [
+            70,
+            230
+          ],
+          [
+            84,
+            311
+          ],
+          [
+            98,
+            425
+          ],
+          [
+            112,
+            513
+          ],
+          [
+            126,
+            605
+          ],
+          [
+            140,
+            672
+          ],
+          [
+            154,
+            744
+          ],
+          [
+            168,
+            895
+          ]
+        ],
+        "pointsUnit": "[jour, g]"
+      },
+      "optimal": {
+        "label": {
+          "fr": "Courbe optimale (RAS 26-28 °C)",
+          "en": "Optimal curve (RAS 26-28 °C)"
+        },
+        "source": "coppens2023",
+        "status": "SOURCED",
+        "note": "Alignement de la colonne %PV/j : HYPOTHÈSE de confiance moyenne (A §0.4) ; seuls les poids sont utilisés ici",
+        "startWeightG": 10,
+        "points": [
+          [
+            0,
+            10
+          ],
+          [
+            7,
+            19
+          ],
+          [
+            14,
+            35
+          ],
+          [
+            21,
+            58
+          ],
+          [
+            28,
+            90
+          ],
+          [
+            35,
+            132
+          ],
+          [
+            42,
+            184
+          ],
+          [
+            49,
+            242
+          ],
+          [
+            56,
+            305
+          ],
+          [
+            63,
+            372
+          ],
+          [
+            70,
+            441
+          ],
+          [
+            77,
+            514
+          ],
+          [
+            84,
+            589
+          ],
+          [
+            91,
+            669
+          ],
+          [
+            98,
+            754
+          ],
+          [
+            105,
+            845
+          ],
+          [
+            112,
+            940
+          ],
+          [
+            119,
+            1040
+          ]
+        ],
+        "pointsUnit": "[jour, g]"
+      }
+    },
+    "recalibration": "Une pesée remplace W(t) au jour de la pesée ; la suite de la courbe est décalée dans le temps (même SGR, à partir du poids mesuré)",
+    "cameroonNote": {
+      "value": "field",
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "note": "Eau souvent sous 26 °C la nuit au Cameroun forestier : croissance plus proche de la courbe terrain"
+    }
+  },
+  "fcr": {
+    "formula": "IC = aliment distribué / (B_fin − B_début + B_morts_retirés + B_vendue)",
+    "good": {
+      "value": 1.2,
+      "comparison": "<=",
+      "source": "hecht2013:p464",
+      "status": "SOURCED"
+    },
+    "bad": {
+      "value": 1.6,
+      "comparison": ">",
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "Haut de la fourchette 1,1-1,6 en bacs (Hecht 2013, p. 474)"
+    },
+    "target": {
+      "value": 1.2,
+      "source": "hecht2013:p464",
+      "status": "SOURCED"
+    }
+  },
+  "density": {
+    "maxKgPerM3Static": {
+      "value": 40,
+      "unit": "kg/m3",
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "Bac sans aération, renouvelé 1 à 2 fois par semaine ; haut de la fourchette du bac béton nigérian (A §0.8)"
+    },
+    "maxKgPerM3DailyRenewal": {
+      "value": 100,
+      "unit": "kg/m3",
+      "source": "hecht2013:p474",
+      "status": "HYPOTHESIS",
+      "confidence": "low",
+      "editable": true,
+      "note": "Bas de 100-385 kg/m³ en intensif ; choix prudent"
+    },
+    "intensiveTankFishPerM3": {
+      "min": 150,
+      "max": 400,
+      "source": "hecht2013:p474",
+      "status": "SOURCED"
+    }
+  },
+  "mortality": {
+    "defaultDailyRate": {
+      "value": 0.0005,
+      "unit": "fraction/jour",
+      "source": "researchA",
+      "status": "CALCULATED",
+      "note": "1 − 0,90^(1/200) ≈ 0,05 %/j ; 10 % de mortalité prévue (Hecht 2013, p. 472)"
+    },
+    "normalBelowDailyPct": {
+      "value": 0.1,
+      "unit": "%/jour",
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true
+    },
+    "alertAboveDailyPct": {
+      "value": 0.5,
+      "unit": "%/jour",
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true
+    },
+    "alertAboveDeadPerDayPer300": {
+      "value": 3,
+      "unit": "morts/jour pour 300",
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true
+    },
+    "crisisAboveDailyPct": {
+      "value": 2.0,
+      "unit": "%/jour",
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true
+    },
+    "causes": [
+      "unknown",
+      "water",
+      "disease",
+      "cannibalism",
+      "handling",
+      "predator",
+      "theft_suspected",
+      "other"
+    ]
+  },
+  "water": {
+    "defaultTempC": {
+      "value": 26,
+      "unit": "°C",
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "Cameroun forestier, à remplacer par la mesure d'Audrey"
+    },
+    "thresholds": {
+      "source": "fao_ac182e",
+      "status": "SOURCED",
+      "note": "Les seuils d'alerte de la température et du pH sont des HYPOTHÈSES (confiance moyenne) déduites de la table FAO 9 (A §0.9)",
+      "temperatureC": {
+        "optimal": [
+          26,
+          28
+        ],
+        "alertBelow": 24,
+        "alertAbove": 30,
+        "criticalBelow": 20,
+        "criticalAbove": 32
+      },
+      "oxygenMgL": {
+        "optimalMin": 3,
+        "alertBelow": 3,
+        "criticalBelow": 0.5
+      },
+      "ph": {
+        "optimal": [
+          6,
+          9
+        ],
+        "alertBelow": 6.5,
+        "alertAbove": 8.5,
+        "criticalBelow": 6,
+        "criticalAbove": 9
+      },
+      "nh3MgL": {
+        "optimalMax": 0.1,
+        "alertAbove": 0.1,
+        "criticalAbove": 1.0
+      },
+      "no2MgL": {
+        "optimalMax": 0.5,
+        "alertAbove": 0.5,
+        "criticalAbove": 1.0
+      },
+      "no3MgL": {
+        "optimalMax": 100,
+        "alertAbove": 100
+      },
+      "co2MgL": {
+        "optimal": 6,
+        "alertAbove": 10,
+        "criticalAbove": 15
+      }
+    },
+    "observationRule": {
+      "trigger": [
+        "smell:putrid",
+        "color:black",
+        "foam:persistent"
+      ],
+      "action": {
+        "renewPctMin": 30,
+        "renewPctMax": 50,
+        "rationFactor": 0.5,
+        "durationH": 24
+      },
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true
+    },
+    "renewalDefaultPerWeek": {
+      "value": 2,
+      "source": "fishsite_casi",
+      "status": "SOURCED",
+      "note": "Bac béton au Nigeria : 1 à 2 fois par semaine"
+    },
+    "reserveVolumePct": {
+      "value": 30,
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "low",
+      "editable": true
+    }
+  },
+  "health": {
+    "disclaimer": {
+      "fr": "Aide à la décision. Au-delà du sel, demande l'avis d'un vétérinaire.",
+      "en": "Decision support only. Beyond salt, ask a veterinarian."
+    },
+    "saltBaths": {
+      "source": "areola2024",
+      "status": "SOURCED",
+      "preparation": "1 kg dans 50 L = 2 % ; 750 g dans 50 L = 1,5 % ; 500 g dans 50 L = 1 %",
+      "byStage": [
+        {
+          "stage": "adult",
+          "concentrationPct": 2.0,
+          "durationMin": [
+            60,
+            60
+          ],
+          "days": 3,
+          "use": "bactéries"
+        },
+        {
+          "stage": "juvenile",
+          "concentrationPct": 2.0,
+          "durationMin": [
+            30,
+            40
+          ],
+          "days": 3,
+          "use": "bactéries"
+        },
+        {
+          "stage": "fingerling",
+          "concentrationPct": 1.5,
+          "durationMin": [
+            20,
+            30
+          ],
+          "days": 3,
+          "use": "bactéries ; prévention tous les 3-4 jours"
+        },
+        {
+          "stage": "fry",
+          "concentrationPct": 1.5,
+          "durationMin": [
+            2,
+            5
+          ],
+          "days": 3,
+          "use": "seulement si malades"
+        }
+      ],
+      "warning": {
+        "fr": "Teste d'abord sur 3 poissons : certains alevins ne supportent pas 1 %.",
+        "en": "Test on 3 fish first: some fingerlings cannot tolerate 1%."
+      },
+      "defaultDrumLitres": {
+        "value": 200,
+        "source": "researchA",
+        "status": "HYPOTHESIS",
+        "confidence": "high",
+        "editable": true,
+        "note": "Exemple de 05 §4.F : bain en fût de 200 L"
+      }
+    },
+    "blacklist": {
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "high",
+      "note": "Interdits chez les animaux destinés à la consommation dans de nombreux pays, dont l'UE. Statut au Cameroun non vérifié. Jamais proposés par l'app (annexe §3.4)",
+      "terms": [
+        "vert de malachite",
+        "malachite green",
+        "furazolidone",
+        "chloramphénicol",
+        "chloramphenicol",
+        "antibiotique",
+        "antibiotic",
+        "nitrofurane",
+        "nitrofuran"
+      ]
+    },
+    "excludedFromMvp": {
+      "terms": [
+        "formol",
+        "formaldéhyde"
+      ],
+      "note": "Sourcé (FAO AC378E) mais manipulation dangereuse : non proposé en MVP, renvoi vers un vétérinaire"
+    },
+    "signs": {
+      "source": "fao_ac378e",
+      "status": "SOURCED",
+      "note": "Contenu du guide signes → causes → gestes (A §4.1), rédigé en phase 2 avec les pictogrammes",
+      "items": [
+        "swollen_belly",
+        "white_spots_mouth",
+        "cottony_tufts",
+        "cracked_skull",
+        "vertical_at_surface",
+        "pale_color",
+        "frayed_fins",
+        "yellowing",
+        "refuses_feed",
+        "gasping_unusual"
+      ]
+    }
+  },
+  "sorting": {
+    "reminderEveryDaysBelow50g": {
+      "value": 14,
+      "source": "mwangi_was",
+      "status": "SOURCED"
+    },
+    "reminderEveryDaysAbove50g": {
+      "value": 28,
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true
+    },
+    "cvAlertPct": {
+      "value": 30,
+      "source": "koffi2007",
+      "status": "SOURCED",
+      "note": "Croissance dite homogène sous 30 % de CV"
+    },
+    "maxOverMeanAlert": {
+      "value": 2.0,
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true
+    }
+  },
+  "sampling": {
+    "reminderDays": {
+      "value": 10,
+      "source": "hecht2013:p474",
+      "status": "SOURCED",
+      "note": "Pesée chaque semaine ou tous les 10 jours"
+    },
+    "defaultSampleSize": {
+      "value": 10,
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "high",
+      "editable": true
+    }
+  },
+  "stocking": {
+    "defaultWeightG": {
+      "value": 10,
+      "source": "aquafarm_cm",
+      "status": "SOURCED",
+      "note": "Calibres vendus au Cameroun : 5 g et 10 g"
+    },
+    "minRecommendedG": {
+      "value": 6,
+      "source": "hecht2013:p472",
+      "status": "SOURCED",
+      "note": "Ne pas mettre en grossissement sous environ 6 g ; préférer environ 15 g"
+    },
+    "expectedSurvival": {
+      "value": 0.9,
+      "source": "hecht2013:p472",
+      "status": "SOURCED"
+    }
+  },
+  "harvest": {
+    "fastHoursMin": {
+      "value": 24,
+      "source": "orisasona2018",
+      "status": "SOURCED"
+    },
+    "fastHoursMax": {
+      "value": 48,
+      "source": "orisasona2018",
+      "status": "SOURCED",
+      "note": "« not more than 48 hours prior to slaughter »"
+    },
+    "defaultTargetWeightG": {
+      "value": 800,
+      "source": "researchC",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "C §1.2 : 0,8 kg, FAO 800 g en 6-7 mois. Marché camerounais : de 400 g (rural) à 500 g (Aquafarm)"
+    },
+    "smokedYield": {
+      "value": 0.4,
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "30 à 55 % du poids frais"
+    },
+    "grilledLoss": {
+      "value": 0.3,
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "low",
+      "editable": true
+    }
+  }
+}
