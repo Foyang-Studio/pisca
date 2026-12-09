@@ -29,6 +29,7 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - 2026-12-09 : golden tests G7 recalculés avec le barème officiel (300 poissons, base : +8 374 F, 2 261 F/kg). Le modèle de coût est validé : avec l'IGS de la recherche C, il retrouve exactement ses six comptes types.
 - 2026-12-09 : retour sur GitHub (ADR-003) : dépôt privé https://github.com/Foyang-Studio/pisca créé, `main` poussé ; historique réécrit au nom de Foyang Studio.
 - **Phase 1 close.**
+- 2026-12-09 : équipe à trois sessions en place (`docs/equipe.md`) et cockpit en panneau. Relecture de la phase 1 par la Revue : 1 bloquant (PRD en retard sur G7), 13 à corriger, 14 remarques → lot « corrections phase 1 » confié à Dev, après la PR de la phase 2.
 
 ## Prochaines étapes
 - Reportées de la phase 1 : instruire l'écart de survie à 70 % (G7) ; intégrer les réponses d'Audrey aux valeurs par défaut.
