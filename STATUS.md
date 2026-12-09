@@ -28,11 +28,13 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 
 ## Blocages / décisions attendues du fondateur
 - **Action** : transmettre `docs/01-spec/recueil-audrey.md` à Audrey (appel de 20 min ou réponses vocales WhatsApp) et rapporter ses réponses **avant le 2026-12-16**. Sans elles, les valeurs par défaut restent celles de la recherche (aliment à 1 300 F/kg, 26 °C, délai fournisseur de 2-3 jours).
-- **Action, en M1 (2026-12-24)** : installer et enregistrer le runner GitLab sur ton PC (procédure dans l'ADR-002) ; c'est toi qui génères et colles le jeton du runner.
+- **Action, maintenant** : créer l'organisation GitHub **`foyang-studio`** (github.com/account/organizations/new, palier Free). Je crée ensuite le dépôt privé `pisca` et je pousse `main`.
+- **Action, plus tard** : archiver ou supprimer la copie GitLab `foyangtech/android-projects/pisca` (elle n'est plus la référence).
 - Aucune décision ouverte.
 
 ## Décisions tranchées
-- 2026-12-09 — Hébergement du code et CI : **GitLab privé**, https://gitlab.com/foyangtech/android-projects/pisca (choix du fondateur), runner sur le PC du fondateur. Runner auto-hébergé sur le PC Windows pour les jobs lourds et le MSI ; runners Linux hébergés pour les contrôles légers ; runner Windows hébergé (bêta) en secours → ADR-002.
+- 2026-12-09 — Hébergement du code et CI : **GitHub privé `foyang-studio/pisca`** (le fondateur est revenu sur GitLab le jour même) ; GitHub Actions sur runners hébergés, plus le PC du fondateur pour les tests sur émulateur → ADR-003.
+- 2026-12-09 — Auteur des commits : **Foyang Studio** (noreply GitHub) ; seul co-auteur autorisé : Cyrille Foyang ; historique réécrit en ce sens. Runner auto-hébergé sur le PC Windows pour les jobs lourds et le MSI ; runners Linux hébergés pour les contrôles légers ; runner Windows hébergé (bêta) en secours → ADR-002.
 - 2026-12-09 — Plantages et analytics : **option (a)**. Aucun service tiers avant M7 ; journal de plantage local joint à la sauvegarde ; Sentry UE avec consentement au lancement public.
 - 2026-12-09 — Essai gratuit : **30 jours du palier Ferme, activés par un code gratuit** (à intégrer au PRD).
 - 2026-12-09 — Licence d'Audrey : **licence Ferme offerte sans limite de durée**, en échange de son accord pour publier un cas chiffré.

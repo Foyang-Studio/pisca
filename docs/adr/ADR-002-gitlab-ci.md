@@ -1,6 +1,6 @@
 # ADR-002 — Hébergement du code et intégration continue sur GitLab
 
-- **Statut** : accepté le 2026-12-09
+- **Statut** : **remplacé par l'ADR-003** le 2026-12-09 (retour sur GitHub, décision du fondateur). Accepté le 2026-12-09.
 - **Décideur** : le fondateur a choisi GitLab privé (décision du 2026-12-09, transmise par le Cockpit), contre la recommandation initiale, qui était GitHub. Cet ADR en tire les conséquences techniques.
 - **Remplace** : la mention de GitHub Actions dans l'ADR-001 §3.3 et dans la recherche D §5.
 
