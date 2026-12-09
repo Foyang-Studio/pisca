@@ -152,7 +152,7 @@ Mappage ton par ton (schéma à conteneurs de surface). Deux écarts assumés av
 
 ### 2.3 Contrastes vérifiés par calcul
 
-**88 paires, 0 échec**, en clair et en sombre (tableau complet : [`contrastes.md`](contrastes.md)). Ratio WCAG 2.x calculé sur les hexadécimaux livrés. Seuils :
+**92 paires, 0 échec**, en clair et en sombre (tableau complet : [`contrastes.md`](contrastes.md)). Ratio WCAG 2.x calculé sur les hexadécimaux livrés. Seuils :
 - **7:1** pour `onSurface` sur toutes les surfaces (chiffres critiques), et pour le texte sur conteneur coloré (`onPrimaryContainer`…), sauf l'erreur (4,5:1) ;
 - **4,5:1** pour le texte secondaire et le texte coloré ;
 - **3:1** pour les bordures interactives (`outline`) et les objets graphiques (eau du jumeau), WCAG 1.4.11.
@@ -268,4 +268,4 @@ Une animation hors de ce catalogue n'a rien à faire dans l'app.
 
 ## 8. Tokens de composants
 
-Dans `tokens.json` → `comp` : `feedButton` (56 dp, pilule, pressé `medium`, fait `extraLarge`), `quickEntry` (bouton 80 dp, entrées 56 dp), `advisorCard`, `taskRow` (72 dp), `costGauge` (12 dp), `figureRange` (bande à 28 % d'opacité), `floatingToolbar` (64 dp, à 16 dp du bas), `dayRibbon` (88 dp), `tankTwin`. Détail dans [`composants.md`](composants.md).
+Dans `tokens.json` → `comp` : `feedButton` (56 dp, pilule, pressé `medium`, fait `extraLarge`), `quickEntry` (bouton 80 dp, entrées 56 dp), `advisorCard`, `taskRow` (72 dp), `costGauge` (12 dp), `figureRange` (bande à 28 % d'opacité), `floatingToolbar` (64 dp, à 16 dp du bas), `dayRibbon` (108 dp, deux couloirs pour les événements à moins de 70 min), `tankTwin`. Détail dans [`composants.md`](composants.md).

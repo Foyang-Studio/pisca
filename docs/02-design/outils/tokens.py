@@ -282,6 +282,8 @@ def checks(scheme, domain):
         c.append((f'{d}.color', 'surfaceContainerHighest', AA_TEXT, f'texte {d} sur carte'))
         c.append((f'{d}.onColor', f'{d}.color', AA_TEXT, f'libellé sur pastille {d}'))
         c.append((f'{d}.onContainer', f'{d}.container', AAA, f'texte sur conteneur {d}'))
+    c.append(('onSurface', 'tertiaryContainer', AAA, 'ligne « maintenant » du ruban et des tâches'))
+    c.append(('onSurfaceVariant', 'tertiaryContainer', AA_TEXT, 'détail de la ligne « maintenant »'))
     c.append(('water.color', 'surface', NON_TEXT, 'niveau d\'eau du jumeau (objet graphique)'))
     c.append(('water.deep', 'water.band', NON_TEXT, 'limite de la fourchette sur le jumeau'))
     return c
@@ -348,6 +350,7 @@ def main():
               '| Mode | A | B | ΔE_ok |', '|---|---|---|---:|']
     for mode, na, a, nb, b, dist in separations:
         lines.append(f'| {mode} | `{na}` {a} | `{nb}` {b} | {dist:.3f} |')
+    export_css(tokens)
     (DESIGN / 'contrastes.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
     print(f'{len(rows)} paires vérifiées, {failures} échec(s)')
@@ -357,6 +360,62 @@ def main():
     for s in separations:
         print('séparation', s[0], s[1], s[3], f'{s[5]:.3f}')
     return 1 if failures else 0
+
+
+def spring_curve(damping, stiffness, samples=48):
+    """Courbe CSS `linear()` d'un ressort de masse 1, et sa durée d'établissement (ms).
+
+    Les maquettes HTML jouent ainsi les vrais tokens de mouvement, pas une courbe de Bézier
+    approchée : x(t) = 1 - e^(-ζω t)(cos ω_d t + ζω/ω_d sin ω_d t), et x(t) = 1 - e^(-ω t)(1 + ω t)
+    au cas critique (ζ = 1).
+    """
+    w0, z = math.sqrt(stiffness), damping
+
+    def x(t):
+        if z < 1:
+            wd = w0 * math.sqrt(1 - z * z)
+            return 1 - math.exp(-z * w0 * t) * (math.cos(wd * t) + z * w0 / wd * math.sin(wd * t))
+        return 1 - math.exp(-w0 * t) * (1 + w0 * t)
+
+    t, dt, settle = 0.0, 0.0005, 0.0
+    while t < 5:
+        if abs(1 - x(t)) > 0.002:
+            settle = t
+        t += dt
+    settle = max(settle, 0.05)
+    pts = ', '.join(f'{x(settle * i / samples):.4f}' for i in range(samples + 1))
+    return f'linear({pts})', round(settle * 1000)
+
+
+def export_css(tokens):
+    """directions/commun/tokens.css : les mêmes tokens, en variables CSS, pour les maquettes."""
+    def kebab(n):
+        return ''.join('-' + ch.lower() if ch.isupper() else ch for ch in n)
+    out = ['/* GÉNÉRÉ par docs/02-design/outils/tokens.py depuis tokens.json : ne pas modifier à la main. */']
+    for mode in ('light', 'dark'):
+        out.append(f'[data-theme="{mode}"] {{')
+        out.append(f'  color-scheme: {mode};')
+        for role, v in tokens['sys']['color'][mode].items():
+            out.append(f'  --c-{kebab(role)}: {v};')
+        for d, spec in tokens['sys']['domain'][mode].items():
+            for k, v in spec.items():
+                out.append(f'  --d-{d}-{kebab(k)}: {v};')
+        out.append(f'  --shadow: {"0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(16,40,38,.10)" if mode == "light" else "none"};')
+        out.append('}')
+    out.append(':root {')
+    for k, v in tokens['sys']['shape'].items():
+        if not k.startswith('$'):
+            out.append(f'  --shape-{kebab(k)}: {"999px" if k == "full" else str(v) + "px"};')
+    for k, v in tokens['sys']['spacing'].items():
+        out.append(f'  --sp-{k}: {v}px;')
+    for k, v in tokens['sys']['motion']['spring'].items():
+        curve, ms = spring_curve(v['damping'], v['stiffness'])
+        out.append(f'  --ease-{kebab(k)}: {curve};')
+        out.append(f'  --dur-{kebab(k)}: {ms}ms;')
+    out.append('}')
+    target = DESIGN / 'directions' / 'commun' / 'tokens.css'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text('\n'.join(out) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

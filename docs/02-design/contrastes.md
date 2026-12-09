@@ -3,7 +3,7 @@
 > GÉNÉRÉ par `docs/02-design/outils/tokens.py`. Ratio WCAG 2.x calculé sur les valeurs hexadécimales livrées.
 > Seuils : 4,5 texte (AA), 7 chiffres critiques et texte de carte (AAA), 3 objets graphiques et bordures (WCAG 1.4.11).
 
-**88 paires, 0 échec(s).**
+**92 paires, 0 échec(s).**
 
 | Mode | Premier plan | Fond | Ratio | Seuil | Verdict | Usage |
 |---|---|---|---:|---:|---|---|
@@ -49,6 +49,8 @@
 | light | `attention.color` #A13419 | `surfaceContainerHighest` #DAE5E3 | 5.40 | 4.5 | OK | texte attention sur carte |
 | light | `attention.onColor` #FFFFFF | `attention.color` #A13419 | 6.95 | 4.5 | OK | libellé sur pastille attention |
 | light | `attention.onContainer` #340D07 | `attention.container` #FADBD0 | 13.35 | 7 | OK | texte sur conteneur attention |
+| light | `onSurface` #151D1C | `tertiaryContainer` #FADBD0 | 13.16 | 7 | OK | ligne « maintenant » du ruban et des tâches |
+| light | `onSurfaceVariant` #3A4B48 | `tertiaryContainer` #FADBD0 | 7.07 | 4.5 | OK | détail de la ligne « maintenant » |
 | light | `water.color` #208883 | `surface` #F6FBFA | 4.09 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
 | light | `water.deep` #16514C | `water.band` #89D7D6 | 5.51 | 3 | OK | limite de la fourchette sur le jumeau |
 | dark | `onPrimary` #113834 | `primary` #89D7D6 | 7.78 | 4.5 | OK | libellé sur bouton plein |
@@ -93,6 +95,8 @@
 | dark | `attention.color` #F8B49D | `surfaceContainerHighest` #2E3735 | 7.00 | 4.5 | OK | texte attention sur carte |
 | dark | `attention.onColor` #57180D | `attention.color` #F8B49D | 7.79 | 4.5 | OK | libellé sur pastille attention |
 | dark | `attention.onContainer` #FADBD0 | `attention.container` #7C2412 | 7.61 | 7 | OK | texte sur conteneur attention |
+| dark | `onSurface` #DAE5E3 | `tertiaryContainer` #7C2412 | 7.69 | 7 | OK | ligne « maintenant » du ruban et des tâches |
+| dark | `onSurfaceVariant` #B8CBC8 | `tertiaryContainer` #7C2412 | 5.86 | 4.5 | OK | détail de la ligne « maintenant » |
 | dark | `water.color` #208883 | `surface` #0D1514 | 4.33 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
 | dark | `water.deep` #113834 | `water.band` #5ABEBC | 5.81 | 3 | OK | limite de la fourchette sur le jumeau |
 

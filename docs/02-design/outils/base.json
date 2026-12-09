@@ -75,7 +75,7 @@
     "costGauge": {"height": 12, "shape": "full", "marker": 3},
     "figureRange": {"bandOpacity": 0.28},
     "floatingToolbar": {"height": 64, "shape": "full", "offsetBottom": 16, "itemSize": 48},
-    "dayRibbon": {"height": 88, "nowMarker": 2},
+    "dayRibbon": {"height": 108, "event": 32, "lanes": 2, "laneGapMinutes": 70, "nowMarker": 2},
     "tankTwin": {"shape": "extraLarge", "aspect": 1.6}
   }
 }
