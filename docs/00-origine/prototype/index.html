@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pisca prototype</title>
+<meta name="claude:search" content="Prototype cliquable de Pisca, une app de gestion d'élevage de poissons (silures en bacs) : ration du jour, jumeau du bac, ventes avec reçu, stock d'aliment, finances et conseiller. On navigue entre les écrans d'un téléphone ou d'une vue ordinateur. Style Material 3 aux couleurs d'eau profonde et de latérite. Données d'exemple.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: outil de travail chaleureux et sûr de lui, une grande sœur qui sait compter.
+   IDEA: le cahier de l'éleveuse devenu instrument : chaque geste a un prix en FCFA.
+   PICTURE: l'app elle-même, dans un téléphone ou une fenêtre, ouverte en plein usage.
+   COLOUR and TYPE: eau profonde (sarcelle) dominante, latérite en accent, or de palme pour l'argent ; Sora pour les chiffres, Figtree pour le texte.
+   LAYOUT: barre d'outils, cadre centré, liste d'écrans en puces ; le cadre passe en pleine largeur sur téléphone. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3f1,#0a1413);--surf:light-dark(#ffffff,#12201e);--surf2:light-dark(#e3ece9,#1a2c29);--line:light-dark(#d2dfdb,#26403c);
+--ink:light-dark(#10201e,#e3eeeb);--mut:light-dark(#4d6661,#9cb6b0);
+--pri:light-dark(#0e5a57,#6fd1c4);--onpri:light-dark(#ffffff,#05201e);--pric:light-dark(#cdebe6,#123d39);
+--lat:light-dark(#b9482a,#f08a66);--latc:light-dark(#f8e0d6,#3d1d12);--gold:light-dark(#9a6c0f,#e7b850);--goldc:light-dark(#f6ebcf,#3a2c0c);
+--ok:light-dark(#1f7a4a,#74d49c);--warn:light-dark(#a35a00,#f3b25c);--bad:light-dark(#b3261e,#ff8a80);
+--fd:"Sora",system-ui,sans-serif;--fb:"Figtree",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lat);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:16px max(16px,4vw) 8px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:40px;height:40px;border-radius:14px;background:var(--pri);display:grid;place-items:center}
+.brand h1{font:600 22px/1.1 var(--fd);margin:0}.brand p{margin:0;color:var(--mut);font-size:14px}
+.seg{display:inline-flex;background:var(--surf2);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;padding:10px 18px;border-radius:999px;min-height:44px;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--pri);color:var(--onpri)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px max(16px,4vw) 12px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:500}
+.chip[aria-current=true]{background:var(--pric);border-color:var(--pri);color:var(--pri)}
+.note{color:var(--mut);font-size:13px;text-align:center;margin:0 0 12px}
+.stage{display:flex;justify-content:center;padding:0 16px 48px}
+/* téléphone */
+.phone{width:390px;max-width:100%;height:800px;background:var(--surf);border-radius:44px;border:10px solid light-dark(#1d2b29,#030807);box-shadow:0 30px 60px -20px rgba(6,40,38,.45);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.sbar{display:flex;justify-content:space-between;padding:10px 24px 4px;font:600 13px var(--fd)}
+.scr{flex:1;overflow-y:auto;padding:4px 16px 16px;display:none}
+.scr.on{display:block;animation:in .28s ease}
+@keyframes in{from{opacity:.0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.scr.on{animation:none}}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--surf);padding:6px 4px 10px}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--mut);padding:4px 0;min-height:52px}
+.nav i{display:block;width:56px;height:30px;border-radius:999px;display:grid;place-items:center}
+.nav button[aria-current=true]{color:var(--ink)}.nav button[aria-current=true] i{background:var(--pric);color:var(--pri)}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h2{font:600 24px/1.15 var(--fd);margin:8px 0 4px;text-wrap:balance}
+h3{font:600 16px/1.3 var(--fd);margin:18px 0 8px}
+.sub{color:var(--mut);margin:0 0 12px;font-size:14px}
+.card{background:var(--surf2);border-radius:24px;padding:16px;margin-bottom:12px}
+.hero{background:var(--pri);color:var(--onpri);border-radius:28px;padding:18px}
+.hero .big{font:700 34px/1 var(--fd);margin:6px 0}.hero small{opacity:.85}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kv div{background:color-mix(in srgb,var(--onpri) 14%,transparent);border-radius:16px;padding:10px}
+.kv b{display:block;font:600 18px var(--fd)}
+.num{font-family:var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
+.task{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;background:var(--surf2);border-radius:20px;padding:12px;margin-bottom:8px}
+.task .t{font:600 15px var(--fd);color:var(--mut)}
+.task p{margin:0;font-size:14px;color:var(--mut)}.task strong{font-size:15px}
+.btn{border:0;border-radius:999px;background:var(--pri);color:var(--onpri);font-weight:700;padding:10px 16px;min-height:44px}
+.btn.done{background:var(--ok);color:#fff}
+.btn.ghost{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+.btn.wide{width:100%;margin-top:8px;min-height:52px;font-size:16px}
+.advice{border-radius:22px;padding:14px;margin-bottom:10px;background:var(--latc)}
+.advice.gold{background:var(--goldc)}.advice.calm{background:var(--pric)}
+.advice .tag{font-size:12px;font-weight:700;color:var(--lat)}.advice.gold .tag{color:var(--gold)}.advice.calm .tag{color:var(--pri)}
+.advice p{margin:4px 0 8px;font-size:15px}.advice .acts{display:flex;gap:8px;flex-wrap:wrap}
+.advice .acts button{border:0;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;background:var(--surf);color:var(--ink)}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}.meter span{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.meter.warn span{background:var(--warn)}
+.fld{display:block;margin-bottom:12px}.fld span{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.fld input,.fld select{width:100%;font-size:16px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surf);min-height:48px}
+.tog{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tog button{border:1.5px solid var(--line);background:var(--surf);border-radius:14px;padding:8px 14px;min-height:44px;font-weight:600}
+.tog button[aria-pressed=true]{background:var(--pric);border-color:var(--pri);color:var(--pri)}
+.check{border-radius:18px;padding:12px;font-size:14px;margin-bottom:12px}
+.check.ok{background:var(--pric)}.check.bad{background:var(--latc)}
+.receipt{background:var(--surf);border:1.5px dashed var(--line);border-radius:18px;padding:14px;font-size:14px}
+.receipt .l{display:flex;justify-content:space-between;gap:8px}
+.list{background:var(--surf2);border-radius:20px;overflow:hidden;margin-bottom:12px}
+.list .li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.list .li:last-child{border-bottom:0}.li p{margin:0;font-size:13px;color:var(--mut)}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--latc);color:var(--lat);white-space:nowrap}
+.pill.ok{background:var(--pric);color:var(--pri)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:11px;color:var(--mut)}
+.bars span{display:block;width:100%;border-radius:8px 8px 3px 3px;background:var(--pri)}
+.bars span.neg{background:var(--lat)}
+.slider{margin-bottom:10px}.slider .row{font-size:14px}.slider input{width:100%;accent-color:var(--pri);min-height:32px}
+.res{font:700 30px/1 var(--fd)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--surf);border-radius:18px;padding:12px;text-align:left;min-height:64px}
+.opt[aria-pressed=true]{border-color:var(--pri);background:var(--pric)}
+.opt b{display:block}
+.plan{border:1.5px solid var(--line);border-radius:22px;padding:14px;margin-bottom:10px;background:var(--surf)}
+.plan.best{border-color:var(--pri);box-shadow:0 0 0 3px var(--pric)}
+.plan ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 14px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+svg.curve{width:100%;height:auto;display:block}
+/* ordinateur */
+.desk{width:min(1180px,100%);background:var(--surf);border-radius:18px;border:1px solid var(--line);box-shadow:0 30px 60px -24px rgba(6,40,38,.4);overflow:hidden}
+.wbar{display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--line)}
+.wbar i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.wbar span{margin-left:12px;font-size:13px;color:var(--mut);background:var(--surf);border-radius:8px;padding:4px 12px;flex:1;max-width:420px}
+.dgrid{display:grid;grid-template-columns:220px 1fr 300px;min-height:640px}
+.side{background:var(--surf2);padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.side button{border:0;background:none;text-align:left;padding:10px 14px;border-radius:999px;font-weight:600;color:var(--mut);min-height:44px}
+.side button[aria-current=true]{background:var(--pric);color:var(--pri)}
+.dmain{padding:20px 24px}.daside{padding:20px;border-left:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.tile{background:var(--surf2);border-radius:20px;padding:14px}.tile small{color:var(--mut);font-size:13px}.tile b{display:block;font:600 22px var(--fd);margin-top:4px}
+.tile.hl{background:var(--pri);color:var(--onpri)}.tile.hl small{color:inherit;opacity:.85}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}td.r,th.r{text-align:right}
+.scroll{overflow-x:auto}
+@media(max-width:1000px){.dgrid{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto}.side button{flex:none}.daside{border-left:0;border-top:1px solid var(--line)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.stage{padding:0 0 32px}.phone{border-radius:0;border-width:0;height:auto;min-height:760px;box-shadow:none}.scr{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo"><svg class="ic" viewBox="0 0 24 24" style="color:var(--onpri)"><path d="M3 12c3-4 7-6 11-5 2 .5 4 2 6 5-2 3-4 4.5-6 5-4 1-8-1-11-5z"/><path d="M3 12l-1-3M3 12l-1 3"/><circle cx="15" cy="11" r=".6" fill="currentColor"/></svg></div>
+  <div><h1>Pisca</h1><p>Prototype · le cahier de l'éleveur qui calcule, prévoit et conseille</p></div></div>
+  <div class="seg" role="group" aria-label="Appareil"><button id="d-phone" aria-pressed="true">Téléphone</button><button id="d-desk" aria-pressed="false">Ordinateur</button></div>
+</header>
+<nav class="chips" id="chips" aria-label="Écrans"></nav>
+<p class="note">Données d'exemple : « Ferme pilote », 1 bac de 4 m³, 300 silures empoissonnés le 20 juillet 2026. Calculs issus du dossier (FAO, comptes types).</p>
+
+<main class="stage">
+<section class="phone" id="phone" aria-label="Application sur téléphone">
+  <div class="sbar"><span>08:02</span><span>4G · 76 %</span></div>
+
+  <div class="scr" data-s="accueil">
+    <h2>Bienvenue sur Pisca</h2><p class="sub">Trois questions et ta ferme est prête. Tu pourras tout changer dans les paramètres.</p>
+    <h3>Où se trouve ta ferme ?</h3>
+    <div class="grid2" id="pays"></div>
+    <h3>Que élèves-tu ?</h3>
+    <div class="tog" id="esp"><button aria-pressed="true">Silure (Clarias)</button><button aria-pressed="false">Tilapia</button><button aria-pressed="false">Hétérobranchus</button></div>
+    <h3>Ton cycle est-il déjà commencé ?</h3>
+    <div class="card"><div class="row"><div><b>Oui, reprendre en cours de cycle</b><p class="sub" style="margin:2px 0 0">Date, nombre de départ, morts et ventes connus, poids estimé. Pisca reconstitue le reste.</p></div></div></div>
+    <button class="btn wide" data-go="aujourdhui">Continuer</button>
+  </div>
+
+  <div class="scr" data-s="aujourdhui">
+    <div class="row"><div><p class="sub" style="margin:0">Mardi 9 décembre</p><h2 style="margin-top:0">Bonjour</h2></div><span class="pill ok">Hors ligne · tout est enregistré</span></div>
+    <div class="hero">
+      <small>Bac A · jour 142 · valeur sur pied</small>
+      <div class="big num">≈ 329 000 F</div>
+      <small>238 poissons (entre 230 et 241) · 600 g en moyenne · 143 kg</small>
+      <div class="kv"><div><small>Coût du kg</small><b class="num">1 730 F</b></div><div><small>Marge prévue du lot</small><b class="num">+111 000 F</b></div></div>
+    </div>
+    <h3>À faire aujourd'hui</h3>
+    <div class="task"><span class="t">08:00</span><div><strong>Nourrir le bac A</strong><p>2,2 kg de granulé 6 mm · 12 boîtes</p></div><button class="btn" data-feed>Nourri</button></div>
+    <div class="task"><span class="t">10:00</span><div><strong>Changer 40 % de l'eau</strong><p>Bac A · 1 600 L · dernier changement il y a 4 jours</p></div><button class="btn ghost" data-done>Fait</button></div>
+    <div class="task"><span class="t">17:30</span><div><strong>Nourrir le bac A</strong><p>2,2 kg de granulé 6 mm · 12 boîtes</p></div><button class="btn ghost" disabled>17:30</button></div>
+    <h3>Ton conseiller</h3>
+    <div class="advice"><span class="tag">Urgent · avant jeudi</span><p>Il te reste de l'aliment pour <b>5 jours</b>. Commande <b>3 sacs de 6 mm</b> avant le 11 décembre (≈ 58 500 F) : ton fournisseur met 2 jours.</p><div class="acts"><button data-go="aliment">Voir le plan</button><button data-done>Plus tard</button></div></div>
+    <div class="advice gold"><span class="tag">Argent · 16 500 F en attente</span><p>Mme Ngo te doit <b>12 000 F depuis 9 jours</b>. Lui envoyer le rappel WhatsApp déjà rédigé ?</p><div class="acts"><button data-toast="Rappel prêt dans WhatsApp">Préparer le rappel</button><button data-go="vente">Ses ventes</button></div></div>
+    <div class="advice calm"><span class="tag">Bonne période</span><p>Les fêtes arrivent et le poisson congelé manque. Garde <b>60 kg</b> pour la semaine du 22 décembre et préviens tes clients avec l'affiche du jour.</p><div class="acts"><button data-toast="Affiche créée : prête pour ton statut WhatsApp">Créer l'affiche</button></div></div>
+  </div>
+
+  <div class="scr" data-s="bac">
+    <p class="sub" style="margin:0">Bacs › Bac A</p><h2>Bac A · Lot de juillet</h2>
+    <div class="card"><div class="row"><b>Croissance</b><span class="sub" style="margin:0">prévue · <span style="color:var(--lat)">pesées</span></span></div><svg class="curve" id="curve" viewBox="0 0 330 170" role="img" aria-label="Courbe de croissance prévue et pesées réelles"></svg>
+    <p class="sub" style="margin:6px 0 0">Avance de 3 % sur la courbe terrain. 800 g visés le <b>5 janvier</b>, ou une vente pour les fêtes à 680 g le 22 décembre.</p></div>
+    <div class="card"><div class="row"><b>Densité</b><span class="num">36 / 40 kg/m³</span></div><div class="meter warn"><span style="width:90%"></span></div><p class="sub" style="margin:0">Proche du maximum d'un bac sans aération. Une vente partielle de 30 kg avant le 18 décembre soulage le bac.</p></div>
+    <div class="list">
+      <div class="li"><div><b>Ration du jour</b><p>143 kg × 3,1 % (28 °C, 300-800 g)</p></div><span class="num">4,4 kg</span></div>
+      <div class="li"><div><b>Indice de consommation</b><p>depuis la dernière pesée</p></div><span class="pill">1,42 · objectif 1,2</span></div>
+      <div class="li"><div><b>Morts</b><p>22 depuis le départ · 0 cette semaine</p></div><span class="pill ok">normal</span></div>
+      <div class="li"><div><b>Dernière pesée</b><p>10 poissons · il y a 8 jours</p></div><button class="btn ghost" data-toast="Pesée : saisis le poids total des 10 poissons">Peser</button></div>
+    </div>
+    <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" data-toast="Mort enregistrée : −1 450 F (alevin + aliment déjà mangé)">Un mort</button><button class="btn ghost" style="flex:1" data-go="sante">Ça ne va pas</button></div>
+  </div>
+
+  <div class="scr" data-s="vente">
+    <h2>Vente rapide</h2><p class="sub">Lot de juillet · poids moyen 600 g</p>
+    <label class="fld"><span>Cliente</span><select id="cli"><option>Mme Ngo · braiseuse</option><option>M. Tchana · voisin</option><option>Restaurant Le Wouri</option><option>Nouveau client…</option></select></label>
+    <div class="tog" id="unit"><button aria-pressed="true" data-u="p">À la pièce</button><button aria-pressed="false" data-u="k">Au kg</button></div>
+    <div class="grid2"><label class="fld"><span id="ql">Nombre de poissons</span><input id="qty" type="number" inputmode="decimal" value="3" min="0"></label><label class="fld"><span id="pl">Prix par poisson (F)</span><input id="price" type="number" inputmode="numeric" value="1500" min="0"></label></div>
+    <div class="check ok" id="chk"></div>
+    <div class="tog" id="pay"><button aria-pressed="false">Espèces</button><button aria-pressed="true">MTN MoMo</button><button aria-pressed="false">Orange Money</button><button aria-pressed="false">Crédit</button></div>
+    <div class="receipt" id="rcpt"></div>
+    <button class="btn wide" data-toast="Reçu n° 0042 prêt à envoyer sur WhatsApp">Enregistrer et envoyer le reçu</button>
+    <h3>Qui te doit de l'argent</h3>
+    <div class="list"><div class="li"><div><b>Mme Ngo</b><p>9 jours · plafond conseillé 10 000 F</p></div><span class="pill">12 000 F</span></div><div class="li"><div><b>M. Tchana</b><p>3 jours</p></div><span class="pill">4 500 F</span></div></div>
+  </div>
+
+  <div class="scr" data-s="aliment">
+    <h2>Aliment</h2><p class="sub">Stock, consommation prévue et achats jusqu'à la récolte</p>
+    <div class="hero"><small>Granulé 6 mm · 21 kg en stock</small><div class="big num">5 jours</div><small>4,4 kg par jour aujourd'hui, 4,9 kg dans 10 jours</small></div>
+    <h3>Plan d'achat jusqu'à la récolte du 22 décembre</h3>
+    <div class="list">
+      <div class="li"><div><b>Besoin total</b><p>Somme des rations sur la courbe de croissance</p></div><span class="num">62 kg</span></div>
+      <div class="li"><div><b>À acheter</b><p>62 − 21 en stock = 41 kg → sacs de 15 kg</p></div><span class="num">3 sacs</span></div>
+      <div class="li"><div><b>Commander avant le</b><p>rupture le 14 − délai de 2 jours − 1 jour de marge</p></div><span class="pill">11 décembre</span></div>
+      <div class="li"><div><b>Coût</b><p>3 × 19 500 F</p></div><span class="num">58 500 F</span></div>
+    </div>
+    <div class="check ok">Ta caisse pro (MoMo + espèces) : <b class="num">142 000 F</b>. L'achat est couvert, il te restera 83 500 F.</div>
+    <h3>Ce que l'aliment te coûte</h3>
+    <div class="card"><div class="row"><span>Aliment par kg de poisson produit</span><b class="num">1 850 F</b></div><div class="meter warn"><span style="width:80%"></span></div><p class="sub" style="margin:0">80 % de ton prix de vente moyen (2 300 F). Au-dessus de 70 %, la marge fond : négocie un prix par 10 sacs ou baisse l'IC en mode économie.</p></div>
+    <button class="btn wide ghost" data-toast="Mode économie : rations à 75 % de la satiété">Activer le mode économie d'aliment</button>
+  </div>
+
+  <div class="scr" data-s="argent">
+    <h2>Argent · Lot de juillet</h2>
+    <div class="grid2"><div class="card" style="margin:0"><small class="sub">Ventes encaissées</small><b class="num" style="display:block;font:600 22px var(--fd)">62 000 F</b></div><div class="card" style="margin:0"><small class="sub">Dépensé</small><b class="num" style="display:block;font:600 22px var(--fd)">239 000 F</b></div></div>
+    <h3>Trésorerie des 6 prochains mois</h3>
+    <div class="card"><div class="bars" id="cash"></div><p class="sub" style="margin:6px 0 0">Mois le plus tendu : <b>février</b>, si tu remets 300 alevins le 15 janvier. Prévois 120 000 F de réserve d'aliment.</p></div>
+    <h3>Et si…</h3>
+    <div class="card" id="sim"></div>
+  </div>
+
+  <div class="scr" data-s="sante">
+    <h2>Ça ne va pas</h2><p class="sub">Choisis ce que tu vois. Pisca te dit quoi faire maintenant.</p>
+    <div class="grid2" id="sym"></div>
+    <div class="card" id="symres" style="margin-top:12px"></div>
+    <h3>Calculer un bain de sel</h3>
+    <div class="card">
+      <div class="tog" id="stage"><button aria-pressed="true" data-p="2" data-m="60 min">Gros poissons</button><button aria-pressed="false" data-p="1.5" data-m="20 à 30 min">Alevins</button></div>
+      <label class="fld"><span>Eau du bain (litres)</span><input id="bath" type="number" inputmode="numeric" value="200" min="0"></label>
+      <p id="salt" style="margin:0;font-size:15px"></p>
+      <p class="sub" style="margin:8px 0 0">Source : Areola et al. 2024. Teste d'abord sur 3 poissons. Jamais de vert de malachite ni d'antibiotique sans vétérinaire.</p>
+    </div>
+  </div>
+
+  <div class="scr" data-s="abonnement">
+    <h2>Fais grandir ta ferme</h2><p class="sub">Paiement par MTN MoMo ou Orange Money. Sans engagement.</p>
+    <div class="plan"><div class="row"><b>Découverte</b><b class="num">Gratuit</b></div><ul><li>2 bacs, 1 utilisateur</li><li>Rations, ventes, reçus, argent, conseiller</li><li>Export et sauvegarde</li></ul></div>
+    <div class="plan best"><div class="row"><b>Ferme</b><b class="num">2 500 F / mois</b></div><p class="sub" style="margin:2px 0 0">ou 25 000 F par an, soit 2 mois offerts</p><ul><li>Bacs illimités, 3 utilisateurs (nourrisseur, comptable)</li><li>Téléphone, ordinateur et web synchronisés</li><li>Comptage anti-vol, planification des récoltes</li><li>Dossier de crédit en PDF</li></ul><button class="btn wide" data-toast="Code de paiement MoMo envoyé">Essayer 30 jours</button></div>
+    <div class="plan"><div class="row"><b>Coopérative / programme</b><b class="num">12 000 F / ferme / an</b></div><ul><li>Suivi de toutes les fermes membres</li><li>Indicateurs comparés, alertes, formations</li></ul></div>
+    <p class="sub">Ce mois-ci, Pisca t'a aidée à économiser environ <b>14 000 F</b> d'aliment.</p>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <nav class="nav" aria-label="Navigation de l'app">
+    <button data-go="aujourdhui"><i><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></i>Aujourd'hui</button>
+    <button data-go="bac"><i><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="3"/><path d="M3 12c3 2 6-2 9 0s6-2 9 0"/></svg></i>Bacs</button>
+    <button data-go="vente"><i><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></i>Ventes</button>
+    <button data-go="argent"><i><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="12" cy="12.5" r="2.5"/></svg></i>Argent</button>
+    <button data-go="aliment"><i><svg class="ic" viewBox="0 0 24 24"><path d="M6 4h12l-1 16H7z"/><path d="M9 9h6"/></svg></i>Aliment</button>
+  </nav>
+</section>
+
+<section class="desk" id="desk" hidden aria-label="Application sur ordinateur">
+  <div class="wbar"><i></i><i></i><i></i><span>app.pisca · Ferme pilote</span></div>
+  <div class="dgrid">
+    <nav class="side" aria-label="Menu"><button>Aujourd'hui</button><button>Bacs</button><button>Ventes et clients</button><button aria-current="true">Argent</button><button>Aliment</button><button>Santé et eau</button><button>Planification</button><button>Rapports</button><button>Paramètres</button></nav>
+    <div class="dmain">
+      <h2>Argent · Lot de juillet (Bac A)</h2><p class="sub">Du 20 juillet au 9 décembre 2026 · FCFA · prévision jusqu'à la récolte du 22 décembre</p>
+      <div class="tiles"><div class="tile"><small>Ventes</small><b class="num">62 000</b></div><div class="tile"><small>Dépenses</small><b class="num">239 000</b></div><div class="tile"><small>Coût du kg prévu</small><b class="num">1 730</b></div><div class="tile hl"><small>Marge prévue</small><b class="num">+111 000</b></div></div>
+      <h3>Trésorerie prévisionnelle</h3><div class="card"><div class="bars" id="cash2" style="height:170px"></div></div>
+      <h3>Dépenses par poste</h3>
+      <div class="scroll"><table><thead><tr><th>Poste</th><th class="r">Montant</th><th class="r">Part</th><th>Repère</th></tr></thead><tbody id="exp"></tbody></table></div>
+    </div>
+    <aside class="daside"><h3 style="margin-top:0">Conseiller</h3>
+      <div class="advice"><span class="tag">Aliment · avant le 11 déc.</span><p>Commande 3 sacs de 6 mm (58 500 F).</p></div>
+      <div class="advice gold"><span class="tag">Créances · 16 500 F</span><p>2 clientes à relancer. Plus de crédit pour Mme Ngo au-delà de 10 000 F.</p></div>
+      <div class="advice calm"><span class="tag">Planification</span><p>Mets 300 alevins dans le bac B le 15 janvier pour vendre en mai et juin, en dehors de la saison creuse.</p></div>
+      <div class="advice calm"><span class="tag">Impôt · IGS classe 2</span><p>Mets 5 000 F de côté chaque trimestre. Échéance : 15 avril.</p></div>
+    </aside>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const SCR=[["accueil","Accueil"],["aujourdhui","Aujourd'hui"],["bac","Bac A"],["vente","Vente"],["aliment","Aliment"],["argent","Argent"],["sante","Santé"],["abonnement","Abonnement"]];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const F=n=>Math.round(n).toLocaleString("fr-FR").replace(/ | /g," ");
+const chips=$("#chips");
+chips.innerHTML=SCR.map(([k,l])=>`<button class="chip" data-go="${k}">${l}</button>`).join("");
+let device="phone";
+function show(k){
+  if(!SCR.some(s=>s[0]===k))k="aujourdhui";
+  setDevice("phone");
+  $$(".scr").forEach(s=>s.classList.toggle("on",s.dataset.s===k));
+  $$(".chip").forEach(c=>c.setAttribute("aria-current",c.dataset.go===k));
+  $$(".nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===k||(k==="sante"&&b.dataset.go==="bac")));
+  const on=$(".scr.on");if(on)on.scrollTop=0;
+  try{if(location.hash!=="#"+k)history.replaceState(null,"","#"+k)}catch(e){}
+}
+function setDevice(d){device=d;$("#phone").hidden=d!=="phone";$("#desk").hidden=d!=="desk";$("#d-phone").setAttribute("aria-pressed",d==="phone");$("#d-desk").setAttribute("aria-pressed",d==="desk");}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){show(g.dataset.go);return}
+  const t=e.target.closest("[data-toast]");if(t){toast(t.dataset.toast)}
+  const f=e.target.closest("[data-feed]");if(f&&!f.classList.contains("done")){f.classList.add("done");f.textContent="Nourri ✓";toast("2,2 kg enregistrés · stock : 18,8 kg");}
+  const d=e.target.closest("[data-done]");if(d){const c=d.closest(".advice,.task");if(c){c.style.opacity=".45";d.textContent="✓"}}
+});
+$("#d-phone").onclick=()=>setDevice("phone");
+$("#d-desk").onclick=()=>{setDevice("desk");$$(".chip").forEach(c=>c.setAttribute("aria-current",false))};
+let tt;function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2200)}
+// toggles
+$$(".tog").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));g.dispatchEvent(new Event("change"))}));
+// accueil : pays
+const PAYS=[["Cameroun","FCFA · français"],["Côte d'Ivoire","FCFA · français"],["Nigeria","Naira · English"],["Autre pays","à choisir"]];
+$("#pays").innerHTML=PAYS.map(([p,s],i)=>`<button class="opt" aria-pressed="${i===0}"><b>${p}</b><small class="sub">${s}</small></button>`).join("");
+$("#pays").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;$$("#pays .opt").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+// courbe de croissance (courbe terrain Oladele, recalée)
+{const ref=[[0,6],[2,22],[4,55],[6,90],[8,184],[10,230],[12,311],[14,425],[16,513],[18,605],[20,672],[22,744],[24,895]].map(([w,g])=>[w,g*0.92+4]);
+ const pes=[[4,52],[8,168],[12,296],[16,470],[19,575],[20.3,600]];
+ const W=330,H=170,L=34,B=24,x=w=>L+w/24*(W-L-8),y=g=>H-B-g/900*(H-B-10);
+ const p=a=>a.map(([w,g],i)=>(i?"L":"M")+x(w).toFixed(1)+" "+y(g).toFixed(1)).join("");
+ let s=[0,300,600,900].map(g=>`<line x1="${L}" x2="${W-8}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${L-6}" y="${y(g)+4}" text-anchor="end" font-size="10" fill="var(--mut)">${g} g</text>`).join("");
+ s+=[0,8,16,24].map(w=>`<text x="${x(w)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mut)">sem. ${w}</text>`).join("");
+ s+=`<path d="${p(ref)}" fill="none" stroke="var(--pri)" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+ s+=`<path d="${p(pes)}" fill="none" stroke="var(--lat)" stroke-width="2.5"/>`+pes.map(([w,g])=>`<circle cx="${x(w)}" cy="${y(g)}" r="3.5" fill="var(--lat)"/>`).join("");
+ s+=`<circle cx="${x(20.3)}" cy="${y(600)}" r="7" fill="none" stroke="var(--lat)" stroke-width="2"/>`;
+ $("#curve").innerHTML=s;}
+// vente
+const AVG=0.6,COST=1730;
+function sale(){const u=$("#unit [aria-pressed=true]").dataset.u,q=+$("#qty").value||0,pr=+$("#price").value||0;
+ $("#ql").textContent=u==="p"?"Nombre de poissons":"Poids (kg)";$("#pl").textContent=u==="p"?"Prix par poisson (F)":"Prix au kg (F)";
+ const kg=u==="p"?q*AVG:q,tot=u==="p"?q*pr:q*pr,pkg=kg?tot/kg:0,m=tot-kg*COST,c=$("#chk");
+ c.className="check "+(pkg>=COST?"ok":"bad");
+ c.innerHTML=pkg>=COST?`Tu vends à <b class="num">${F(pkg)} F/kg</b>. Ton coût est de ${F(COST)} F/kg : marge de <b class="num">${F(m)} F</b>.`:`Attention : <b class="num">${F(pkg)} F/kg</b> est sous ton coût de ${F(COST)} F/kg. Tu perds <b class="num">${F(-m)} F</b>. Prix plancher : ${F(COST*1.1)} F/kg.`;
+ const pay=$("#pay [aria-pressed=true]").textContent;
+ $("#rcpt").innerHTML=`<div class="l"><b>Reçu n° 0042</b><span>9 déc. 2026</span></div><div class="l"><span>Ferme pilote · TVA non applicable – IGS</span></div><div class="l" style="margin-top:6px"><span>Silure vivant · ${u==="p"?q+" pièces (≈ "+F(kg*1000)+" g)":q+" kg"}</span><b class="num">${F(tot)} F</b></div><div class="l"><span>Paiement</span><span>${pay}${pay==="Crédit"?" · reste dû "+F(tot)+" F":""}</span></div>`;}
+["#qty","#price"].forEach(s=>$(s).addEventListener("input",sale));["#unit","#pay"].forEach(s=>$(s).addEventListener("change",()=>{if(s==="#unit"){const u=$("#unit [aria-pressed=true]").dataset.u;$("#qty").value=u==="p"?3:1.8;$("#price").value=u==="p"?1500:2500}sale()}));
+sale();
+// trésorerie
+const CASH=[["Déc",142],["Jan",318],["Fév",-46],["Mar",-112],["Avr",-178],["Mai",205]];
+function bars(el){const mx=Math.max(...CASH.map(c=>Math.abs(c[1])));el.innerHTML=CASH.map(([m,v])=>`<div><small class="num">${v>0?"+":""}${v} k</small><span class="${v<0?"neg":""}" style="height:${Math.abs(v)/mx*75}%"></span>${m}</div>`).join("")}
+bars($("#cash"));bars($("#cash2"));
+// simulateur (compte type 300 poissons, C §1.3)
+const S={ic:[1.3,1,2,.05,"IC (kg d'aliment / kg)"],pa:[1300,700,1700,50,"Prix de l'aliment (F/kg)"],pv:[2300,1800,3000,50,"Prix de vente (F/kg)"],sv:[90,60,98,1,"Survie (%)"]};
+$("#sim").innerHTML=Object.entries(S).map(([k,[v,a,b,st,l]])=>`<div class="slider"><div class="row"><label for="s-${k}">${l}</label><b class="num" id="v-${k}">${v}</b></div><input id="s-${k}" type="range" min="${a}" max="${b}" step="${st}" value="${v}"></div>`).join("")+`<div class="row" style="margin-top:6px"><span>Résultat du cycle (300 poissons)</span><span class="res num" id="simr"></span></div><p class="sub" id="simn" style="margin:6px 0 0"></p>`;
+function sim(){const g=k=>+$("#s-"+k).value;Object.keys(S).forEach(k=>$("#v-"+k).textContent=k==="ic"?g(k).toFixed(2):F(g(k)));
+ const N=300,kgv=N*g("sv")/100*0.8,feed=(kgv-N*0.01)*g("ic"),ca=kgv*g("pv"),sub=29000+feed*g("pa")+18000+5000+10000+37667,ch=sub*1.03+10000,r=ca-ch;
+ const el=$("#simr");el.textContent=(r>=0?"+":"−")+F(Math.abs(r))+" F";el.style.color=r>=0?"var(--ok)":"var(--bad)";
+ $("#simn").textContent=`Coût du kg : ${F(ch/kgv)} F · aliment : ${Math.round(feed)} kg (${Math.ceil(feed/15)} sacs) · ${Math.round(feed*g("pa")/ch*100)} % des charges.`}
+Object.keys(S).forEach(k=>$("#s-"+k).addEventListener("input",sim));sim();
+// dépenses (bureau)
+const EXP=[["Aliment (9 sacs)",175500,"69 à 75 % attendus"],["Alevins (300 × 80 F)",24000,""],["Eau et électricité",15000,""],["Transport",12500,""],["Santé (sel, matériel)",4000,""],["Amortissement bacs",8000,"sur 6 cycles"]];
+const tot=EXP.reduce((a,e)=>a+e[1],0);
+$("#exp").innerHTML=EXP.map(([p,v,r])=>`<tr><td>${p}</td><td class="r num">${F(v)} F</td><td class="r num">${Math.round(v/tot*100)} %</td><td>${r}</td></tr>`).join("")+`<tr><td><b>Total</b></td><td class="r num"><b>${F(tot)} F</b></td><td class="r">100 %</td><td></td></tr>`;
+// santé
+const SYM=[["Ventre gonflé","Infection bactérienne probable (Aeromonas), souvent liée à une eau sale.","Change 50 % de l'eau aujourd'hui, réduis la ration de moitié pendant 24 h, puis bain de sel à 2 % pendant 3 jours. Retire les morts."],["Touffes blanches cotonneuses","Champignon (Saprolegnia), souvent après une pêche ou une pesée.","Bain de sel à 2 %, manipule moins les poissons, garde l'eau propre. Isole les plus atteints."],["Poissons verticaux en surface","Parasites ou bactéries (FAO). Le silure respire l'air : c'est le changement de comportement qui compte.","Mesure ou observe l'eau (odeur, couleur), change 30 à 50 % de l'eau, bain de sel court (1 à 3 %, 1 à 5 min)."],["Crâne fendu","Souvent un manque de vitamine C dans l'aliment.","Vérifie la date et la marque de ton aliment ; change de lot. Demande conseil à ton fournisseur."]];
+$("#sym").innerHTML=SYM.map(([s],i)=>`<button class="opt" aria-pressed="${i===0}" data-i="${i}"><b>${s}</b></button>`).join("");
+function sym(i){const[s,c,a]=SYM[i];$("#symres").innerHTML=`<b>${c}</b><p style="margin:6px 0 0">${a}</p>`}
+$("#sym").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;$$("#sym .opt").forEach(x=>x.setAttribute("aria-pressed",x===b));sym(+b.dataset.i)});sym(0);
+function salt(){const b=$("#stage [aria-pressed=true]"),p=+b.dataset.p,l=+$("#bath").value||0;$("#salt").innerHTML=`Mets <b class="num">${(l*p/100).toLocaleString("fr-FR",{maximumFractionDigits:1})} kg de sel</b> dans ${F(l)} L d'eau (${p} %), bain de ${b.dataset.m}, 3 jours de suite.`}
+$("#bath").addEventListener("input",salt);$("#stage").addEventListener("change",salt);salt();
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1)||"aujourdhui");
+}
+</script>
+</body>
+</html>
