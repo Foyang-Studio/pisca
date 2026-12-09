@@ -89,7 +89,7 @@ Aucune douleur n'est sans traduction. Fonctions présentes dans la carte de 05 s
 ## 7. Non-objectifs
 
 Pisca **n'est pas** :
-- une comptabilité générale en partie double. Il produit un journal de trésorerie au format SMT, pas un bilan ;
+- une comptabilité générale en partie double. Il produit des journaux de recettes et de dépenses et un état annuel qui **aident** à tenir la comptabilité OHADA exigée de tout contribuable IGS (`conformite-cameroun.md`), sans prétendre la constituer ;
 - une plateforme de paiement. Il enregistre les paiements sans encaisser (pas d'API mobile money avant la V2) ;
 - un dispositif de facturation « homologué DGI » ;
 - un produit connecté (sondes, nourrisseurs automatiques) ;

@@ -41,7 +41,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 | K. Conseiller | Moteur de règles, fil priorisé (3 cartes), bilan du dimanche | Échéances fiscales (R26-R28) | Conseiller en langage naturel |
 | L. Planification | — | Calendrier des récoltes, empoissonnements décalés, capacité | — |
 | M. Équipe et données | Sauvegarde, restauration, export CSV, journal de plantage local | Synchronisation, rôles, mode nourrisseur, journal d'audit visible, web | — |
-| N. Rapports | Journal des recettes et des dépenses (SMT), exports | Dossier de crédit en PDF | — |
+| N. Rapports | Journal des recettes et des dépenses (aide à la comptabilité OHADA exigée de tout contribuable IGS), exports | Dossier de crédit en PDF | — |
 | Innovations (`innovations.md`) | I1 Nourri depuis la notification, I2 raccourcis (M2) ; I4 affiche, I5 QR, I6 SMS MoMo (M3) ; I8 « et si » sur le jumeau (M4) ; I3 widget, I9 bilan partageable, I10 ration qui apprend (M5) | I7 photo d'étiquette, I11 palette de commandes, I13 mode marché, I12 vocal (exploration), I14 comparaison | Pesée et comptage par photo, conseiller en langage naturel |
 | Abonnement | Licence pilote d'Audrey (palier Ferme, sans limite) | Paliers, **essai de 30 jours par code**, codes d'activation payés en mobile money, paywall | Paiement in-app par le store |
 
@@ -176,7 +176,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 
 **US-51** — En tant qu'Audrey, j'envoie un reçu numéroté par WhatsApp.
 - CA-51.1 : numérotation continue **sans trou**, par ferme et par série [pack: `receipt.numbering`] ; un numéro n'est jamais réutilisé.
-- CA-51.2 : mentions du `CountryPack` CM : nom de la ferme, téléphone, NIU et RCCM s'ils existent (facultatifs, sans validation stricte du format du NIU), numéro, date, client, désignation, quantité, prix, total, mode de paiement et référence, reste dû, mention « TVA non applicable – IGS » (texte du pack, confirmé en `conformite-cameroun.md`).
+- CA-51.2 : mentions du `CountryPack` CM : nom de la ferme, téléphone, NIU et RCCM s'ils existent (facultatifs, sans validation stricte du format du NIU), numéro, date, client, désignation, quantité, prix, total, mode de paiement et référence, reste dû, mention « TVA non applicable – IGS » (texte du pack : formule de clarté choisie par l'app, **pas une mention légale** ; `conformite-cameroun.md` §3). Le reçu ne dit jamais « conforme DGI », « certifié » ni « homologué » (liste `receipt.forbiddenClaims` du pack).
 - CA-51.3 : le reçu se partage en PDF et en image. Le message WhatsApp est prérempli ; **l'envoi est fait par l'utilisatrice**.
 - CA-51.4 : un reçu ne se supprime jamais. Une annulation produit un **avoir** numéroté qui cite le reçu ; les deux restent visibles.
 - CA-51.5 : l'app ne mentionne nulle part une homologation DGI.
@@ -300,7 +300,9 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 | Numéro de reçu en cas de restauration d'une vieille sauvegarde | Le compteur reprend au plus grand numéro connu ; jamais de doublon. Le risque de trou entre deux appareils est traité en M6 |
 | Température non saisie depuis 30 jours | Valeur par défaut, et carte de rappel « mesure la température » |
 | Poids au-delà de la courbe (au-delà de 2 kg) | Plafond de la dernière classe ; avertissement « hors table » |
-| Lot sans aucun prix de vente connu | Valeur sur pied au prix habituel du pack pays [pack: `market.defaultPricePerKg`], signalée comme estimation |
+| Lot sans aucun prix de vente connu | Valeur sur pied au prix habituel du pack pays [pack: `market.defaultSalePricePerKg`], signalée comme estimation |
+| Client qui retient l'acompte IR de 2,2 % (hôtel, société listée par l'arrêté du 5/01/2026) | Le reçu porte le montant facturé ; l'encaissement est enregistré pour 97,8 % avec une ligne « retenue AIR » rattachée à la vente. La créance n'affiche pas un reste dû fantôme [pack: `tax.igs.withholdingAirRate`] |
+| CA sur 12 mois qui change de classe IGS | La provision trimestrielle est recalculée (règle R26) ; le barème utilisé et sa date sont affichés ; l'estimation n'est jamais présentée comme l'impôt officiel |
 
 ## 5. Ce qui répond à l'erreur (scénarios de retour)
 

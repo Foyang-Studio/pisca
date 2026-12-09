@@ -1,0 +1,170 @@
+{
+  "packType": "CountryPack",
+  "id": "CM",
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "updated": "2026-12-09",
+  "status": "provisional",
+  "statusNote": "Barème IGS et grilles MoMo/OM confirmés sur sources officielles ou primaires (conformite-cameroun.md). Restent à confirmer : liste libératoire (art. C38), contenu du SMT, mentions du reçu propres à l'IGS, pisciculture = agropastorale. Voir conformite-cameroun.md §5 et §7.",
+  "sources": {
+    "dgiIgs": { "title": "DGI, brochure « Bon à savoir sur l'IGS » (mars 2025), loi n° 2024/020 du 23/12/2024 art. C38-C48", "url": "https://lefisk.cm/uploads/brochure-igs-dgi-cameroun.pdf", "consulted": "2026-12-09" },
+    "dgiLf26": { "title": "DGI, livret « Mesures fiscales nouvelles de la LF 2026 »", "url": "https://bstp-cameroun.cm/assets/files/articlefile/125-0.pdf", "consulted": "2026-12-09" },
+    "cgi22": { "title": "Code général des impôts, édition 2022", "url": "https://www.impots.cm/sites/default/files/documents/CGI%202022.pdf", "consulted": "2026-12-09" },
+    "plf25": { "title": "Projet de loi de finances 2025", "url": "https://rfp.cm/wp-content/uploads/2024/12/Projet-de-loi-de-Finances-2025-PRC_Fr.pdf", "consulted": "2026-12-09" },
+    "rts26": { "title": "Arrêté MINFI du 5 janvier 2026 (retenues à la source)", "url": "https://www.impots.cm/sites/default/files/documents/arr%C3%AAt%C3%A9%20RTS%202026%20VF.pdf", "consulted": "2026-12-09" },
+    "mtn": { "title": "MTN Cameroun, tarifs MoMo", "url": "https://mtn.cm/fr/tarifs-momo/", "consulted": "2026-12-09" },
+    "om": { "title": "Orange Money Cameroun, tarification", "url": "https://orangemoney.orange.cm/orange-money/fr/tarification-orange-money.html", "consulted": "2026-12-09" },
+    "vpsn": { "title": "Résumé de l'AUDCIF 2017 (portail du gouvernement sénégalais)", "url": "https://www.vie-publique.sn/documents/11026/acte-uniforme-droit-comptable-information-financiere-ohada-2017", "consulted": "2026-12-09" },
+    "researchC": { "title": "Recherche C, finances et ventes", "url": "docs/00-origine/research/C-finances-ventes.md", "consulted": "2026-12-09" },
+    "conformite": { "title": "Vérification des textes, Cameroun", "url": "docs/01-spec/conformite-cameroun.md", "consulted": "2026-12-09" }
+  },
+
+  "locale": {
+    "country": "CM",
+    "currency": { "code": "XAF", "minorUnits": 0, "symbol": "F", "displayPattern": "# ### F", "note": "Montants en Long d'unités mineures ; XAF n'a pas de décimale" },
+    "defaultLanguage": "fr",
+    "languages": ["fr", "en"],
+    "timeZone": "Africa/Douala",
+    "phone": { "countryCode": "+237", "nationalDigits": 9 },
+    "units": { "mass": "kg", "volume": "m3", "temperature": "C" }
+  },
+
+  "tax": {
+    "regime": "IGS",
+    "vat": {
+      "standardRate": { "value": 0.1925, "unit": "ratio", "source": "rts26", "status": "SOURCED" },
+      "fishExemptHsRange": { "value": ["0302", "0305"], "source": "cgi22:annexeI-art128-6", "status": "SOURCED", "note": "Poisson vivant (0301) hors de la plage. Édition 2022 : à revérifier. Sans effet pour un contribuable IGS, qui ne facture pas de TVA" }
+    },
+    "igs": {
+      "legalBasis": { "value": "Loi n° 2024/020 du 23/12/2024 portant fiscalité locale, art. C38 à C48", "source": "dgiIgs", "status": "SOURCED" },
+      "turnoverCeilingExclusive": { "value": 50000000, "unit": "XAF/an HT", "source": "dgiIgs:C39", "status": "SOURCED", "note": "CA < 50 M ; régime réel à partir de 50 M (plf25 art. 93 quater)" },
+      "eligibleActivities": { "value": ["commerciale", "industrielle", "artisanale", "agropastorale"], "source": "dgiIgs:C39", "status": "SOURCED" },
+      "fishFarmingIsAgropastoral": { "value": true, "source": "conformite§1.1", "status": "HYPOTHESIS", "confidence": "high", "editable": true },
+      "brackets": {
+        "source": "dgiIgs:C40", "status": "SOURCED",
+        "validForYears": [2025, 2026],
+        "note": "Barème annuel par tranche de CA HT. Numéros de classe reconstitués (colonne décalée dans le PDF) ; tranches et montants sans ambiguïté. Le projet de LF 2027 annonce un barème révisé : garder le barème paramétrable et daté",
+        "rows": [
+          { "class": 1, "minInclusive": 0, "maxInclusive": 499999, "annual": 20000 },
+          { "class": 2, "minInclusive": 500000, "maxInclusive": 999999, "annual": 30000 },
+          { "class": 3, "minInclusive": 1000000, "maxInclusive": 1499999, "annual": 40000 },
+          { "class": 4, "minInclusive": 1500000, "maxInclusive": 1999999, "annual": 50000 },
+          { "class": 5, "minInclusive": 2000000, "maxInclusive": 2499999, "annual": 60000 },
+          { "class": 6, "minInclusive": 2500000, "maxInclusive": 4999999, "annual": 150000 },
+          { "class": 7, "minInclusive": 5000000, "maxInclusive": 9999999, "annual": 300000 },
+          { "class": 8, "minInclusive": 10000000, "maxInclusive": 19999999, "annual": 500000 },
+          { "class": 9, "minInclusive": 20000000, "maxInclusive": 29999999, "annual": 1000000 },
+          { "class": 10, "minInclusive": 30000000, "maxInclusive": 49999999, "annual": 2000000 }
+        ]
+      },
+      "cgaDivisor": { "value": 2, "source": "dgiIgs:C40-al2", "status": "SOURCED", "note": "Adhésion à un centre de gestion agréé : tarif divisé par deux" },
+      "disabilityAbatement": { "value": 0.5, "unit": "ratio", "source": "dgiLf26", "status": "SOURCED", "note": "Cumul avec la réduction CGA non précisé : TO_CONFIRM" },
+      "annualReturnDeadline": { "value": "03-15", "source": "dgiIgs:C41", "status": "SOURCED" },
+      "paymentFrequency": { "value": "quarterly", "source": "dgiIgs:C42-al2", "status": "SOURCED", "note": "Obligatoire, dans les 15 jours après chaque trimestre, par déclaration électronique" },
+      "paymentDueDates": { "value": ["04-15", "07-15", "10-15", "01-15"], "source": "dgiIgs:C42-al2", "status": "CALCULATED", "note": "Fin de trimestre + 15 jours" },
+      "paymentMethods": { "value": ["virement", "paiement_electronique", "especes_guichet_banque"], "source": "dgiIgs:L7bis", "status": "SOURCED" },
+      "latePaymentPenaltyRate": { "value": 0.5, "unit": "ratio de l'impôt", "source": "dgiIgs:C45-C48", "status": "SOURCED", "note": "Plus fermeture de l'établissement" },
+      "noAccountingFine": { "value": 1000000, "unit": "XAF", "source": "dgiIgs:C45-C48", "status": "SOURCED" },
+      "noComplianceCertificateFine": { "value": 25000, "unit": "XAF", "source": "dgiIgs:C45-C48", "status": "SOURCED" },
+      "noReturnFine": { "value": 50000, "unit": "XAF", "source": "dgiLf26:L97", "status": "SOURCED" },
+      "liberatoryOf": { "value": ["patente", "TVA", "IRPP-BIC"], "source": "conformite§1.4", "status": "TO_CONFIRM", "note": "Art. C38 non lu ; deux sources indirectes concordent" },
+      "withholdingAirRate": { "value": 0.022, "unit": "ratio du HT", "source": "rts26:art2", "status": "SOURCED", "note": "Retenue par les clients listés à l'arrêté (grandes entreprises, organismes). Le montant reçu est inférieur au facturé ; imputation sur l'IGS TO_CONFIRM" },
+      "advisorProvisionPerQuarter": { "value": "annual / 4", "status": "CALCULATED", "source": "dgiIgs:C42-al2" }
+    }
+  },
+
+  "accounting": {
+    "ohadaRequiredForIgs": { "value": true, "source": "dgiIgs:C41-C44", "status": "SOURCED", "note": "Tout contribuable IGS ; défaut = fermeture et 1 000 000 F" },
+    "smt": {
+      "thresholds": { "value": { "negoce": 60000000, "artisanat": 40000000, "services": 30000000 }, "unit": "XAF/an HT", "source": "vpsn", "status": "TO_CONFIRM", "note": "Montants confirmés ; répartition par activité non lue dans l'AUDCIF" },
+      "requiredBooks": { "value": ["livre_recettes", "livre_depenses"], "status": "TO_CONFIRM", "source": "conformite§2", "note": "Ou un livre de trésorerie unique" },
+      "yearEndStatements": { "value": ["etat_recettes_depenses", "bilan_smt", "compte_resultat_smt", "notes_annexes"], "status": "TO_CONFIRM", "source": "conformite§2" }
+    },
+    "claimPolicy": "Pisca produit des journaux et un état annuel destinés à aider la tenue de la comptabilité. Il ne prétend pas qu'ils constituent à eux seuls une comptabilité OHADA ou SMT conforme (conformite §7)"
+  },
+
+  "receipt": {
+    "numbering": {
+      "sequentialNoGaps": { "value": true, "status": "HYPOTHESIS", "confidence": "high", "editable": false, "source": "conformite§3", "note": "Bonne pratique défendable (art. L102, facture incomplète). Non modifiable : c'est un invariant d'intégrité de l'app, pas un paramètre utilisateur" },
+      "pattern": { "value": "{prefix}-{year}-{seq:05}", "status": "HYPOTHESIS", "confidence": "medium", "editable": true, "source": "conformite§3", "note": "Le préfixe par appareil est tranché en phase 3 (ADR numérotation multi-appareil)" },
+      "cancellation": "credit_note_never_delete"
+    },
+    "fields": {
+      "required": ["farm_name", "farm_phone", "number", "date", "customer", "item", "quantity", "unit_price", "total", "payment_method", "amount_paid", "balance_due"],
+      "optional": ["niu", "rccm", "payment_reference", "customer_niu", "lot"],
+      "niu": { "value": "required_if_vendor_has_one", "source": "cgi22:decret-2012-3731-art12", "status": "SOURCED", "note": "Pas de validation stricte du format : formats publiés divergents" },
+      "customerNiuForB2b": { "value": true, "source": "cgi22:art150-5", "status": "TO_CONFIRM", "note": "Obligation démontrée pour les assujettis TVA seulement" },
+      "rccmIfAny": { "value": true, "source": "cgi22:art150-5", "status": "TO_CONFIRM" }
+    },
+    "vatMention": { "value": "TVA non applicable – IGS", "status": "HYPOTHESIS", "confidence": "medium", "editable": true, "source": "conformite§3", "note": "Formule de clarté choisie par l'app, pas une mention légale" },
+    "missingOrIncompleteInvoiceFine": { "value": { "rate": 1.0, "minimum": 100000 }, "source": "cgi22:L102", "status": "SOURCED" },
+    "forbiddenClaims": ["facture conforme DGI", "facture certifiée", "homologuée", "taxation en temps réel"],
+    "realTimeTaxation": { "value": { "article": "L8 sexies", "inForce": null, "appliesToIgs": null }, "source": "dgiLf26", "status": "TO_CONFIRM" }
+  },
+
+  "payments": {
+    "methods": [
+      { "id": "cash", "label": "payment.cash" },
+      { "id": "mtn_momo", "label": "payment.mtn_momo", "operator": "mtn" },
+      { "id": "orange_money", "label": "payment.orange_money", "operator": "orange" },
+      { "id": "bank", "label": "payment.bank" },
+      { "id": "credit", "label": "payment.credit" }
+    ],
+    "mobileMoney": {
+      "tariffsCheckedOn": "2026-12-09",
+      "displayPolicy": "Afficher « tarifs publiés au 2026-12-09, à vérifier » et laisser saisir les frais réels",
+      "transferTax": {
+        "rate": { "value": 0.002, "source": "cgi22:art228quinquies", "status": "SOURCED" },
+        "fixedPerTransaction": { "value": 4, "unit": "XAF", "source": "plf25:art228quinquies-3", "status": "SOURCED", "note": "Projet de loi ; corroboré par les grilles MTN et OM" },
+        "excludes": { "value": ["virement_bancaire", "paiement_impots"], "source": "cgi22:art228ter", "status": "SOURCED" },
+        "merchantPaymentExcluded": { "value": null, "status": "TO_CONFIRM", "source": "conformite§4" }
+      },
+      "operators": {
+        "mtn": {
+          "source": "mtn", "status": "SOURCED",
+          "p2pTransferFee": 0,
+          "withdrawal": [
+            { "maxInclusive": 4166, "fixed": 54 },
+            { "maxInclusive": 333332, "rate": 0.01, "plusTransferTax": true },
+            { "maxInclusive": 500000, "fixed": 4004 }
+          ],
+          "merchantPaymentCustomerFee": 0,
+          "merchantCollectionFee": { "value": 0.01, "unit": "ratio", "source": "researchC", "status": "TO_CONFIRM", "note": "API Collections, négociable ; non revérifié" }
+        },
+        "orange": {
+          "source": "om", "status": "SOURCED",
+          "note": "Page anglaise divergente (retrait 1,5 % + 4) : revérifier avant mise en production",
+          "p2pTransferFee": 0,
+          "withdrawal": [
+            { "maxInclusive": 4999, "fixed": 54 },
+            { "maxInclusive": 399999, "rate": 0.01, "plusFixed": 4 },
+            { "maxInclusive": 500000, "fixed": 4004 }
+          ],
+          "merchantPaymentCustomerFee": 0,
+          "depositFee": 0
+        }
+      }
+    }
+  },
+
+  "market": {
+    "defaultSalePricePerKg": { "value": 2300, "unit": "XAF/kg", "source": "researchC§1.1", "status": "SOURCED", "editable": true, "note": "Silure frais, Yaoundé ; annonces de 2 000 à 2 700 F/kg" },
+    "salePriceRangePerKg": { "value": [2000, 2700], "unit": "XAF/kg", "source": "researchC", "status": "SOURCED" },
+    "defaultFeedPricePerKg": { "value": 1300, "unit": "XAF/kg", "source": "researchC§1.1", "status": "HYPOTHESIS", "confidence": "medium", "editable": true, "note": "Entre 20 000 F le sac de 15 kg et l'appel d'offres CDPM à 1 516 F/kg livré" },
+    "defaultFeedBagKg": { "value": 15, "unit": "kg", "source": "researchC", "status": "SOURCED", "editable": true }
+  },
+
+  "expenseCategories": [
+    { "id": "feed", "label": "expense.feed", "kind": "variable" },
+    { "id": "fingerlings", "label": "expense.fingerlings", "kind": "variable" },
+    { "id": "energy_water", "label": "expense.energy_water", "kind": "fixed" },
+    { "id": "health", "label": "expense.health", "kind": "variable" },
+    { "id": "labor", "label": "expense.labor", "kind": "fixed" },
+    { "id": "transport", "label": "expense.transport", "kind": "variable" },
+    { "id": "equipment", "label": "expense.equipment", "kind": "investment" },
+    { "id": "fees", "label": "expense.fees", "kind": "variable", "note": "Frais MoMo/OM" },
+    { "id": "tax", "label": "expense.tax", "kind": "fixed" },
+    { "id": "other", "label": "expense.other", "kind": "variable" },
+    { "id": "personal", "label": "expense.personal", "kind": "excluded", "note": "Hors coût de revient ; alimente la règle R4" }
+  ]
+}

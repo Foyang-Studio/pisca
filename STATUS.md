@@ -1,8 +1,8 @@
 # STATUS — Pisca
 Mis à jour : 2026-12-09
-Phase : 1-Spécification
-Jalon courant : M0 — Phases 0-3 (versions, spec, design system, architecture) — 35% — échéance 2026-12-23
-Santé : vert — phase 1 avancée ; reste le pack pays CM (vérification fiscale en cours) et les chiffres d'Audrey (au plus tard le 2026-12-16)
+Phase : 2-Identité et design system
+Jalon courant : M0 — Phases 0-3 (versions, spec, design system, architecture) — 55% — échéance 2026-12-23
+Santé : vert — phase 1 close le 2026-12-09, en avance ; les chiffres d'Audrey (au plus tard le 2026-12-16) ajusteront les valeurs par défaut
 Type : App
 Cibles vérifiées : Android ❌ · iOS hors périmètre · Web ❌ (à partir de M6) · Desktop ❌
 Service (SaaS) : sans objet (serveur de synchronisation à partir de M6)
@@ -19,10 +19,20 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - 2026-12-09 : les 4 décisions du fondateur sont reportées ; ADR-002 (GitLab et CI) écrit.
 - 2026-12-09 : phase 1 écrite dans `docs/01-spec/` : analyse du concept, PRD (récits et critères d'acceptation, cas limites, scénarios de retour), exigences non fonctionnelles, plan de mesure, **innovations au-delà du prototype** (navigation repensée, jumeau vivant, Nourri depuis la notification, widget, affiche WhatsApp, reçu à QR…), format des packs, pack silure sourcé, pack de règles (30 règles de C et 10 de A), catalogue des golden tests.
 - 2026-12-09 : golden tests recalculés. Les comptes types de C §1.3-1.5 se retrouvent exactement, **à condition de recalculer l'IGS selon le barème à chaque scénario** (c'est donc un test d'intégration coût + fiscalité). Un écart reste ouvert : survie de 70 % → 2 380 F/kg recalculés contre 2 352 dans la source.
+- 2026-12-09 : vérification fiscale dans les textes officiels → `docs/01-spec/conformite-cameroun.md`, puis pack pays `packs/country/CM.json`.
+  - **Barème IGS officiel** (loi n° 2024/020, fiscalité locale) : 10 classes, **la classe 1 n'est pas exonérée** (20 000 F). Audrey paiera 30 000 à 40 000 F par an (moitié avec un CGA), et non « 0 à 40 000 ».
+  - **Échéances** : déclaration au **15 mars** (pas au 15 avril) ; paiement **trimestriel obligatoire**.
+  - **Comptabilité OHADA exigée de tout contribuable IGS** (fermeture et 1 M F d'amende sinon) : les journaux de Pisca prennent de la valeur, mais l'app ne prétendra pas constituer cette comptabilité.
+  - Nouveau : retenue AIR de 2,2 % par certains clients ; amende de 50 000 F pour défaut de déclaration.
+  - Mobile money : transfert entre abonnés à 0 F (taxes seules : 0,2 % + 4 F), retrait à 1 %.
+  - Restent à confirmer : liste libératoire de l'art. C38, contenu du SMT, mention « TVA non applicable – IGS » (formule de l'app, pas légale).
+- 2026-12-09 : golden tests G7 recalculés avec le barème officiel (300 poissons, base : +8 374 F, 2 261 F/kg). Le modèle de coût est validé : avec l'IGS de la recherche C, il retrouve exactement ses six comptes types.
+- 2026-12-09 : retour sur GitHub (ADR-003) ; historique réécrit au nom de Foyang Studio.
+- **Phase 1 close.**
 
 ## Prochaines étapes
-- Phase 1 (du 2026-12-10 au 2026-12-16) : analyse du concept, PRD avec critères d'acceptation, exigences non fonctionnelles, plan de mesure, packs silure et Cameroun sourcés, catalogue des golden tests, vérification fiscale dans les textes officiels (IGS, SMT, frais MoMo et OM).
-- Phase 2 (du 2026-12-15 au 2026-12-19) : identité, tokens, composants, maquettes avec tous leurs états.
+- Reportées de la phase 1 : instruire l'écart de survie à 70 % (G7) ; intégrer les réponses d'Audrey aux valeurs par défaut.
+- Phase 2 (avancée au 2026-12-10, fin au 2026-12-19) : identité, tokens, composants, 2-3 directions de navigation et de signature visuelle en maquettes HTML interactives, au-delà du prototype ; arbitrage du fondateur.
 - Phase 3 (du 2026-12-19 au 2026-12-23) : modules, ADR, `qualite.md`, tests, CI, plan des jalons M1-M7.
 - Poste : installer `platforms;android-37.0` avant M1.
 
@@ -34,7 +44,7 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 
 ## Décisions tranchées
 - 2026-12-09 — Hébergement du code et CI : **GitHub privé `foyang-studio/pisca`** (le fondateur est revenu sur GitLab le jour même) ; GitHub Actions sur runners hébergés, plus le PC du fondateur pour les tests sur émulateur → ADR-003.
-- 2026-12-09 — Auteur des commits : **Foyang Studio** (noreply GitHub) ; seul co-auteur autorisé : Cyrille Foyang ; historique réécrit en ce sens. Runner auto-hébergé sur le PC Windows pour les jobs lourds et le MSI ; runners Linux hébergés pour les contrôles légers ; runner Windows hébergé (bêta) en secours → ADR-002.
+- 2026-12-09 — Auteur des commits : **Foyang Studio** (noreply GitHub) ; seul co-auteur autorisé : Cyrille Foyang ; historique réécrit en ce sens.
 - 2026-12-09 — Plantages et analytics : **option (a)**. Aucun service tiers avant M7 ; journal de plantage local joint à la sauvegarde ; Sentry UE avec consentement au lancement public.
 - 2026-12-09 — Essai gratuit : **30 jours du palier Ferme, activés par un code gratuit** (à intégrer au PRD).
 - 2026-12-09 — Licence d'Audrey : **licence Ferme offerte sans limite de durée**, en échange de son accord pour publier un cas chiffré.

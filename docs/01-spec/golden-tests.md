@@ -73,21 +73,39 @@ Hypothèses de C §1.2 :
 - divers = 3 % de la somme des charges hors IGS ;
 - **IGS = barème annuel appliqué au chiffre d'affaires × 2 cycles, divisé par 2**.
 
-| # | Cas | CA | Charges | Résultat | Coût de revient / kg | Recalcul |
+| # | Cas | CA | Charges | Résultat | Coût de revient / kg | IGS du cycle |
 |---|---|---|---|---|---|---|
-| G7.1 | **300 poissons, base** (IC 1,3 ; aliment 1 300 F ; vente 2 300 F) | 496 800 | 483 426 | **+13 374** | **2 238** | ✅ exact (aliment 276,9 kg = 359 970 F ; divers 13 789 ; IGS 10 000) |
-| G7.2 | 1 000 poissons, base | 1 656 000 | 1 747 134 | −91 134 | 2 427 | ✅ exact |
-| G7.3 | 5 000 poissons, base | 8 280 000 | 8 450 435 | −170 435 | 2 347 | ✅ exact, avec l'IGS de la source (350 000) |
-| G7.4 | **300 poissons, bien géré** (IC 1,15 ; 1 200 F ; 2 500 F) | 540 000 | 425 415 | **+114 585** | **1 970** | ✅ exact **à condition** que l'IGS passe en classe 3 (CA annuel 1,08 M → 40 000 / 2 = 20 000) |
-| G7.5 | 1 000 poissons, bien géré | 1 800 000 | 1 520 431 | +279 569 | 2 112 | ✅ exact |
-| G7.6 | 5 000 poissons, bien géré | 9 000 000 | 7 316 920 | +1 683 080 | 2 032 | ✅ exact avec l'IGS de la source |
+| G7.1 | **300 poissons, base** (IC 1,3 ; aliment 1 300 F ; vente 2 300 F) | 496 800 | 488 426 | **+8 374** | **2 261** | 15 000 (classe 2) |
+| G7.2 | 1 000 poissons, base | 1 656 000 | 1 759 634 | −103 634 | 2 444 | 75 000 (classe 6) |
+| G7.3 | 5 000 poissons, base | 8 280 000 | 8 350 435 | −70 435 | 2 320 | 250 000 (classe 8) |
+| G7.4 | **300 poissons, bien géré** (IC 1,15 ; 1 200 F ; 2 500 F) | 540 000 | 425 415 | **+114 585** | **1 970** | 20 000 (classe 3) |
+| G7.5 | 1 000 poissons, bien géré | 1 800 000 | 1 532 931 | +267 069 | 2 129 | 75 000 (classe 6) |
+| G7.6 | 5 000 poissons, bien géré | 9 000 000 | 7 216 920 | +1 783 080 | 2 005 | 250 000 (classe 8) |
 
-**Grille de sensibilité, 300 poissons** (C §1.5). Recalculée : 14 cellules sur 16 sont exactes, les 2 autres à ±1 F près (70 415 contre 70 416 ; 138 426 contre 138 427) → tolérance de ±1 F (voir Conventions).
+**Barème** : celui du `CountryPack` CM 1.0.0 (barème officiel 2025-2026, `conformite-cameroun.md` §1.2), sans CGA. Le test lit le barème dans le pack et enregistre sa version.
 
-**Effet du prix de vente** (C §1.5). Les cellules ne se retrouvent qu'avec l'**IGS recalculé selon le barème**. Exemples : 300 poissons à 2 500 F → CA annuel 1,08 M → classe 3 → +46 574 (sans recalcul : +56 574). 1 000 poissons à 2 000 F → CA annuel 2,88 M → classe 4 → −282 134 (sans recalcul : −307 134).
-**Conséquence** : G7 est un **test d'intégration CostEngine + TaxEngine**. Les cellules à 5 000 poissons demandent les classes 6 à 12 du barème, attendues de `conformite-cameroun.md`. Elles restent `pending` tant que le barème complet n'est pas confirmé.
+**Contrôle de cohérence avec la source** : avec le barème de la recherche C (IGS 10 000 ; 62 500 ; 350 000), le même modèle retrouve **exactement** les six lignes de C §1.3-1.4 (483 426 ; 1 747 134 ; 8 450 435 ; 425 415 ; 1 520 431 ; 7 316 920). Le modèle de calcul est donc validé ; seules changent les valeurs d'IGS. Ce cas « barème C » est gardé comme test de non-régression du modèle, avec un pack de test.
 
-**Survie de 70 %** (C §1.5) : la source donne 2 352 F/kg ; le recalcul donne **2 380**. **Écart non expliqué** à ce stade : la source a peut-être fait varier aussi les kg d'aliment ou l'IGS. À instruire avant d'en faire un test ; il est marqué `pending`.
+**Grille de sensibilité, 300 poissons** (résultat du cycle en F ; IGS 15 000, classe 2, constant sur la grille). Tolérance ±1 F (voir Conventions).
+
+| IC \ prix de l'aliment | 700 | 1 000 | 1 300 | 1 600 |
+|---|---:|---:|---:|---:|
+| 1,1 | +210 213 | +137 814 | +65 415 | −6 983 |
+| 1,3 | +179 498 | +93 936 | +8 374 | −77 188 |
+| 1,6 | +133 426 | +28 119 | −77 188 | −182 495 |
+| 2,0 | +71 997 | −59 637 | −191 271 | −322 905 |
+
+**Effet du prix de vente** (scénario de base ; l'IGS est recalculé, car la classe change avec le CA) :
+
+| Prix de vente | 300 | 1 000 | 5 000 |
+|---|---|---|---|
+| 2 000 F/kg | −56 426 (IGS 15 000) | −319 634 (75 000) | −1 150 435 (250 000) |
+| 2 500 F/kg | +46 574 (20 000) | +40 366 (75 000) | +649 565 (250 000) |
+| 2 800 F/kg | +111 374 (20 000) | +256 366 (75 000) | +1 479 565 (500 000) |
+
+**Conséquence** : G7 est un **test d'intégration CostEngine + TaxEngine**. Un cas de franchissement de classe est obligatoire (300 poissons de 2 300 à 2 500 F/kg : classe 2 → 3).
+
+**Survie de 70 %** (C §1.5) : la source donne 2 352 F/kg ; le modèle donne 2 380 avec l'IGS de C, **2 410** avec le barème officiel (IGS 15 000). L'écart avec la source reste **non expliqué** (avec un IGS nul, on obtient 2 350, proche mais pas exact). Cas `pending` : le test retiendra 2 410 une fois l'hypothèse de C sur les kg d'aliment clarifiée en phase 3.
 
 ## G8 — CashflowForecaster (C §1.6)
 | # | Entrée | Attendu |
