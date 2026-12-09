@@ -1,8 +1,8 @@
 # STATUS — Pisca
 Mis à jour : 2026-12-09
 Phase : 1-Spécification
-Jalon courant : M0 — Phases 0-3 (versions, spec, design system, architecture) — 15% — échéance 2026-12-23
-Santé : vert — phase 0 terminée le jour même ; la phase 1 attend les chiffres d'Audrey (au plus tard le 2026-12-16)
+Jalon courant : M0 — Phases 0-3 (versions, spec, design system, architecture) — 35% — échéance 2026-12-23
+Santé : vert — phase 1 avancée ; reste le pack pays CM (vérification fiscale en cours) et les chiffres d'Audrey (au plus tard le 2026-12-16)
 Type : App
 Cibles vérifiées : Android ❌ · iOS hors périmètre · Web ❌ (à partir de M6) · Desktop ❌
 Service (SaaS) : sans objet (serveur de synchronisation à partir de M6)
@@ -17,6 +17,8 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - 2026-12-09 : plan des phases 1 à 3 écrit (`docs/00-plan-phases-1-3.md`) ; questionnaire pour Audrey prêt (`docs/01-spec/recueil-audrey.md`).
 - 2026-12-09 : dépôt git local initialisé.
 - 2026-12-09 : les 4 décisions du fondateur sont reportées ; ADR-002 (GitLab et CI) écrit.
+- 2026-12-09 : phase 1 écrite dans `docs/01-spec/` : analyse du concept, PRD (récits et critères d'acceptation, cas limites, scénarios de retour), exigences non fonctionnelles, plan de mesure, **innovations au-delà du prototype** (navigation repensée, jumeau vivant, Nourri depuis la notification, widget, affiche WhatsApp, reçu à QR…), format des packs, pack silure sourcé, pack de règles (30 règles de C et 10 de A), catalogue des golden tests.
+- 2026-12-09 : golden tests recalculés. Les comptes types de C §1.3-1.5 se retrouvent exactement, **à condition de recalculer l'IGS selon le barème à chaque scénario** (c'est donc un test d'intégration coût + fiscalité). Un écart reste ouvert : survie de 70 % → 2 380 F/kg recalculés contre 2 352 dans la source.
 
 ## Prochaines étapes
 - Phase 1 (du 2026-12-10 au 2026-12-16) : analyse du concept, PRD avec critères d'acceptation, exigences non fonctionnelles, plan de mesure, packs silure et Cameroun sourcés, catalogue des golden tests, vérification fiscale dans les textes officiels (IGS, SMT, frais MoMo et OM).
