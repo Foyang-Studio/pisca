@@ -1,0 +1,81 @@
+{
+  "$comment": "Tokens fixes (non générés). Fusionnés dans ../tokens.json par tokens.py. Unités : dp, sp, ms.",
+  "sys": {
+    "typeface": {
+      "display": {"family": "Sora", "license": "SIL OFL 1.1", "axes": "wght 100-800", "features": ["tnum"], "fallback": "system-ui"},
+      "text": {"family": "Figtree", "license": "SIL OFL 1.1", "axes": "wght 300-900", "features": ["tnum"], "fallback": "system-ui"}
+    },
+    "typescale": {
+      "displayLarge":   {"font": "display", "weight": 600, "size": 57, "line": 64, "tracking": -0.25},
+      "displayMedium":  {"font": "display", "weight": 600, "size": 45, "line": 52, "tracking": 0},
+      "displaySmall":   {"font": "display", "weight": 600, "size": 36, "line": 44, "tracking": 0},
+      "headlineLarge":  {"font": "display", "weight": 600, "size": 32, "line": 40, "tracking": 0},
+      "headlineMedium": {"font": "display", "weight": 600, "size": 28, "line": 36, "tracking": 0},
+      "headlineSmall":  {"font": "display", "weight": 600, "size": 24, "line": 32, "tracking": 0},
+      "titleLarge":     {"font": "display", "weight": 600, "size": 22, "line": 28, "tracking": 0},
+      "titleMedium":    {"font": "text", "weight": 600, "size": 16, "line": 24, "tracking": 0.15},
+      "titleSmall":     {"font": "text", "weight": 600, "size": 14, "line": 20, "tracking": 0.1},
+      "bodyLarge":      {"font": "text", "weight": 400, "size": 16, "line": 24, "tracking": 0.5},
+      "bodyMedium":     {"font": "text", "weight": 400, "size": 14, "line": 20, "tracking": 0.25},
+      "bodySmall":      {"font": "text", "weight": 400, "size": 12, "line": 16, "tracking": 0.4},
+      "labelLarge":     {"font": "text", "weight": 600, "size": 14, "line": 20, "tracking": 0.1},
+      "labelMedium":    {"font": "text", "weight": 600, "size": 12, "line": 16, "tracking": 0.5},
+      "labelSmall":     {"font": "text", "weight": 600, "size": 11, "line": 16, "tracking": 0.5}
+    },
+    "numeric": {
+      "$comment": "Nommés par importance. Tous en chiffres tabulaires (tnum). Le symbole F est posé par le formateur de la locale, jamais concaténé.",
+      "moneyHero":   {"font": "display", "weight": 700, "size": 48, "line": 56, "tracking": -0.5, "features": ["tnum"]},
+      "moneyLarge":  {"font": "display", "weight": 600, "size": 32, "line": 40, "tracking": -0.25, "features": ["tnum"]},
+      "moneyMedium": {"font": "display", "weight": 600, "size": 22, "line": 28, "tracking": 0, "features": ["tnum"]},
+      "moneySmall":  {"font": "text", "weight": 600, "size": 16, "line": 24, "tracking": 0, "features": ["tnum"]},
+      "figureRange": {"font": "text", "weight": 500, "size": 14, "line": 20, "tracking": 0.1, "features": ["tnum"]},
+      "clock":       {"font": "display", "weight": 600, "size": 14, "line": 20, "tracking": 0.2, "features": ["tnum"]}
+    },
+    "spacing": {"0": 0, "1": 4, "2": 8, "3": 12, "4": 16, "5": 20, "6": 24, "8": 32, "10": 40, "12": 48, "16": 64},
+    "layout": {
+      "margin": {"compact": 16, "medium": 24, "expanded": 24, "large": 32},
+      "breakpoints": {"compact": 0, "medium": 600, "expanded": 840, "large": 1200, "extraLarge": 1600},
+      "touchTarget": {"min": 48, "critical": 56, "$comment": "ENF-5.2 : 56 dp pour Nourri, Mort et l'appétit"},
+      "proseMaxWidth": 640
+    },
+    "shape": {
+      "$comment": "Échelle Material 3 Expressive (androidx ShapeTokens). full = pilule.",
+      "none": 0, "extraSmall": 4, "small": 8, "medium": 12, "large": 16, "largeIncreased": 20,
+      "extraLarge": 28, "extraLargeIncreased": 32, "extraExtraLarge": 48, "full": "50%"
+    },
+    "elevation": {
+      "$comment": "La profondeur se dit par la teinte de surface ; l'ombre douce n'existe qu'en clair.",
+      "level0": 0, "level1": 1, "level2": 3, "level3": 6, "level4": 8, "level5": 12
+    },
+    "motion": {
+      "$comment": "Paramètres de ressort (amortissement, raideur), pas des SpringSpec figés. Valeurs lues dans androidx ExpressiveMotionTokens / StandardMotionTokens.",
+      "scheme": "expressive",
+      "spring": {
+        "fastSpatial":    {"damping": 0.6, "stiffness": 800},
+        "defaultSpatial": {"damping": 0.8, "stiffness": 380},
+        "slowSpatial":    {"damping": 0.8, "stiffness": 200},
+        "fastEffects":    {"damping": 1.0, "stiffness": 3800},
+        "defaultEffects": {"damping": 1.0, "stiffness": 1600},
+        "slowEffects":    {"damping": 1.0, "stiffness": 800}
+      },
+      "standardSpring": {
+        "fastSpatial":    {"damping": 0.9, "stiffness": 1400},
+        "defaultSpatial": {"damping": 0.9, "stiffness": 700},
+        "slowSpatial":    {"damping": 0.9, "stiffness": 300}
+      },
+      "reducedMotion": "Les ressorts spatiaux passent au schéma standard (sans rebond) et les animations décoratives sont coupées ; les fondus restent.",
+      "splashMaxMs": 900
+    }
+  },
+  "comp": {
+    "feedButton": {"height": 56, "minWidth": 120, "shape": "full", "shapePressed": "medium", "doneShape": "extraLarge"},
+    "quickEntry": {"fabSize": 80, "itemHeight": 56, "shape": "extraLarge", "menuItemShape": "full"},
+    "advisorCard": {"shape": "extraLarge", "padding": 20, "accentBar": 4},
+    "taskRow": {"minHeight": 72, "timeWidth": 56},
+    "costGauge": {"height": 12, "shape": "full", "marker": 3},
+    "figureRange": {"bandOpacity": 0.28},
+    "floatingToolbar": {"height": 64, "shape": "full", "offsetBottom": 16, "itemSize": 48},
+    "dayRibbon": {"height": 88, "nowMarker": 2},
+    "tankTwin": {"shape": "extraLarge", "aspect": 1.6}
+  }
+}

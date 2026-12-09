@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pisca · épreuve des icônes de lanceur</title>
+<style>
+  :root { color-scheme: light; --ink:#151D1C; --mut:#3A4B48; --surf:#F6FBFA; --card:#E6F0EF; --line:#B8CBC8; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--surf); color:var(--ink); }
+  main { max-width:1200px; margin:0 auto; padding:24px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:32px 0 8px; }
+  p { color:var(--mut); margin:0 0 12px; max-width:70ch; }
+  .concepts { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; }
+  .c { background:var(--card); border-radius:28px; padding:20px; }
+  .row { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  .mask { width:96px; height:96px; overflow:hidden; position:relative; }
+  .mask svg, .mask img { width:150%; height:150%; margin:-25%; display:block; } /* 108 → 72 visibles : masque adaptatif */
+  .circle { border-radius:50%; } .squircle { border-radius:30%; } .rounded { border-radius:18%; }
+  .mono { background:#DAE5E3; } .mono img { filter: invert(19%) sepia(30%) saturate(900%) hue-rotate(130deg); }
+  .safe { width:216px; height:216px; position:relative; }
+  .safe img { width:216px; height:216px; }
+  .safe::after { content:""; position:absolute; left:50%; top:50%; width:132px; height:132px; margin:-66px; border:2px dashed #fff; border-radius:50%; mix-blend-mode:difference; }
+  .verdict { font-weight:600; }
+  .home { display:grid; grid-template-columns:repeat(7,48px); gap:20px 22px; padding:24px; border-radius:24px; width:max-content; }
+  .home.wall { background:linear-gradient(160deg,#5b6b78,#2c3a2f 60%,#7a6a4f); }
+  .home.plain { background:#f2f2f2; }
+  .home .ic { width:48px; height:48px; border-radius:50%; overflow:hidden; }
+  .home .ic > * { width:72px; height:72px; margin:-12px; display:block; }
+  .gray { filter:grayscale(1); }
+  figure { margin:0; } figcaption { font-size:13px; color:var(--mut); }
+  code { font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Épreuve des icônes de lanceur</h1>
+<p>Canevas 108 × 108, zone sûre ⌀ 66 centrée (pointillés). Le test décisif : <strong>reconnaître l'icône à 48 px en niveaux de gris, parmi six icônes courantes</strong>. Le contrôle automatique compte les pixels du premier plan qui sortent de la zone sûre.</p>
+
+<section class="concepts" id="concepts"></section>
+
+<h2>48 px, en couleur puis en niveaux de gris, entre six icônes courantes</h2>
+<p>Ligne 1 : fond d'écran photo. Ligne 2 : fond clair. Les six voisines sont des glyphes génériques (téléphone, messages, appareil photo, horloge, calculatrice, galerie), sans marque.</p>
+<div class="row">
+  <figure><div class="home wall" id="homeColor"></div><figcaption>Couleur</figcaption></figure>
+</div>
+<div class="row" style="margin-top:16px">
+  <figure><div class="home wall gray" id="homeGray"></div><figcaption>Niveaux de gris, fond photo</figcaption></figure>
+  <figure><div class="home plain gray" id="homeGray2"></div><figcaption>Niveaux de gris, fond clair</figcaption></figure>
+</div>
+</main>
+
+<script>
+const CONCEPTS = [
+  { id:'a-barbillons', name:'A · Barbillons' },
+  { id:'b-monogramme', name:'B · Monogramme p' },
+  { id:'c-niveau', name:'C · Le niveau' },
+];
+// Six icônes génériques, dessinées ici, sans marque.
+const GENERIC = [
+  `<svg viewBox="0 0 108 108"><rect width="108" height="108" fill="#2E7D32"/><path fill="#fff" d="M42 34c3-1 6 4 7 7s-2 5-3 6c2 5 6 9 11 11 1-1 3-4 6-3s8 4 7 7c-1 5-5 7-9 6-14-3-24-13-27-27-1-4 4-7 8-7z"/></svg>`,
+  `<svg viewBox="0 0 108 108"><rect width="108" height="108" fill="#1565C0"/><path fill="#fff" d="M30 40a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H50l-12 9v-9a8 8 0 0 1-8-8z"/></svg>`,
+  `<svg viewBox="0 0 108 108"><rect width="108" height="108" fill="#455A64"/><rect x="30" y="40" width="48" height="32" rx="6" fill="#fff"/><rect x="44" y="34" width="20" height="8" rx="2" fill="#fff"/><circle cx="54" cy="56" r="10" fill="#455A64"/></svg>`,
+  `<svg viewBox="0 0 108 108"><rect width="108" height="108" fill="#212121"/><circle cx="54" cy="54" r="22" fill="none" stroke="#fff" stroke-width="5"/><path d="M54 42v13l9 6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+  `<svg viewBox="0 0 108 108"><rect width="108" height="108" fill="#EF6C00"/><rect x="36" y="30" width="36" height="48" rx="6" fill="#fff"/><rect x="41" y="36" width="26" height="9" rx="2" fill="#EF6C00"/><g fill="#EF6C00"><circle cx="45" cy="54" r="3"/><circle cx="54" cy="54" r="3"/><circle cx="63" cy="54" r="3"/><circle cx="45" cy="66" r="3"/><circle cx="54" cy="66" r="3"/><circle cx="63" cy="66" r="3"/></g></svg>`,
+  `<svg viewBox="0 0 108 108"><rect width="108" height="108" fill="#fff"/><circle cx="44" cy="44" r="12" fill="#E53935"/><circle cx="64" cy="44" r="12" fill="#FDD835"/><circle cx="44" cy="64" r="12" fill="#43A047"/><circle cx="64" cy="64" r="12" fill="#1E88E5"/></svg>`,
+];
+
+async function load(id) { return (await fetch(`icones/${id}.svg`)).text(); }
+
+async function safeZoneCheck(svgText) {
+  // Rend le premier plan seul (fond retiré) à 432 px et compte les pixels opaques hors du cercle ⌀ 66.
+  const fg = svgText.replace(/<rect id="background"[^>]*\/>/, '');
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fg);
+  await img.decode();
+  const S = 432, k = S / 108, cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const g = cv.getContext('2d'); g.drawImage(img, 0, 0, S, S);
+  const d = g.getImageData(0, 0, S, S).data;
+  let out = 0, total = 0;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (d[(y * S + x) * 4 + 3] < 32) continue;
+    total++;
+    const dx = (x + .5) / k - 54, dy = (y + .5) / k - 54;
+    if (dx * dx + dy * dy > 33 * 33) out++;
+  }
+  return { out, total };
+}
+
+(async () => {
+  const host = document.getElementById('concepts');
+  const homes = ['homeColor', 'homeGray', 'homeGray2'].map(id => document.getElementById(id));
+  for (const [i, c] of CONCEPTS.entries()) {
+    const svg = await load(c.id);
+    const res = await safeZoneCheck(svg);
+    const ok = res.out === 0;
+    const el = document.createElement('article');
+    el.className = 'c';
+    el.innerHTML = `<h2 style="margin-top:0">${c.name}</h2>
+      <div class="row">
+        <div class="safe"><img src="icones/${c.id}.svg" alt="${c.name}, canevas entier"></div>
+        <div>
+          <div class="row">
+            <div class="mask circle"><img src="icones/${c.id}.svg" alt=""></div>
+            <div class="mask squircle"><img src="icones/${c.id}.svg" alt=""></div>
+            <div class="mask rounded"><img src="icones/${c.id}.svg" alt=""></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <div class="mask circle mono"><img src="icones/${c.id}-mono.svg" alt="monochrome"></div>
+            <span>monochrome (icône à thème)</span>
+          </div>
+        </div>
+      </div>
+      <p class="verdict" data-check="${c.id}">Zone sûre : ${ok ? 'OK, 0 pixel hors du cercle' : res.out + ' pixels hors du cercle sur ' + res.total}</p>`;
+    host.append(el);
+    // Place le concept à une position différente dans chaque grille d'accueil.
+    homes.forEach(h => {
+      const cells = GENERIC.map(s => `<div class="ic">${s}</div>`);
+      cells.splice(3 + i % 3, 0, `<div class="ic" title="${c.name}">${svg}</div>`);
+      h.insertAdjacentHTML('beforeend', `<div style="display:contents">${cells.join('')}</div>`);
+    });
+  }
+  document.body.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>
