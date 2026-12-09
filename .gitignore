@@ -17,3 +17,6 @@ Thumbs.db
 keystore.properties
 .env
 *.p12
+
+# État vivant des sessions (cockpit)
+.team/
