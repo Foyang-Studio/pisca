@@ -47,13 +47,13 @@
 | ADR plateforme | PDF (`ReceiptRenderer`), partage WhatsApp, notifications, fichiers : `expect/actual` isolés derrière des interfaces |
 | ADR synchronisation (pour M6) | Outbox écrite dans la même transaction, interface `SyncEngine`, plan B PowerSync |
 | `qualite.md` | Cibles chiffrées de la barre de qualité : démarrage à froid ≤ 1,5 s, **budget de taille de l'APK**, ≥ 99,5 % de sessions sans plantage, couverture de tests, accessibilité |
-| `tests.md`, `ci.md` | Pyramide de tests (moteurs à 100 %, golden tests, Turbine, tests UI, Roborazzi), restauration testée en CI, pipeline GitHub Actions (Ubuntu, plus Windows pour le MSI) |
+| `tests.md`, `ci.md` | Pyramide de tests (moteurs à 100 %, golden tests, Turbine, tests UI, Roborazzi), restauration testée en CI, pipeline GitLab `.gitlab-ci.yml` (ADR-002 : runner auto-hébergé sur le PC Windows, plus runners Linux hébergés pour les contrôles légers) |
 | `jalons.md` | M1 à M7 : périmètre, critères d'acceptation et porte de qualité de chaque jalon. **M2 garde son objectif** : Audrey utilise l'app sur son vrai élevage |
 
 ## Ce qui conditionne la suite (questions au fondateur)
 
 Le détail des `[DEC]` est dans `STATUS.md`. En résumé :
 1. **Les chiffres d'Audrey** (action, pas décision) : transmettre `docs/01-spec/recueil-audrey.md` à Audrey et rapporter ses réponses **avant le 2026-12-16**. Sans eux, les valeurs par défaut restent celles de la recherche.
-2. **Dépôt distant et CI** : où héberger le code ? Recommandé : GitHub privé.
-3. **Plantages et analytics** : quel service, et à partir de quand ? Recommandé : rien de tiers avant M7.
-4. **Essai gratuit et statut d'Audrey** : faut-il un essai de 30 jours du palier Ferme, et quelle licence pour Audrey ? Recommandé : essai de 30 jours par code ; Audrey en ferme pilote avec une licence Ferme offerte.
+2. ~~Dépôt distant et CI~~ : **tranché le 2026-12-09, GitLab privé** (ADR-002).
+3. ~~Plantages et analytics~~ : **tranché, option (a)**. Rien de tiers avant M7 ; Sentry UE avec consentement au lancement public.
+4. ~~Essai gratuit et statut d'Audrey~~ : **tranché**. Essai de 30 jours du palier Ferme par code gratuit ; licence Ferme offerte à Audrey sans limite de durée, contre un cas chiffré publié.

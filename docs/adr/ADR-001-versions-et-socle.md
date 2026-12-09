@@ -82,7 +82,7 @@ Toutes les versions sont des versions stables, relevées le 2026-12-09. « MC »
 | detekt | 2.0.0-alpha.7 | 2026-11-29 | **Préversion acceptée, non bloquante.** La 1.23.8 stable est compilée contre un Kotlin trop ancien. On passera à la 2.0 stable dès sa sortie |
 | Android Lint | avec AGP 9.4.1 | — | Bloquant |
 | Compose Hot Reload | 1.3.0 | 2026-11-20 | Confort de développement sur le desktop |
-| GitHub Actions | `actions/checkout` v7.0.1, `actions/setup-java` v6.3.0, `gradle/actions/setup-gradle` v6.4.1 | 2026-07-20 / 2026-11-14 / 2026-10-28 | CI (Ubuntu pour les tests et Android ; Windows pour le MSI) |
+| GitHub Actions | `actions/checkout` v7.0.1, `actions/setup-java` v6.3.0, `gradle/actions/setup-gradle` v6.4.1 | 2026-07-20 / 2026-11-14 / 2026-10-28 | **Remplacé par l'ADR-002** : la CI tourne sur GitLab, pas sur GitHub Actions |
 
 ### 3.4 Serveur (M6, relevé à titre indicatif et à revérifier en M6)
 
