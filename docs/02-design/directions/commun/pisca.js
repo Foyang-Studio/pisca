@@ -10,8 +10,8 @@
   const NOW = 8 * 60 + 20;     // 08:20
   const S = {
     bacs: {
-      A: { id: 'A', name: 'Bac A', count: { est: 158, lo: 154, hi: 161 }, w: { est: 420, lo: 395, hi: 445 }, max: 200, sampled: 'pesée du 2 déc.', meal: 2.2, boxes: 12 },
-      B: { id: 'B', name: 'Bac B', count: { est: 127, lo: 121, hi: 131 }, w: { est: 380, lo: 330, hi: 430 }, max: 200, sampled: 'pesée du 18 nov.', meal: 1.8, boxes: 10 },
+      A: { id: 'A', name: 'Bac A', count: { est: 158, lo: 154, hi: 161 }, w: { est: 420, lo: 395, hi: 445 }, maxKg: 100, sampled: 'pesée du 2 déc.', meal: 2.2, boxes: 12 },
+      B: { id: 'B', name: 'Bac B', count: { est: 127, lo: 121, hi: 131 }, w: { est: 380, lo: 330, hi: 430 }, maxKg: 100, sampled: 'pesée du 18 nov.', meal: 1.8, boxes: 10 },
     },
     stock: 21.0,               // kg de granulé 6 mm
     costPerKg: 1080,
@@ -45,6 +45,7 @@
   const KG = n => nf1.format(n) + ' kg';
   const HH = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   const bacKg = b => b.count.est * b.w.est / 1000;
+  const bio = b => ({ est: bacKg(b), lo: b.count.lo * b.w.lo / 1000, hi: b.count.hi * b.w.hi / 1000 });
   const lotValue = () => Object.values(S.bacs).reduce((s, b) => s + bacKg(b) * PRICE, 0);
   const cashTotal = () => S.cash.especes + S.cash.momo + S.cash.om;
   const creditTotal = () => S.credit.reduce((s, c) => s + c.amount, 0);
@@ -183,17 +184,19 @@
 
   function tankTwin(bacId, big = false) {
     const b = S.bacs[bacId];
-    const H = 120, top = 18, depth = H - top - 8;
-    const lvl = v => top + depth * (1 - v / b.max);
-    const yLo = lvl(b.count.lo), yHi = lvl(b.count.hi), yEst = lvl(b.count.est);
+    // Le niveau d'eau traduit la biomasse (effectif × poids) rapportée à la charge maximale du bac :
+    // c'est elle qui porte l'incertitude réelle (sur l'effectif seul, la bande ferait 5 px).
+    const H = 120, top = 18, depth = H - top - 8, m = bio(b);
+    const lvl = v => top + depth * (1 - v / b.maxKg);
+    const yLo = lvl(m.lo), yHi = lvl(m.hi), yEst = lvl(m.est);
     const fishes = Array.from({ length: Math.round(b.count.est / 22) }, (_, i) => {
       const x = 30 + (i * 37) % 140, y = yEst + 12 + (i * 23) % Math.max(10, (H - 14 - yEst - 12));
       return `<path class="fish" transform="translate(${x} ${y}) scale(.9)" d="M0 0c4-4 10-5 15-3l6-4-1 6 1 6-6-4c-5 2-11 1-15-1z"/>`;
     }).join('');
-    return `<div class="twin" data-twin="${bacId}" role="img" aria-label="${b.name} : environ ${b.count.est} poissons, entre ${b.count.lo} et ${b.count.hi}, sur ${b.max} au maximum">
+    return `<div class="twin" data-twin="${bacId}" role="img" aria-label="${b.name} : environ ${Math.round(m.est)} kilos de poisson, entre ${Math.round(m.lo)} et ${Math.round(m.hi)}, pour ${b.maxKg} au maximum">
       <svg viewBox="0 0 220 ${H}">
-        <rect class="band" x="12" width="196" style="y:${yHi}px;height:${yLo - yHi}px"/>
         <rect class="water" x="12" width="196" rx="10" style="y:${yEst}px;height:${H - 8 - yEst}px"/>
+        <rect class="band" x="12" width="196" style="y:${yHi}px;height:${yLo - yHi}px"/>
         <line class="bandline" x1="12" x2="208" y1="${yHi}" y2="${yHi}" data-l="hi"/><line class="bandline" x1="12" x2="208" y1="${yLo}" y2="${yLo}" data-l="lo"/>
         ${fishes}
         <path class="wall" d="M10 ${top - 6}V${H - 18}a10 10 0 0 0 10 10h180a10 10 0 0 0 10-10V${top - 6}"/>
@@ -276,7 +279,10 @@
     stage.style.height = (800 * s + 4) + 'px';
   }
 
-  function go(to) { if (to === screen) return; history.push(screen); screen = to; render(); }
+  // Changement d'écran : transition de conteneur par l'API View Transitions quand elle existe
+  // et que l'utilisateur n'a pas demandé la réduction des animations.
+  const swap = fn => (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) ? document.startViewTransition(fn) : fn();
+  function go(to) { if (to === screen) return; swap(() => { history.push(screen); screen = to; render(); }); }
 
   // ── Mises à jour ciblées (pour que les transitions jouent) ─────────
   function setMoney(key, value, delta) {
@@ -297,9 +303,10 @@
   function setText(key, text) { $$(`[data-text="${key}"]`, root).forEach(e => e.textContent = text); }
   function refreshDerived(delta) {
     setMoney('lot', lotValue(), delta);
-    Object.keys(S.bacs).forEach(id => { setText(`bacValue-${id}`, F(bacKg(S.bacs[id]) * PRICE)); refreshRange(id, 'count'); refreshRange(id, 'w'); refreshTwin(id); });
+    Object.keys(S.bacs).forEach(id => { setText(`bacValue-${id}`, F(bacKg(S.bacs[id]) * PRICE)); setText(`cnt-${id}`, nf.format(S.bacs[id].count.est)); refreshRange(id, 'count'); refreshRange(id, 'w'); refreshTwin(id); });
     const kg = Object.values(S.bacs).reduce((s, b) => s + bacKg(b), 0);
     setText('lotSub', `${nf.format(Object.values(S.bacs).reduce((s, b) => s + b.count.est, 0))} poissons · ${KG(kg)} · à ${F(PRICE)}/kg`);
+    setText('cntAll', nf.format(Object.values(S.bacs).reduce((s, b) => s + b.count.est, 0)));
     setText('stock', KG(S.stock)); setText('days', String(Math.floor(S.stock / 4)));
   }
   function refreshRange(id, what) {
@@ -310,12 +317,12 @@
   }
   function refreshTwin(id) {
     $$(`[data-twin="${id}"]`, root).forEach(el => {
-      const b = S.bacs[id], H = 120, top = 18, depth = H - top - 8, lvl = v => top + depth * (1 - v / b.max);
+      const b = S.bacs[id], H = 120, top = 18, depth = H - top - 8, m = bio(b), lvl = v => top + depth * (1 - v / b.maxKg);
       const band = $('.band', el), water = $('.water', el);
-      band.style.y = lvl(b.count.hi) + 'px'; band.style.height = (lvl(b.count.lo) - lvl(b.count.hi)) + 'px';
-      water.style.y = lvl(b.count.est) + 'px'; water.style.height = (H - 8 - lvl(b.count.est)) + 'px';
-      $('[data-l="hi"]', el).setAttribute('y1', lvl(b.count.hi)); $('[data-l="hi"]', el).setAttribute('y2', lvl(b.count.hi));
-      $('[data-l="lo"]', el).setAttribute('y1', lvl(b.count.lo)); $('[data-l="lo"]', el).setAttribute('y2', lvl(b.count.lo));
+      band.style.y = lvl(m.hi) + 'px'; band.style.height = (lvl(m.lo) - lvl(m.hi)) + 'px';
+      water.style.y = lvl(m.est) + 'px'; water.style.height = (H - 8 - lvl(m.est)) + 'px';
+      $('[data-l="hi"]', el).setAttribute('y1', lvl(m.hi)); $('[data-l="hi"]', el).setAttribute('y2', lvl(m.hi));
+      $('[data-l="lo"]', el).setAttribute('y1', lvl(m.lo)); $('[data-l="lo"]', el).setAttribute('y2', lvl(m.lo));
     });
   }
   function refreshTask(id) {
@@ -446,7 +453,7 @@
       if (t.dataset.theme) { theme = t.dataset.theme; $$('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', b === t)); root.dataset.theme = theme; return; }
       if (!root.contains(t)) return;
       if (t.dataset.nav) { closeOverlays(); go(t.dataset.nav); return; }
-      if (t.hasAttribute('data-back')) { screen = history.pop() || 'today'; render(); return; }
+      if (t.hasAttribute('data-back')) { swap(() => { screen = history.pop() || 'today'; render(); }); return; }
       if (t.dataset.feed) { feed(t.dataset.feed); return; }
       if (t.dataset.taskAct) { const tk = S.tasks.find(x => x.id === t.dataset.taskAct); if (!tk.done) { tk.done = true; refreshTask(tk.id); toast('Changement d’eau enregistré', () => { tk.done = false; refreshTask(tk.id); }); } return; }
       if (t.dataset.entry) { openEntry(t.dataset.entry, { bac: t.dataset.bac }); return; }

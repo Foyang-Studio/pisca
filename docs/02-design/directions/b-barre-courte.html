@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pisca · Direction B · Barre courte et jumeau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="commun/tokens.css">
+<link rel="stylesheet" href="commun/pisca.css">
+<style>
+  /* ── Direction B : barre basse courte à pilule animée + bouton de saisie + jumeau vivant en héros ── */
+  .appbar { display: flex; align-items: center; gap: 4px; padding: 4px 8px 4px 20px; min-height: 64px; flex: none; }
+  .appbar h1 { flex: 1; }
+  .content { padding: 0 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .navbar { flex: none; height: 72px; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; background: var(--c-surface-container); padding: 6px 8px 0; }
+  .navbar button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--c-on-surface-variant); font: 600 12px/16px "Figtree", sans-serif; position: relative; z-index: 1; min-height: 56px; }
+  .navbar button .ib { width: 56px; height: 32px; display: grid; place-items: center; }
+  .navbar button[aria-current="page"] { color: var(--c-on-surface); }
+  .navbar button[aria-current="page"] .ib { color: var(--c-on-secondary-container); }
+  .pillind { position: absolute; top: 6px; height: 32px; width: 56px; border-radius: var(--shape-full); background: var(--c-secondary-container); transition: left var(--dur-fast-spatial) var(--ease-fast-spatial); }
+  .fab { position: absolute; right: 16px; bottom: 88px; z-index: 20; height: 64px; border: 0; border-radius: var(--shape-large-increased); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: inline-flex; align-items: center; gap: 10px; padding: 0 22px 0 18px; font: 600 16px/24px "Figtree", sans-serif; box-shadow: var(--shadow);
+    transition: border-radius var(--dur-fast-spatial) var(--ease-fast-spatial); }
+  .fab:active { border-radius: var(--shape-medium); }
+  .fab.small span { display: none; } .fab.small { padding: 0 20px; }
+  .entrygrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .entrygrid button { border: 0; border-radius: var(--shape-extra-large); background: var(--c-surface-container-highest); color: var(--c-on-surface); min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: 600 15px/20px "Figtree", sans-serif;
+    transition: border-radius var(--dur-fast-spatial) var(--ease-fast-spatial); }
+  .entrygrid button:active { border-radius: var(--shape-medium); }
+  .entrygrid .ic { width: 32px; height: 32px; color: var(--c-primary); }
+  .twins { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .twins .card { padding: 14px; border: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+  .next { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; }
+  /* Desktop : rail étroit */
+  .rail { width: 96px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 0; background: var(--c-surface-container-low); }
+  .rail .rfab { width: 56px; height: 56px; border: 0; border-radius: var(--shape-large); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: grid; place-items: center; margin-bottom: 20px; }
+  .rail button.nav { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--c-on-surface-variant); font: 600 12px/16px "Figtree", sans-serif; min-height: 56px; }
+  .rail button.nav .ib { width: 56px; height: 32px; border-radius: var(--shape-full); display: grid; place-items: center; transition: background-color var(--dur-default-effects) var(--ease-default-effects); }
+  .rail button.nav[aria-current="page"] { color: var(--c-on-surface); }
+  .rail button.nav[aria-current="page"] .ib { background: var(--c-secondary-container); color: var(--c-on-secondary-container); }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 20px 28px 8px; }
+  .panes { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; padding: 8px 28px 28px; align-items: start; }
+</style>
+</head>
+<body>
+<noscript>Cette maquette a besoin de JavaScript.</noscript>
+<script src="commun/pisca.js"></script>
+<script>
+const { I, ui, DEST, ENTRIES, HH, NOW, S, F, PRICE } = Pisca;
+const titles = { today: 'Aujourd’hui', bacs: 'Bacs', sales: 'Ventes', money: 'Argent' };
+let lastIdx = 0;
+
+const twinTile = id => {
+  const b = S.bacs[id];
+  return `<button class="card twins-tile" data-nav="bacs" aria-label="${b.name}, environ ${b.count.est} poissons, voir le détail">
+    <div class="spread"><span class="t-title-m">${b.name}</span><span class="t-body-s mut num">${b.w.est} g</span></div>
+    ${ui.tankTwin(id)}
+    <div class="money-small num">≈ <span data-text="cnt-${id}">${b.count.est}</span> <span class="t-body-s mut">(${b.count.lo}–${b.count.hi})</span></div>
+  </button>`;
+};
+const nextMeal = () => {
+  const t = S.tasks.find(x => x.kind === 'feed' && !x.done) || S.tasks[0];
+  return `<section class="card lowest next" aria-label="Prochain repas"><div><div class="t-label-s mut">Prochain repas · ${HH(t.at)}</div><div class="t-title-l">Bac ${t.bac} · ${Pisca.KG(S.bacs[t.bac].meal)}</div><div class="t-body-m mut">${S.bacs[t.bac].boxes} boîtes de granulé 6 mm</div></div>${ui.feedButton(t)}</section>`;
+};
+
+function phone(content, screen) {
+  return `<div class="sbar num"><span>${HH(NOW)}</span><span>4G ▮▮▮ 82 %</span></div>
+  <header class="appbar"><h1 class="t-headline">${titles[screen]}</h1>
+    <button class="icon-btn" data-toast="Aliment, santé, rapports, paramètres (maquette)" aria-label="Plus">${I('menu')}</button></header>
+  <main class="scroll" id="sc"><div class="content">${content}</div><div style="height:72px"></div></main>
+  <button class="fab" id="fab" aria-haspopup="dialog">${I('plus')}<span>Saisir</span></button>
+  <nav class="navbar" aria-label="Navigation principale"><span class="pillind" id="pill"></span>
+    ${DEST.map(d => `<button data-nav="${d.k}"><span class="ib">${I(d.ic)}</span>${d.label}</button>`).join('')}</nav>`;
+}
+
+function desktop(content, screen) {
+  return `<nav class="rail" aria-label="Navigation principale">
+      <img src="../identite/icones/b-monogramme.svg" alt="Pisca" style="width:44px;height:44px;border-radius:14px;margin-bottom:8px">
+      <button class="rfab" id="fab" aria-label="Saisir (Ctrl K)">${I('plus')}</button>
+      ${DEST.map(d => `<button class="nav" data-nav="${d.k}"><span class="ib">${I(d.ic)}</span>${d.label}</button>`).join('')}
+      <span style="flex:1"></span><button class="nav" data-toast="Paramètres (maquette)"><span class="ib">${I('gear')}</span>Réglages</button>
+    </nav>
+    <div class="main"><div class="topbar"><h1 class="t-headline" style="flex:1">${titles[screen]}</h1><button class="btn tonal" data-palette>${I('search')}Chercher<kbd style="font-size:12px;opacity:.7">Ctrl K</kbd></button></div>
+      <main class="scroll">${content}</main></div>`;
+}
+
+const screens = {
+  today: d => d === 'phone'
+    ? `<div class="twins">${twinTile('A')}${twinTile('B')}</div>${nextMeal()}${ui.lotValueCard(false)}${ui.advisorCards(1)}${ui.taskList(t => !t.done)}`
+    : `<div class="panes"><div class="stack"><div class="twins">${twinTile('A')}${twinTile('B')}</div><section class="card low">${ui.taskList()}</section></div>
+       <div class="stack">${nextMeal()}${ui.lotValueCard(true)}${ui.advisorCards(2)}</div></div>`,
+  bacs: d => d === 'phone' ? `${ui.bacCard('A', { weight: true })}${ui.bacCard('B', { weight: true })}` : `<div class="panes">${ui.bacCard('A', { weight: true })}${ui.bacCard('B', { weight: true })}</div>`,
+  sales: d => d === 'phone' ? `${ui.salesList()}${ui.creditCard()}` : `<div class="panes">${ui.salesList()}${ui.creditCard()}</div>`,
+  money: d => d === 'phone'
+    ? `${ui.cashCard()}${ui.costGauge()}<section class="card"><div class="t-title-s" style="margin-bottom:8px">Météo de ta trésorerie</div>${ui.weather()}</section>`
+    : `<div class="panes"><div class="stack">${ui.cashCard()}<section class="card"><div class="t-title-s" style="margin-bottom:8px">Météo de ta trésorerie</div>${ui.weather()}</section></div><div class="stack">${ui.costGauge()}${ui.creditCard()}</div></div>`,
+};
+
+function openGrid(root) {
+  const sh = root.querySelector('.sheet');
+  sh.dataset.kind = '';
+  sh.innerHTML = `<div class="grab"></div><div class="spread" style="margin-bottom:12px"><h2 id="sheetTitle" class="t-title-l">Saisir</h2><button class="icon-btn" data-close aria-label="Fermer">${I('close')}</button></div>
+    <div class="entrygrid">${ENTRIES.map(e => `<button data-entry="${e.k}">${I(e.ic)}${e.label}</button>`).join('')}</div>`;
+  root.querySelector('.scrim').classList.add('on'); sh.classList.add('on');
+  setTimeout(() => sh.querySelector('.entrygrid button').focus(), 60);
+}
+
+Pisca.start({
+  name: 'Direction B · Barre courte et jumeau',
+  tagline: 'Barre basse courte à pilule animée et bouton « Saisir » · rail étroit sur desktop · signature : le jumeau vivant du bac',
+  hint: 'Essaie : « Saisir » → Pesée → bac B : la bande de fourchette du jumeau se resserre · change d’onglet : la pilule glisse · en Desktop : Ctrl+K.',
+  shells: { phone, desktop }, screens,
+  after(root, device, screen) {
+    const pill = root.querySelector('#pill');
+    if (pill) {
+      const idx = DEST.findIndex(d => d.k === screen), w = (390 - 20 - 16) / 4;
+      const at = i => `${8 + i * w + (w - 56) / 2}px`;
+      pill.style.transition = 'none'; pill.style.left = at(lastIdx);
+      requestAnimationFrame(() => requestAnimationFrame(() => { pill.style.transition = ''; pill.style.left = at(idx); }));
+      lastIdx = idx;
+    }
+    const sc = root.querySelector('#sc'), fab = root.querySelector('.fab');
+    if (sc && fab) sc.addEventListener('scroll', () => fab.classList.toggle('small', sc.scrollTop > 40), { passive: true });
+  },
+  onClick(t, root) { if (t.id === 'fab') { root.classList.contains('desktop') ? Pisca.act.openPalette() : openGrid(root); } },
+});
+</script>
+</body>
+</html>
