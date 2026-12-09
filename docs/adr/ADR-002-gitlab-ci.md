@@ -43,8 +43,15 @@ Un pipeline KMP complet (compilation Android, JVM et Wasm, tests, lint) prend de
 
 ## Conséquences
 - En phase 3, `ci.md` décrit un `.gitlab-ci.yml` avec ces étapes : `validate` (Linux hébergé) → `build-test` (local) → `quality` (local : Kover, lint, detekt non bloquant) → `package` (local : APK de debug, `packageMsi`) → `ui-test` (local, à partir de M2). Les artefacts gardés sont les APK, le MSI, les rapports de tests et de couverture, et les captures.
-- **Au fondateur, avant M1 (2026-12-24)** :
-  - créer le projet GitLab : nom **`pisca`**, dans un groupe **`foyang-studio`** (à créer s'il n'existe pas ; sinon dans l'espace personnel), visibilité **Privé**, branche par défaut **`main`**, sans README initial ;
-  - générer un jeton d'enregistrement de runner de projet (Paramètres → CI/CD → Runners → « New project runner », tags `windows,pisca-local,android-sdk`). L'installation du runner sur le PC se fera ensemble en M1.
-- Le dépôt local, aujourd'hui sans dépôt distant, sera poussé vers `origin` une fois le projet créé.
+- **Dépôt** (créé par le Cockpit le 2026-12-09) : https://gitlab.com/foyangtech/android-projects/pisca, privé, branche par défaut `main`, ID 90109911. Accès par HTTPS avec Git Credential Manager ; aucun jeton dans la configuration ni dans un fichier.
+- **Confirmation du fondateur (2026-12-09)** : « Pour Gitlab utilise mon PC ». Le runner Windows est bien celui du PC du fondateur.
+- **Phase 3 / début de M1 : installation et enregistrement du runner**, avec le fondateur :
+  1. Télécharger `gitlab-runner-windows-amd64.exe` depuis la source officielle (docs.gitlab.com/runner/install/windows) et vérifier sa somme de contrôle ; l'installer dans `D:\gitlab-runner\`.
+  2. Créer le runner de projet dans GitLab (Paramètres → CI/CD → Runners → « New project runner »), avec les tags `windows,pisca-local,android-sdk` et « Run untagged jobs » désactivé. **Le fondateur** copie le jeton d'authentification ; il n'est jamais écrit ailleurs que dans le `config.toml` du runner.
+  3. `gitlab-runner register` avec l'URL https://gitlab.com, l'exécuteur `shell` et le shell `pwsh` (PowerShell 7) ; puis `gitlab-runner install` en service Windows, sous un compte local dédié sans droits d'administrateur ; puis `gitlab-runner start`.
+  4. Variables d'environnement du runner : `JAVA_HOME` (Temurin 21), `ANDROID_HOME=D:\mobile\Android\Sdk`, `GRADLE_USER_HOME` partagé.
+  5. Pipeline de test (`gitlab-runner verify`, puis un job `pwsh -c ./gradlew --version`).
+- **Jobs et tags** : `validate` (runner hébergé Linux, sans tag) ; `build-test`, `quality`, `package-apk`, `package-msi`, `restore-test` (tag `pisca-local`) ; `ui-test` (tags `pisca-local,android-sdk` ; à partir de M2, avec un runner en session utilisateur pour l'émulateur).
+- **Runners partagés** : **gardés actifs** pour le seul job `validate`, qui consomme très peu du quota de 400 minutes. Tous les autres jobs portent le tag `pisca-local` et ne peuvent donc pas partir sur un runner partagé. Si le quota devient un problème, on désactive les runners partagés et `validate` passe en local.
+- Le dépôt local est poussé vers `origin` (HTTPS) le 2026-12-09.
 - Si les durées mesurées en M1 sont bien plus courtes que prévu, on pourra revenir à plus de runners hébergés (avenant à cet ADR).

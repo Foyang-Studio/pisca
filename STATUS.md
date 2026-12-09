@@ -28,11 +28,11 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 
 ## Blocages / décisions attendues du fondateur
 - **Action** : transmettre `docs/01-spec/recueil-audrey.md` à Audrey (appel de 20 min ou réponses vocales WhatsApp) et rapporter ses réponses **avant le 2026-12-16**. Sans elles, les valeurs par défaut restent celles de la recherche (aliment à 1 300 F/kg, 26 °C, délai fournisseur de 2-3 jours).
-- **Action, avant M1 (2026-12-24)** : créer le projet GitLab **`pisca`** dans un groupe **`foyang-studio`** (ou, à défaut, dans l'espace personnel), visibilité **Privé**, branche par défaut **`main`**, sans README ; puis générer un jeton de runner de projet avec les tags `windows,pisca-local,android-sdk`. Le runner sera installé ensemble sur le PC en M1 (ADR-002).
+- **Action, en M1 (2026-12-24)** : installer et enregistrer le runner GitLab sur ton PC (procédure dans l'ADR-002) ; c'est toi qui génères et colles le jeton du runner.
 - Aucune décision ouverte.
 
 ## Décisions tranchées
-- 2026-12-09 — Hébergement du code et CI : **GitLab privé** (choix du fondateur). Runner auto-hébergé sur le PC Windows pour les jobs lourds et le MSI ; runners Linux hébergés pour les contrôles légers ; runner Windows hébergé (bêta) en secours → ADR-002.
+- 2026-12-09 — Hébergement du code et CI : **GitLab privé**, https://gitlab.com/foyangtech/android-projects/pisca (choix du fondateur), runner sur le PC du fondateur. Runner auto-hébergé sur le PC Windows pour les jobs lourds et le MSI ; runners Linux hébergés pour les contrôles légers ; runner Windows hébergé (bêta) en secours → ADR-002.
 - 2026-12-09 — Plantages et analytics : **option (a)**. Aucun service tiers avant M7 ; journal de plantage local joint à la sauvegarde ; Sentry UE avec consentement au lancement public.
 - 2026-12-09 — Essai gratuit : **30 jours du palier Ferme, activés par un code gratuit** (à intégrer au PRD).
 - 2026-12-09 — Licence d'Audrey : **licence Ferme offerte sans limite de durée**, en échange de son accord pour publier un cas chiffré.
