@@ -7,8 +7,8 @@
 ## Décision
 
 ### Dépôt
-- Organisation GitHub **`foyang-studio`**, à créer par le fondateur : GitHub ne permet pas de créer une organisation par l'API, hors Enterprise. Le nom était libre le 2026-12-09.
-- Dépôt **`foyang-studio/pisca`**, **privé**, branche par défaut `main`, créé avec la CLI `gh` (compte `90fermat`, droits `repo` et `workflow`).
+- Organisation GitHub **`Foyang-Studio`**, créée par le fondateur le 2026-12-09 (GitHub ne permet pas de la créer par l’API, hors Enterprise).
+- Dépôt **`Foyang-Studio/pisca`**, **privé**, branche par défaut `main`, créé avec la CLI `gh` (compte `90fermat`, droits `repo` et `workflow`).
 - La copie GitLab (`foyangtech/android-projects/pisca`, créée le même jour) garde l'ancien historique ; elle n'est plus la référence. L'archiver ou la supprimer revient au fondateur ou au Cockpit.
 
 ### Auteur

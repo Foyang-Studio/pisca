@@ -27,7 +27,7 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
   - Mobile money : transfert entre abonnés à 0 F (taxes seules : 0,2 % + 4 F), retrait à 1 %.
   - Restent à confirmer : liste libératoire de l'art. C38, contenu du SMT, mention « TVA non applicable – IGS » (formule de l'app, pas légale).
 - 2026-12-09 : golden tests G7 recalculés avec le barème officiel (300 poissons, base : +8 374 F, 2 261 F/kg). Le modèle de coût est validé : avec l'IGS de la recherche C, il retrouve exactement ses six comptes types.
-- 2026-12-09 : retour sur GitHub (ADR-003) ; historique réécrit au nom de Foyang Studio.
+- 2026-12-09 : retour sur GitHub (ADR-003) : dépôt privé https://github.com/Foyang-Studio/pisca créé, `main` poussé ; historique réécrit au nom de Foyang Studio.
 - **Phase 1 close.**
 
 ## Prochaines étapes
@@ -38,12 +38,11 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 
 ## Blocages / décisions attendues du fondateur
 - **Action** : transmettre `docs/01-spec/recueil-audrey.md` à Audrey (appel de 20 min ou réponses vocales WhatsApp) et rapporter ses réponses **avant le 2026-12-16**. Sans elles, les valeurs par défaut restent celles de la recherche (aliment à 1 300 F/kg, 26 °C, délai fournisseur de 2-3 jours).
-- **Action, maintenant** : créer l'organisation GitHub **`foyang-studio`** (github.com/account/organizations/new, palier Free). Je crée ensuite le dépôt privé `pisca` et je pousse `main`.
 - **Action, plus tard** : archiver ou supprimer la copie GitLab `foyangtech/android-projects/pisca` (elle n'est plus la référence).
 - Aucune décision ouverte.
 
 ## Décisions tranchées
-- 2026-12-09 — Hébergement du code et CI : **GitHub privé `foyang-studio/pisca`** (le fondateur est revenu sur GitLab le jour même) ; GitHub Actions sur runners hébergés, plus le PC du fondateur pour les tests sur émulateur → ADR-003.
+- 2026-12-09 — Hébergement du code et CI : **GitHub privé `Foyang-Studio/pisca`** (le fondateur est revenu sur GitLab le jour même) ; GitHub Actions sur runners hébergés, plus le PC du fondateur pour les tests sur émulateur → ADR-003.
 - 2026-12-09 — Auteur des commits : **Foyang Studio** (noreply GitHub) ; seul co-auteur autorisé : Cyrille Foyang ; historique réécrit en ce sens.
 - 2026-12-09 — Plantages et analytics : **option (a)**. Aucun service tiers avant M7 ; journal de plantage local joint à la sauvegarde ; Sentry UE avec consentement au lancement public.
 - 2026-12-09 — Essai gratuit : **30 jours du palier Ferme, activés par un code gratuit** (à intégrer au PRD).
