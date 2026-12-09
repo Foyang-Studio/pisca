@@ -32,10 +32,11 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - 2026-12-09 : équipe à trois sessions en place (`docs/equipe.md`) et cockpit en panneau. Relecture de la phase 1 par la Revue : 1 bloquant (PRD en retard sur G7), 13 à corriger, 14 remarques → lot « corrections phase 1 » confié à Dev, après la PR de la phase 2.
 
 ## Prochaines étapes
+- **Nuit du 2026-12-09 au 10, mandat du fondateur** : l'équipe avance seule jusqu'au spike de compilation M1 (phase 2 avec choix de direction par ADR, révisable ; corrections de la phase 1 ; phase 3 ; spike). Pas de code métier avant sa relecture.
 - Reportées de la phase 1 : instruire l'écart de survie à 70 % (G7) ; intégrer les réponses d'Audrey aux valeurs par défaut.
 - Phase 2 (avancée au 2026-12-10, fin au 2026-12-19) : identité, tokens, composants, 2-3 directions de navigation et de signature visuelle en maquettes HTML interactives, au-delà du prototype ; arbitrage du fondateur.
 - Phase 3 (du 2026-12-19 au 2026-12-23) : modules, ADR, `qualite.md`, tests, CI, plan des jalons M1-M7.
-- Poste : installer `platforms;android-37.0` avant M1.
+- Poste : `platforms;android-37.0` déjà installé dans `D:mobileAndroidSdk` (vérifié le 2026-12-09, licences déjà acceptées).
 
 ## Blocages / décisions attendues du fondateur
 - **Action** : transmettre `docs/01-spec/recueil-audrey.md` à Audrey (appel de 20 min ou réponses vocales WhatsApp) et rapporter ses réponses **avant le 2026-12-16**. Sans elles, les valeurs par défaut restent celles de la recherche (aliment à 1 300 F/kg, 26 °C, délai fournisseur de 2-3 jours).

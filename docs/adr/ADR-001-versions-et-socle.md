@@ -104,7 +104,7 @@ Ktor 3.6.2 (2026-11-26) · pilote PostgreSQL 42.7.15 (2026-11-23) · Flyway 13.1
 
 - **Structure imposée par AGP 9** : le plugin `com.android.application` ne peut pas cohabiter avec le plugin KMP. Le point d'entrée Android vit donc dans un module `androidApp` séparé, et les modules partagés utilisent `com.android.kotlin.multiplatform.library`. La cible s'appelle `android`, plus `androidTarget`. Le découpage détaillé des modules sera arrêté en phase 3 (ADR-00x « Modularisation »).
 - **Montées de version** : on revoit cet ADR à chaque version mineure de Kotlin. Prochain rendez-vous : Kotlin 2.5.20 (mars 2027), pour passer à AGP 9.5 ou plus et à Gradle 9.9 ou plus si la table de compatibilité les couvre.
-- **Poste de développement** : installer `platforms;android-37.0` ; Gradle utilise le JDK 21 (`org.gradle.java.home` ou les toolchains Gradle) ; un émulateur API 35 existe déjà (`Perf_API35`). Une image API 36 ou 37 sera ajoutée pour les tests.
+- **Poste de développement** : `platforms;android-37.0` présent (vérifié le 2026-12-09) ; Gradle utilise le JDK 21 (`org.gradle.java.home` ou les toolchains Gradle) ; un émulateur API 35 existe déjà (`Perf_API35`). Une image API 36 ou 37 sera ajoutée pour les tests.
 - **Web (M6)** : `worker.js` de `sqlite-web` à héberger soi-même ; une seule connexion, donc pas de multi-onglet ; navigateurs Chrome 119+, Firefox 120+, Safari 18.2+.
 
 ## 6. Spike de compilation, jour 1 de M1 (porte de cet ADR)
