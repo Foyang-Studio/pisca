@@ -9,27 +9,26 @@ Le socle de versions est celui de l'ADR-001 ; il n'est pas répété ici, car le
 ## 1. Le graphe
 
 ```
-                androidApp      desktopApp      webApp (M6)
-                     \               |               /
-                      +------- composeApp ----------+        (assemblage : DI, navigation, thème)
-                                     |
-   feature:today  feature:bacs  feature:sales  feature:money  feature:entry  feature:settings  feature:help  feature:onboarding (M7)
-                                     |
-              core:ui ── core:designsystem (tokens, thème, mouvement, typographie)
-                 |
-              core:domain (cas d'usage, 10 moteurs, Kotlin pur)
-                 |                 \
-              core:model         core:packs (lecture et validation des packs)
-                 |
-              core:data (Room 3, dépôts, outbox, sauvegarde, index de recherche)
-                 |
-              core:platform (interfaces expect/actual : PDF, partage, notifications, fichiers, haptique)
+   androidApp      desktopApp      webApp (M6)
+        \               |               /
+         +------- composeApp ----------+        assemblage : DI, navigation, thème ; seul à voir core:data
+                        |
+   feature:today · feature:bacs · feature:sales · feature:money · feature:entry · feature:settings · feature:help · feature:onboarding (M7)
+                        |   chaque feature dépend de : core:ui, core:designsystem, core:domain, core:model, core:platform
+                        v
+   core:ui ──> core:designsystem            core:platform (interfaces : PDF, partage, notifications, fichiers, haptique)
+      |                                            ^
+      v                                            |
+   core:domain ──> core:model                core:data ──> core:domain, core:packs, core:platform
+      |                                       (Room 3, dépôts, outbox, sauvegarde, index de recherche)
+      v
+   core:packs ──> core:model
 
-              core:testing (doublures, horloge fixe, fabriques ; dépendance de test seulement)
+   core:testing : doublures, horloge fixe, fabriques (dépendance de test seulement)
 ```
 
 **Règles de dépendance :**
-- Les dépendances vont du haut vers le bas.
+- Une flèche `A ──> B` se lit « A dépend de B ». Les features et l'assemblage sont au-dessus de tous les modules `core`.
 - `core:data` dépend de `core:domain` pour les interfaces de dépôt qu'il implémente (inversion de dépendance).
 - `core:domain` ne connaît ni Room, ni Compose, ni la plateforme.
 - Seul `composeApp` voit `core:data`, pour l'injection.
@@ -46,9 +45,9 @@ Le socle de versions est celui de l'ADR-001 ; il n'est pas répété ici, car le
 | `feature:bacs` | idem | idem | Bacs, fiche bac, lot, jumeau vivant, reprise en cours de cycle, courbe | idem |
 | `feature:sales` | idem | idem | Ventes, clients, reçus et avoirs, crédit, réservations | idem |
 | `feature:money` | idem | idem | Argent : caisses, dépenses, trésorerie, simulateur, bilan, stock d'aliment et plan d'achat | idem |
-| `feature:entry` | idem | idem | Menu de saisie et les six saisies rapides (Nourri, Mort, Vente, Dépense, Pesée, Eau), palette de commandes (Ctrl+K) | idem |
+| `feature:entry` | idem | idem | Menu de saisie et les six saisies rapides (Nourri, Mort, Vente, Dépense, Pesée, Eau). Les saisies sont des actions du registre de recherche ; elles n'ont pas de recherche propre | idem |
 | `feature:settings` | idem | idem | Paramètres, rubrique Apparence, ferme et bacs, sauvegarde et restauration, licence | idem |
-| `feature:help` | idem | idem | Recherche unique, rubrique d'aide, article, glossaire | Texte d'aide en dur |
+| `feature:help` | idem | idem | **Seul propriétaire de la recherche** : l'écran de recherche et la palette Ctrl+K sont le même composant (`UniversalSearch`, `composants.md` §9), sur le même index (ADR-013). Rubrique d'aide, article, glossaire | Texte d'aide en dur |
 | `feature:onboarding` (M7) | idem | idem | Onboarding de découverte | — |
 | `core:designsystem` | `pisca.kmp.compose` | les trois | Tokens générés depuis `docs/02-design/tokens.json`, `PiscaTheme`, palettes, accords typographiques et taille du texte, **mouvement** (ressorts, chorégraphie, haptique), composants, polices embarquées | Texte visible, logique |
 | `core:ui` | `pisca.kmp.compose` | les trois | Formateurs (montant, fourchette, date de la ferme), lecture TalkBack des montants, états communs (chargement, vide, erreur, hors ligne) | Accès aux données |
@@ -71,7 +70,7 @@ Une feature qui grossit se scinde par écran (`feature:sales` donne `feature:rec
 
 - Une feature ne dépend que de `core:*`. Elle n'importe jamais une autre feature.
 - Pour ouvrir un écran d'une autre feature, elle pousse une **clé de navigation** déclarée dans `core:model` (`sealed interface Route`). C'est `composeApp` qui associe chaque clé à son écran.
-- La recherche unique (`feature:help`) trouve des actions, des réglages et des données de toutes les features. Elle lit un **registre** (`SearchContributor`, dans `core:domain`), que chaque feature alimente par Koin. `feature:help` ne connaît aucune autre feature.
+- La recherche unique (`feature:help`, qui porte aussi la palette Ctrl+K, ouverte par un raccourci déclaré dans `composeApp`) trouve des actions, des réglages et des données de toutes les features. Elle lit un **registre** (`SearchContributor`, dans `core:domain`), que chaque feature alimente par Koin. `feature:help` ne connaît aucune autre feature.
 
 **Gardes.** Elles cassent le build. La preuve qu'elles mordent est faite en M1, en injectant une violation volontaire.
 1. Konsist interdit trois choses :
@@ -89,7 +88,7 @@ Un build inclus, `build-logic`, contient les plugins. Ils sont écrits en Kotlin
 |---|---|
 | `pisca.kmp.library` | KMP (`android` via `com.android.kotlin.multiplatform.library`, `jvm`, `wasmJs` à partir de M6), toolchain JDK 21, `explicitApi()`, avertissements traités en erreurs, Kover, detekt, Spotless |
 | `pisca.kmp.compose` | `pisca.kmp.library`, Compose Multiplatform, ressources Compose, Roborazzi |
-| `pisca.kmp.feature` | `pisca.kmp.compose`, dépendances standard (`core:ui`, `core:designsystem`, `core:domain`, `core:model`), garde R3 |
+| `pisca.kmp.feature` | `pisca.kmp.compose`, dépendances standard (`core:ui`, `core:designsystem`, `core:domain`, `core:model`, `core:platform` : Ventes partage des reçus, Aujourd'hui notifie), garde R3 |
 | `pisca.kmp.room` | `pisca.kmp.library`, KSP, Room 3 (schémas exportés dans `core/data/schemas/` et versionnés) |
 | `pisca.android.application` | `com.android.application`, `compileSdk`/`targetSdk` 37, `minSdk` 24, R8, signature lue dans les variables d'environnement, Baseline Profile |
 | `pisca.desktop.application` | `compose.desktop.application`, MSI, JDK 25 pour l'exécution |

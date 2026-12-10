@@ -1,7 +1,7 @@
 {
   "packType": "RulePack",
   "id": "advisor-core",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "schemaVersion": 2,
   "updated": "2026-12-10",
   "status": "complete",
@@ -60,6 +60,7 @@
     { "id": "A7", "milestone": "M5", "domain": "water", "name": "Renouvellement d'eau dû", "trigger": "daily", "condition": "daysSinceRenewal >= 7 / tank.renewalPerWeek", "stake": "0", "urgency": "today", "action": "inline", "message": "advice.a7", "source": "researchA§3" },
     { "id": "A8", "milestone": "M5", "domain": "health", "name": "Tri conseillé", "trigger": "sampling.logged|daily", "condition": "cv > species.sorting.cvAlertPct || maxOverMean > species.sorting.maxOverMeanAlert || daysSinceSort >= reminderDays", "stake": "estimatedCannibalismLoss", "urgency": "thisWeek", "action": "open:sorting", "message": "advice.a8", "source": "researchA§4.4" },
     { "id": "A9", "milestone": "M2", "domain": "water", "name": "Température non mesurée", "trigger": "daily", "condition": "daysSinceTemperature >= 30", "stake": "0", "urgency": "later", "action": "open:waterLog", "message": "advice.a9", "source": "researchA§0.1" },
-    { "id": "A10", "milestone": "M2", "domain": "feed", "name": "Stock d'aliment négatif", "trigger": "feed.logged", "condition": "stockKg < 0", "stake": "abs(stockKg) × feedPricePerKg", "urgency": "today", "action": "open:feedPurchase", "message": "advice.a10", "source": "researchA§0.6" }
+    { "id": "A10", "milestone": "M2", "domain": "feed", "name": "Stock d'aliment négatif", "trigger": "feed.logged", "condition": "stockKg < 0", "stake": "abs(stockKg) × feedPricePerKg", "urgency": "today", "action": "open:feedPurchase", "message": "advice.a10", "source": "researchA§0.6" },
+    { "id": "A11", "milestone": "M2", "domain": "feed", "name": "Quantité donnée bien au-dessus de la référence (à satiété)", "trigger": "feed.logged", "condition": "mode == satiety && consecutiveDays(dailyGivenKg > referenceKg × (1 + params.overReferencePct / 100)) >= params.consecutiveDays", "stake": "max(0, given7dKg − reference7dKg) × feedPricePerKg", "urgency": "thisWeek", "action": "open:feedTrend", "message": "advice.a11", "source": "prd§US-20b", "note": "CA-20b.4 : la carte parle de l'IC et de l'eau, sans jamais bloquer ; écart montré sur params.windowDays jours. Référence : ration calculée (ADR-012)", "params": { "overReferencePct": { "value": 25, "unit": "%", "status": "HYPOTHESIS", "confidence": "low", "editable": true, "source": "prd§US-20b", "note": "Seuil du PRD, à recaler sur les chiffres d'Audrey" }, "consecutiveDays": { "value": 3, "unit": "jours", "status": "HYPOTHESIS", "confidence": "low", "editable": true, "source": "prd§US-20b" }, "windowDays": { "value": 7, "unit": "jours", "status": "HYPOTHESIS", "confidence": "medium", "editable": true, "source": "prd§US-20b", "note": "Fenêtre de l'écart affiché" } } }
   ]
 }

@@ -12,7 +12,7 @@ Aujourd'hui, la ration en pourcentage de la biomasse vient :
 
 D'où deux défauts relevés par la Revue :
 1. **Une marche :** à 28 °C, la ration vaut 3,1 % à 799 g, puis 1,5 % à 801 g. Elle est **divisée par deux d'un jour à l'autre**.
-2. **Un écart sur la zone d'Audrey :** entre 500 et 800 g, la FAO donne 3,1 % ; la table de terrain (`feedingTable`, Oladele) donne 1,6 à 2,1 %, soit environ **+55 %**. Une ration trop haute dégrade l'IC, que l'objectif O4 mesure.
+2. **Un écart sur la zone d'Audrey :** entre 500 et 800 g, la FAO donne 3,1 % ; la table de terrain (`feedingTable`, Oladele) donne 1,6 à 2,1 %, soit environ **+55 % à 550 g**. L'écart croît avec le poids : **+77 % à 700 g** et **+91 % à 800 g** (calcul de la Revue de la PR #4). Une ration trop haute dégrade l'IC, que l'objectif O4 mesure.
 
 ## Options
 

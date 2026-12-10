@@ -1,7 +1,7 @@
 {
   "packType": "SpeciesPack",
   "id": "clarias-gariepinus",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "schemaVersion": 2,
   "updated": "2026-12-10",
   "status": "complete",
@@ -229,6 +229,38 @@
         ]
       ]
     },
+    "blend": {
+      "source": "prd",
+      "status": "HYPOTHESIS",
+      "note": "ADR-012, option 1 (accepté le 2026-12-10). pct(W,T) = (1 − α) × FAO(W,T) + α × Terrain(W) × FAO(550,T) / FAO(550,fieldReferenceC), avec α = clamp((W − fromG) / (toG − fromG), 0, 1). Terrain(W) = interpolation linéaire entre les milieux de classe de feedingTable, chaque classe prise au milieu de sa fourchette. En mode « À satiété » (US-20b), c'est une référence, pas une consigne",
+      "fromG": {
+        "value": 550,
+        "unit": "g",
+        "source": "fao_t9",
+        "status": "HYPOTHESIS",
+        "confidence": "medium",
+        "editable": true,
+        "note": "Dernier point d'appui de la table FAO : on ne la quitte que là où elle cesse d'avoir des données propres"
+      },
+      "toG": {
+        "value": 900,
+        "unit": "g",
+        "source": "oladele2025",
+        "status": "HYPOTHESIS",
+        "confidence": "medium",
+        "editable": true,
+        "note": "Milieu de la première bande d'Oladele (800-1 000 g) : au-delà, la table de terrain s'applique seule"
+      },
+      "fieldReferenceC": {
+        "value": 28,
+        "unit": "°C",
+        "source": "oladele2025",
+        "status": "HYPOTHESIS",
+        "confidence": "low",
+        "editable": true,
+        "note": "La table de terrain n'a pas de température ; on la suppose donnée à 28 °C et on l'ajuste par le rapport de la FAO au bord de sa table"
+      }
+    },
     "above800g": {
       "source": "oladele2025",
       "status": "SOURCED",
@@ -256,7 +288,8 @@
         "confidence": "medium",
         "editable": true,
         "note": "Au-delà, plafond de la dernière classe et avertissement « hors table »"
-      }
+      },
+      "bandMembership": "fromG ≤ W < toG : 1 000 g appartient à la bande 1 000-1 500 g (relevé de la Revue, PR #4)"
     },
     "temperature": {
       "maxTableC": 32,
@@ -537,7 +570,82 @@
         "20:00",
         "23:00"
       ]
-    }
+    },
+    "feedingModes": [
+      "satiety",
+      "calculated"
+    ],
+    "defaultMode": {
+      "value": "satiety",
+      "source": "prd",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "Décision du fondateur du 2026-12-10 : c'est la pratique d'Audrey. Le mode se choisit à l'accueil et se change par bac"
+    },
+    "satietySchedulePresets": {
+      "source": "prd",
+      "status": "HYPOTHESIS",
+      "confidence": "high",
+      "editable": true,
+      "note": "CA-20b.2 : horaires préréglés à l'accueil, sans saisie heure par heure. « every4h_7_19 » est la pratique d'Audrey",
+      "default": "every4h_7_19",
+      "presets": [
+        {
+          "id": "every4h_7_19",
+          "everyHours": 4,
+          "from": "07:00",
+          "to": "19:00",
+          "times": [
+            "07:00",
+            "11:00",
+            "15:00",
+            "19:00"
+          ]
+        },
+        {
+          "id": "every3h_7_19",
+          "everyHours": 3,
+          "from": "07:00",
+          "to": "19:00",
+          "times": [
+            "07:00",
+            "10:00",
+            "13:00",
+            "16:00",
+            "19:00"
+          ]
+        },
+        {
+          "id": "twice_8_17",
+          "everyHours": null,
+          "from": "08:00",
+          "to": "17:30",
+          "times": [
+            "08:00",
+            "17:30"
+          ]
+        }
+      ]
+    },
+    "satietyPrefill": {
+      "value": "same_meal_previous_day",
+      "source": "prd",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "CA-20b.3 : la quantité proposée est celle du même repas la veille ; sans historique, la référence calculée"
+    },
+    "satietyAdjustStepBoxes": {
+      "value": 0.5,
+      "unit": "boîte",
+      "source": "prd",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "CA-20b.3 : correction par ± demi-boîte"
+    },
+    "feedingModesNote": "US-20b (CA-20b.1) : « satiety » = À satiété (la quantité réellement donnée est enregistrée, la ration calculée devient une référence) ; « calculated » = Ration calculée (consigne). Liste de structure, pas une valeur métier"
   },
   "pellets": {
     "source": "coppens2023",

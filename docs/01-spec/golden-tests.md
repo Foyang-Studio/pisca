@@ -3,7 +3,7 @@
 Les exemples chiffrés des sources deviennent des tests de référence des moteurs (`core:domain`, 100 % de couverture, annexe §3.2).
 **Règle** : si un test diverge, le calcul est faux ou la source a été mal lue. **On enquête avant de modifier le test.**
 
-Le 2026-12-09, chaque cas ci-dessous a été **recalculé** à partir des formules et des hypothèses de la source (script Python en phase 1). Les écarts trouvés sont signalés. Le 2026-12-10, G7 et G8 ont été recalculés en arithmétique exacte (fractions), avec la règle d'arrondi ci-dessous, après le rapport de revue de la phase 1.
+Le 2026-12-09, chaque cas ci-dessous a été **recalculé** à partir des formules et des hypothèses de la source (script Python en phase 1). Les écarts trouvés sont signalés. Le 2026-12-10, G7 et G8 ont été recalculés en arithmétique exacte (fractions), avec la règle d'arrondi ci-dessous, après le rapport de revue de la phase 1. Le même jour, G1.5, G1.6, G1.9, G1.10 et G1.11 ont été recalculés **à partir des clés du pack 2.1.0** (`ration.blend`, ADR-012 accepté), en fractions exactes, et G1.6b et G1.12 ont été ajoutés.
 
 ## Conventions
 - Montants en entiers XAF (unités mineures, 0 décimale).
@@ -19,13 +19,15 @@ Le 2026-12-09, chaque cas ci-dessous a été **recalculé** à partir des formul
 | G1.2 | W = 200 g, T = 28 °C | 3,5 % | Exemple de 05 §6 : « 1 000 poissons de 100-300 g à 28 °C → 3,5 % » |
 | G1.3 | W = 375 g (milieu de 200 et 550), T = 28 °C | Interpolation linéaire en poids entre 3,5 et 3,1 → 3,3 % | Choix d'interpolation : à figer par ADR (linéaire ou en log du poids) ; le test suit l'ADR |
 | G1.4 | W = 200 g, T = 27 °C | Milieu de 3,2 et 3,5 → 3,35 % | Interpolation en température |
-| G1.5 | W = 600 g, T = 28 °C | 3,1 % (bord de table jusqu'à 800 g) | — |
-| G1.6 | W = 900 g | 1,5 % (milieu de 1,4-1,6, table Oladele) | Au-delà de 800 g |
+| G1.5 | W = 600 g, T = 28 °C | **2,930952… %** (= 1231/420), raccord de l'ADR-012 : α = 1/7, FAO 3,1 %, terrain 23/12 % | Avant l'ADR-012 : 3,1 % (bord de table FAO jusqu'à 800 g) |
+| G1.6 | W = 900 g, T = 28 °C | 1,5 % (fin du raccord : table de terrain seule) | ADR-012 : `ration.blend.toG` |
+| G1.6b | W = 900 g, T = 26 °C | **1,354839… %** (= 42/31 : 1,5 × 2,8 / 3,1) | Ajustement de la table de terrain à la température (`ration.blend.fieldReferenceC`) |
 | G1.7 | T = 34 °C | Ligne 32 °C, plus l'alerte température | Hors bornes |
 | G1.8 | T = 15 °C | Ligne 16 °C, plus « alimentation très réduite » | Hors bornes |
-| G1.9 | **Exemple de 05 §8** : N = 238, W = 600 g, T = 28 °C, k = 1, 2 repas | Biomasse 142,8 kg ; 4,43 kg/j ; **2,2 kg par repas** (arrondi d'affichage) ; granulé 6 mm | Recalculé : 142,8 × 3,1 % = 4,427 kg |
-| G1.10 | Même cas, mode économie (k = 0,75) | 3,32 kg/j | — |
-| G1.11 | Boîte de 180 g, repas de 2,21 kg | 12,3 boîtes → affichage « 12 boîtes » (arrondi à la demi-boîte : 12,5 ? à figer) | 05 §8 affiche « 12 boîtes ». La règle d'arrondi sera fixée en phase 2 (lisibilité) |
+| G1.9 | **Exemple de 05 §8** : N = 238, W = 600 g, T = 28 °C, k = 1, 2 repas | Biomasse 142,8 kg ; **4,19 kg/j** (4,1854) ; **2,1 kg par repas** (2,0927, arrondi d'affichage) ; granulé 6 mm | ADR-012 : 142,8 × 1231/420 % = 4,1854 kg. Avant : 4,43 kg/j et 2,2 kg par repas |
+| G1.10 | Même cas, mode économie (k = 0,75) | **3,14 kg/j** (3,13905) | Avant l'ADR-012 : 3,32 kg/j |
+| G1.11 | Boîte de 180 g, repas de G1.9 (2,0927 kg) | 11,63 boîtes → affichage **« 11,5 boîtes »** | Règle de l'ADR-006 §4 : demi-boîte la plus proche, le demi vers le haut. 05 §8 affichait « 12 boîtes » avec l'ancienne ration |
+| G1.12 | Pour tout W de 300 à 1 500 g, à 26 et 28 °C | `|pct(W + 7) − pct(W)| / pct(W) ≤ 3 %` (maximum calculé : 2,63 %) | Continuité du raccord (ADR-012) ; avant, −52 % au passage de 800 g |
 
 ## G2 — FcrCalculator (A §0.6-0.7)
 | # | Entrée | Attendu |

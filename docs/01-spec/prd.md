@@ -139,10 +139,10 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 **US-20** — En tant qu'éleveuse, je vois chaque matin les repas du jour pour chaque bac.
 - CA-20.1 : pour chaque repas : l'heure, le bac, la ration en kg (et en boîtes), le granulé (mm). Calcul : `biomasse × %ration(W, T) × k_appétit / nb_repas(W)`, à partir des tables du pack (A §0.2-0.5).
 - CA-20.2 : golden, table FAO : aux points d'appui (milieux de classe), le % est exactement celui de la table ; entre deux points, interpolation bilinéaire (poids × température).
-- CA-20.3 : exemple de 05 §8 : 143 kg à 28 °C, classe 300-800 g → 3,1 %, 2 repas → **2,2 kg par repas** (4,4 kg par jour).
+- CA-20.3 : exemple de 05 §8 : 142,8 kg à 600 g et 28 °C → 2,93 % (raccord de l'ADR-012), 2 repas → **2,1 kg par repas** (4,19 kg par jour), soit 11,5 boîtes de 180 g (golden G1.9 et G1.11).
 - CA-20.4 : température : relevé du jour s'il existe, sinon la température par défaut de la ferme [pack: `water.defaultTempC` = 26, HYPOTHÈSE]. Au-dessus de 32 °C, la ligne 32 °C s'applique et une alerte s'affiche ; à 16 °C ou moins, « alimentation très réduite ».
 - CA-20.5 : horaires par défaut [pack: `meals.defaultTimes`], modifiables par bac.
-- CA-20.6 : au-delà de 800 g, la table Oladele s'applique (A §0.3b).
+- CA-20.6 : de 550 à 900 g, la ration passe progressivement de la table FAO à la table de terrain (Oladele, A §0.3b), sans marche d'un jour à l'autre ; au-delà de 900 g, la table de terrain seule, ajustée à la température (ADR-012, pack `ration.blend`).
 
 **US-20b** — En tant qu'éleveuse qui nourrit « jusqu'à ce qu'ils soient rassasiés », je garde mon rythme et l'app apprend de ce que je donne réellement (décision du fondateur du 2026-12-10 : c'est la pratique d'Audrey, qui nourrit toutes les 4 h, de 7 h à 19 h, à satiété).
 - CA-20b.1 : deux modes d'alimentation par bac : **« À satiété »**, le défaut pour la ferme d'Audrey, et **« Ration calculée »**. Le mode se choisit à l'accueil (US-01) et se change dans les paramètres du bac.

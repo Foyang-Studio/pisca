@@ -87,3 +87,21 @@ Une clé ne devient `INVARIANT` que si la modifier casserait une garantie du pro
   - les coefficients d'enjeu de A1, A5, A6 et R19 passent dans `params.stakeShare` ;
   - les valeurs de `ranking` deviennent des objets valeur.
 - **RulePack 2.0.1** (2026-12-10, phase 3) : R18 cite `countryPack.payments.mobileMoney`, la clé réelle, au lieu de `countryPack.mobileMoney`, qui n'existe pas. L'erreur a été trouvée par le vérificateur.
+- **SpeciesPack 2.1.0 et RulePack 2.1.0** (2026-12-10, lot 3b) :
+  - `ration.blend` : raccord de la ration de 550 à 900 g (ADR-012, accepté) ;
+  - `ration.above800g.bandMembership` : la convention `fromG ≤ W < toG` est écrite ;
+  - `meals.feedingModes`, `meals.defaultMode`, `meals.satietySchedulePresets` (« toutes les 4 h de 7 h à 19 h »), `meals.satietyPrefill` et `meals.satietyAdjustStepBoxes` : mode « À satiété » (PRD US-20b) ;
+  - règle **A11** : quantité donnée au-delà de la référence de plus de `overReferencePct` (25 %) pendant `consecutiveDays` (3) jours. Les seuils sont des HYPOTHÈSES.
+
+## Clés annoncées par les ADR, à créer
+
+Une seule liste, pour n'en perdre aucune (Revue de la PR #4). Chaque clé entre dans le pack au jalon qui l'utilise, avec son statut.
+
+| Clé | Pack | Annoncée par | Jalon |
+|---|---|---|---|
+| `mortality.undeclaredDailyRate` | SpeciesPack | ADR-006 §5 | M2 |
+| `weighing.defaultSpreadPct` | SpeciesPack | ADR-006 §5 | M2 |
+| `growth.driftPctPerDay` | SpeciesPack | ADR-006 §5 | M2 |
+| `receipt.numbering.seriesFormat` | CountryPack | ADR-010 | M3 |
+| `locale.currency.rounding` | CountryPack | ADR-006 §4 (si une devise l'exige) | — |
+| ~~`ration.blend`~~ | SpeciesPack | ADR-012 | **Créée** (2.1.0) |

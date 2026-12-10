@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Installer jsonschema
-        run: python3 -m pip install --user jsonschema
+        run: python3 -m pip install --user jsonschema==4.26.0
       - name: Vérifier les packs (schémas et cohérence, ADR-007)
         run: python3 docs/01-spec/packs/outils/verifier.py --strict
       - name: Vérifier les tokens et les contrastes (phase 2)

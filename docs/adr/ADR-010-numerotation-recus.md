@@ -12,7 +12,7 @@ Sur un seul appareil, un compteur dans la transaction de la vente suffit. Avec p
 
 ### 1. Une série par appareil
 - **Forme du numéro :** `{prefix}-{year}-{seq:05}`. Le préfixe est **la série de l'appareil** : une lettre et un chiffre (`A1`, `A2`, `B1`…) attribués à l'installation. Exemple : `A1-2027-00042`.
-- **Séquence :** continue et sans trou **à l'intérieur de chaque série**. L'INVARIANT `sequentialNoGaps` s'applique à chaque série, ce qui est la seule garantie tenable hors ligne. La séquence repart à 1 au 1er janvier, et l'année vient de `occurredAt` dans le fuseau de la ferme.
+- **Séquence :** continue et sans trou **à l'intérieur de chaque série**. L'INVARIANT `sequentialNoGaps` s'applique à chaque série, ce qui est la seule garantie tenable hors ligne. La séquence repart à 1 au 1er janvier. **L'année est celle de l'émission du reçu** (`recordedAt`, dans le fuseau de la ferme), pas celle de la vente (`occurredAt`). Une vente de décembre saisie en janvier prend donc un numéro de la nouvelle année, et ne rouvre jamais la série d'une année close (Revue de la PR #4). Le reçu porte les deux dates : celle de la vente et celle de l'émission. Pour être juste, cette année d'émission ne doit pas reculer avec l'horloge : on prend `max(recordedAt, dernière émission connue)`.
 - **Écriture :** la table `receipt_counter (farmId, series, year, last)` est incrémentée **dans la transaction** qui écrit la vente et son reçu. Un numéro n'existe jamais sans son reçu, et un reçu jamais sans son numéro.
 - **Un seul appareil (M1 à M5) :** série `A1`. L'utilisatrice voit `A1-2027-00042`.
 
