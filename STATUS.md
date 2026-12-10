@@ -1,6 +1,6 @@
 # STATUS — Pisca
 Mis à jour : 2026-12-09
-Phase : 2-Identité et design system
+Phase : 3 close — spike M1 fait, M1 en attente de la relecture du fondateur
 Jalon courant : M0 — Phases 0-3 (versions, spec, design system, architecture) — 55% — échéance 2026-12-23
 Santé : vert — phase 1 close le 2026-12-09, en avance ; les chiffres d'Audrey (au plus tard le 2026-12-16) ajusteront les valeurs par défaut
 Type : App
@@ -32,6 +32,8 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - 2026-12-09 : équipe à trois sessions en place (`docs/equipe.md`) et cockpit en panneau. Relecture de la phase 1 par la Revue : 1 bloquant (PRD en retard sur G7), 13 à corriger, 14 remarques → lot « corrections phase 1 » confié à Dev, après la PR de la phase 2.
 - 2026-12-10 : lot 2 (corrections de la phase 1 : B1, C1-C13 sauf C9) relu `revue:ok` et fusionné dans `main` (PR #2).
 - 2026-12-10 : demandes du fondateur inscrites au PRD (E0) : 5 palettes dont 1 dynamique (ajoutées à la PR #1), splash signé avec version et nom de la ferme, recherche unique, rubrique d'aide complète avec garde outillée, mouvement sur toute l'app (ENF-3.6), onboarding de découverte en M7.
+
+- 2026-12-10 : **spike M1 réussi et fusionné** (PR #5) : socle de l'ADR-001 sans repli, Android, desktop et web compilés, CI Gradle verte, APK release de 5,93 Mo. Non vérifié : desktop et web jamais lancés, Room et FTS5 jamais exécutés sur Android.
 
 ## Prochaines étapes
 - **Nuit du 2026-12-09 au 10, mandat du fondateur** : l'équipe avance seule jusqu'au spike de compilation M1 (phase 2 avec choix de direction par ADR, révisable ; corrections de la phase 1 ; phase 3 ; spike). Pas de code métier avant sa relecture.
