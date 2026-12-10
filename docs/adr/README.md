@@ -7,3 +7,15 @@ Un ADR court par choix structurant : contexte, options, décision, conséquences
 | [ADR-001](ADR-001-versions-et-socle.md) | Versions et socle technique | Accepté, sous réserve du spike de M1 | 2026-12-09 |
 | [ADR-002](ADR-002-gitlab-ci.md) | Hébergement du code et CI sur GitLab (runner auto-hébergé) | Remplacé par l'ADR-003 | 2026-12-09 |
 | [ADR-003](ADR-003-github-ci.md) | GitHub (`Foyang-Studio/pisca`), auteur Foyang Studio, GitHub Actions | Accepté | 2026-12-09 |
+| [ADR-005](ADR-005-modularisation.md) | Modularisation : `core:*` par responsabilité, `feature:*` par destination | Proposé, sous réserve du spike de M1 | 2026-12-10 |
+| [ADR-006](ADR-006-donnees.md) | Données : événements en ajout seul, argent en Long et ISO 4217, règle d'arrondi, fourchettes d'estimation | Proposé | 2026-12-10 |
+| [ADR-007](ADR-007-packs.md) | Packs : statuts, versions, surcharges, validation par schéma en CI | Proposé | 2026-12-10 |
+| [ADR-008](ADR-008-plateforme.md) | Plateforme : PDF, partage, notifications, fichiers, haptique derrière des interfaces | Proposé | 2026-12-10 |
+| [ADR-009](ADR-009-synchronisation.md) | Synchronisation (M6) : outbox dès M1, `SyncEngine`, plan B PowerSync | Proposé | 2026-12-10 |
+| [ADR-010](ADR-010-numerotation-recus.md) | Numérotation des reçus : une série par appareil | Proposé | 2026-12-10 |
+| [ADR-011](ADR-011-codes-activation.md) | Codes d'activation signés (Ed25519), essai, licence pilote | Proposé | 2026-12-10 |
+| [ADR-012](ADR-012-raccord-ration-800g.md) | Raccord de la ration de 550 à 900 g (constat C9) | Proposé, à trancher avant M2 | 2026-12-10 |
+| [ADR-013](ADR-013-recherche-hors-ligne.md) | Recherche hors ligne : index en mémoire et FTS4 | Proposé | 2026-12-10 |
+| [ADR-014](ADR-014-chiffrement-au-repos.md) | Chiffrement au repos : système et sauvegarde chiffrée, pas de SQLCipher en M1-M5 | Proposé | 2026-12-10 |
+
+ADR-004 (écran d'ouverture) arrive avec le lot 1b (PR #3).

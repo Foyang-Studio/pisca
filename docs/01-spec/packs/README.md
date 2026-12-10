@@ -75,7 +75,8 @@ Une clé ne devient `INVARIANT` que si la modifier casserait une garantie du pro
 - Les surcharges de l'utilisateur sont stockées à part (`PackOverride` : clé, valeur, date). Elles survivent aux mises à jour de pack.
 
 ## Validation
-- Schéma JSON par type de pack (`*.schema.json`, écrits en phase 3), vérifié en CI.
+- Schéma JSON par type de pack, dans `schema/` (draft 2020-12, écrits en phase 3, ADR-007), vérifié en CI.
+- Contrôle de cohérence : `outils/verifier.py --strict`, lancé en CI à chaque push (job `packs`). Il vérifie aussi les **références entre packs** (`countryPack.x.y`, `speciesPack.x.y`).
 - Tests de cohérence : chaque `source` existe dans `sources` ; chaque entrée de `sources` a un `sourceGrade` ; les tables sont monotones quand elles doivent l'être (la courbe de croissance croît) ; aucune valeur `HYPOTHESIS` n'est marquée `editable: false` ; toute valeur `INVARIANT` est marquée `editable: false`, et la liste des invariants est celle du tableau ci-dessus.
 
 ## Historique du schéma
@@ -85,3 +86,4 @@ Une clé ne devient `INVARIANT` que si la modifier casserait une garantie du pro
   - les seuils d'alerte de température et de pH (`water.thresholds`) deviennent des objets valeur ;
   - les coefficients d'enjeu de A1, A5, A6 et R19 passent dans `params.stakeShare` ;
   - les valeurs de `ranking` deviennent des objets valeur.
+- **RulePack 2.0.1** (2026-12-10, phase 3) : R18 cite `countryPack.payments.mobileMoney`, la clé réelle, au lieu de `countryPack.mobileMoney`, qui n'existe pas. L'erreur a été trouvée par le vérificateur.

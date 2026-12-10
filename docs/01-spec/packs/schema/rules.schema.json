@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pisca.foyang.studio/schema/packs/rules.schema.json",
+  "title": "Pisca — RulePack (schéma 2)",
+  "allOf": [
+    {
+      "$ref": "commun.schema.json#/$defs/envelope"
+    }
+  ],
+  "properties": {
+    "packType": {
+      "const": "RulePack"
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "milestone",
+          "domain",
+          "name",
+          "trigger",
+          "action",
+          "message",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[AR][0-9]+$"
+          },
+          "milestone": {
+            "type": "string",
+            "pattern": "^M[1-7]$"
+          },
+          "message": {
+            "type": "string",
+            "pattern": "^advice\\.[a-z0-9_]+$"
+          },
+          "urgency": {
+            "description": "Une urgence fixe, ou une fonction de l'échéance (« fn(days) »)",
+            "pattern": "^(now|today|thisWeek|later|fn[(][a-zA-Z]+[)])$"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "ranking",
+    "rules"
+  ]
+}
