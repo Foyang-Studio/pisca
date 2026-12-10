@@ -224,7 +224,18 @@ Dans les maquettes, le sélecteur de la barre de démonstration et l'écran **Pa
 
 ## 3. Typographie
 
-Deux familles, toutes deux SIL OFL 1.1, toutes deux avec chiffres tabulaires (`tnum`), vérifiés dans les fichiers (`identite.md` §6) : **Sora** pour les titres et tous les chiffres, **Figtree** pour le texte.
+**Les rôles sont fixes ; les familles s'échangent.** L'échelle ci-dessous ne nomme pas de police : chaque rôle cite une des trois **faces**, `display` (titres), `text` (texte, libellés, saisie) ou `num` (tous les chiffres). L'accord typographique choisi dans Apparence (`sys.typePairings`, `identite.md` §6.1) dit quelle famille occupe chaque face. Les tailles, les graisses, les interlignes et l'espacement des lettres ne changent pas d'un accord à l'autre, et la taille du texte (`sys.textScale`) les multiplie tous.
+
+| Accord | `display` | `text` | `num` (toujours `tnum`) |
+|---|---|---|---|
+| **Pisca** (défaut) | Sora | Figtree | Sora |
+| Lisible | Atkinson Hyperlegible Next | Atkinson Hyperlegible Next | Atkinson Hyperlegible Next |
+| Net | Manrope | Inter | Inter |
+| Chaleureux | Fraunces | Figtree | Figtree (Fraunces n'a pas de `tnum`) |
+
+Compose : un `Typography` est construit par accord à partir des mêmes `TextStyle`, en remplaçant seulement les `FontFamily`. Un accord dont la face `num` n'a pas de chiffres tabulaires est refusé par un test, qui lit la table GSUB du fichier embarqué.
+
+Les tableaux qui suivent nomment les familles de l'accord par défaut, Pisca : **Sora** pour les titres et tous les chiffres, **Figtree** pour le texte. Les deux sont sous SIL OFL 1.1 et ont des chiffres tabulaires (`tnum`), vérifiés dans les fichiers (`identite.md` §6).
 
 | Style | Famille | Graisse | Taille / interligne (sp) |
 |---|---|---|---|
