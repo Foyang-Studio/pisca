@@ -38,13 +38,16 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - Reportées de la phase 1 : instruire l'écart de survie à 70 % (G7) ; intégrer les réponses d'Audrey aux valeurs par défaut.
 - Phase 2 (avancée au 2026-12-10, fin au 2026-12-19) : identité, tokens, composants, 2-3 directions de navigation et de signature visuelle en maquettes HTML interactives, au-delà du prototype ; arbitrage du fondateur.
 - Lot 1b, après la PR #1 : splash « waouh » et charte du mouvement (`.team/briefs/lot1b-splash-mouvement.md`).
+- Livrés dans la nuit du 10 décembre et en revue : PR #1 (phase 2 et 5 palettes), PR #3 (splash, mouvement, aide, typographie), PR #4 (phase 3 et CI ; le job des packs est déjà vert). Spike M1 lancé chez Dev.
 - Phase 3 (du 2026-12-19 au 2026-12-23) : modules, ADR, `qualite.md`, tests, CI, plan des jalons M1-M7.
 - Poste : `platforms;android-37.0` déjà installé dans `D:\mobile\Android\Sdk` (vérifié le 2026-12-09, licences déjà acceptées).
 
 ## Blocages / décisions attendues du fondateur
 - **Action** : transmettre `docs/01-spec/recueil-audrey.md` à Audrey (appel de 20 min ou réponses vocales WhatsApp) et rapporter ses réponses **avant le 2026-12-16**. Sans elles, les valeurs par défaut restent celles de la recherche (aliment à 1 300 F/kg, 26 °C, délai fournisseur de 2-3 jours).
 - **Action, plus tard** : archiver ou supprimer la copie GitLab `foyangtech/android-projects/pisca` (elle n'est plus la référence).
-- Aucune décision ouverte.
+- **Décision 1, ADR-012 (C9, avant M2)** : raccord de ration. Option 1 recommandée : raccord progressif de 550 à 900 g, qui supprime la marche de 3,1 % à 1,5 % mais change G1.5, G1.9 et CA-20.3 (2,2 kg devient 2,1 kg par repas). Option 2 : raccord de 700 à 900 g, qui garde ces exemples mais garde aussi un écart de +55 % sur la zone d'Audrey.
+- **Décision 2, protection de `main`** : impossible sur un dépôt privé en offre gratuite (l'API GitHub répond 403). Recommandation : discipline d'équipe jusqu'à M2, puis GitHub Team (prix à relever).
+- **Décision 3, ADR-004** : choix du concept d'écran d'ouverture (3 concepts jouables dans `docs/02-design/identite/splash.html`, PR #3) ; Dev recommande A « Goutte ».
 
 ## Décisions tranchées
 - 2026-12-09 — Hébergement du code et CI : **GitHub privé `Foyang-Studio/pisca`** (le fondateur est revenu sur GitLab le jour même) ; GitHub Actions sur runners hébergés, plus le PC du fondateur pour les tests sur émulateur → ADR-003.
