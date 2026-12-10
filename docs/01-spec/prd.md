@@ -144,8 +144,16 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-20.5 : horaires par défaut [pack: `meals.defaultTimes`], modifiables par bac.
 - CA-20.6 : au-delà de 800 g, la table Oladele s'applique (A §0.3b).
 
+**US-20b** — En tant qu'éleveuse qui nourrit « jusqu'à ce qu'ils soient rassasiés », je garde mon rythme et l'app apprend de ce que je donne réellement (décision du fondateur du 2026-12-10 : c'est la pratique d'Audrey, qui nourrit toutes les 4 h, de 7 h à 19 h, à satiété).
+- CA-20b.1 : deux modes d'alimentation par bac : **« À satiété »**, le défaut pour la ferme d'Audrey, et **« Ration calculée »**. Le mode se choisit à l'accueil (US-01) et se change dans les paramètres du bac.
+- CA-20b.2 : en mode « À satiété », le plan de repas suit **les horaires de l'éleveuse**. Pour Audrey : 07:00, 11:00, 15:00, 19:00, préréglés à l'accueil quand elle choisit « toutes les 4 h de 7 h à 19 h », sans saisie heure par heure. Le nombre de repas ne vient pas de `nb_repas(W)`.
+- CA-20b.3 : « Nourri » enregistre **la quantité réellement donnée**. Le champ est prérempli avec la quantité donnée au même repas la veille, en boîtes et en kg. Un tap valide ; un réglage en ± demi-boîte corrige.
+- CA-20b.4 : la ration calculée (US-20, ADR-012) devient **une référence**, pas une consigne. L'app montre l'écart entre la quantité donnée sur 7 jours et la référence. Si elle dépasse la référence de plus de 25 % trois jours de suite, une carte du conseiller parle de l'IC et de l'eau, sans jamais bloquer [pack : seuils en HYPOTHÈSE].
+- CA-20b.5 : la quantité réelle alimente l'IC (US-26), le stock, le coût du lot, et l'innovation I10 (ration qui apprend).
+- CA-20b.6 : la notification « Nourri » (US-27) enregistre, en mode « À satiété », la quantité habituelle de ce repas ; elle se corrige ensuite dans l'app.
+
 **US-21** — En tant qu'éleveuse ou nourrisseur, je marque un repas « Nourri » en un seul geste.
-- CA-21.1 : un tap sur « Nourri » enregistre la ration conseillée. Pas de dialogue ; retour haptique (mobile) et confirmation visuelle (« Nourri ✓ ») ; stock d'aliment décrémenté.
+- CA-21.1 : un tap sur « Nourri » enregistre la ration conseillée (en mode « À satiété » : la quantité habituelle de ce repas, US-20b). Pas de dialogue ; retour haptique (mobile) et confirmation visuelle (« Nourri ✓ ») ; stock d'aliment décrémenté.
 - CA-21.2 : un appui long (ou le menu, sur desktop) ouvre la correction de quantité, dans un seul champ prérempli.
 - CA-21.3 : un « Nourri » se défait pendant 10 secondes (« Annuler »). Passé ce délai, la correction se fait par un **événement inverse** visible dans l'historique, jamais par un effacement.
 - CA-21.4 : un repas déjà marqué ne peut pas être marqué une deuxième fois. Le bouton devient « Nourri ✓ », avec l'heure.

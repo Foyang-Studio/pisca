@@ -15,7 +15,7 @@ Un ADR court par choix structurant : contexte, options, décision, conséquences
 | [ADR-009](ADR-009-synchronisation.md) | Synchronisation (M6) : outbox dès M1, `SyncEngine`, plan B PowerSync | Proposé | 2026-12-10 |
 | [ADR-010](ADR-010-numerotation-recus.md) | Numérotation des reçus : une série par appareil | Proposé | 2026-12-10 |
 | [ADR-011](ADR-011-codes-activation.md) | Codes d'activation signés (Ed25519), essai, licence pilote | Proposé | 2026-12-10 |
-| [ADR-012](ADR-012-raccord-ration-800g.md) | Raccord de la ration de 550 à 900 g (constat C9) | Proposé, à trancher avant M2 | 2026-12-10 |
+| [ADR-012](ADR-012-raccord-ration-800g.md) | Raccord de la ration de 550 à 900 g (constat C9) | Accepté (option 1) ; ration = référence en mode « À satiété » | 2026-12-10 |
 | [ADR-013](ADR-013-recherche-hors-ligne.md) | Recherche hors ligne : index en mémoire et FTS4 | Proposé | 2026-12-10 |
 | [ADR-014](ADR-014-chiffrement-au-repos.md) | Chiffrement au repos : système et sauvegarde chiffrée, pas de SQLCipher en M1-M5 | Proposé | 2026-12-10 |
 

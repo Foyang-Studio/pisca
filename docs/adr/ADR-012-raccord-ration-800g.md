@@ -1,6 +1,6 @@
 # ADR-012 — Raccord de la ration autour de 800 g (constat C9)
 
-- **Statut** : proposé le 2026-12-10. **À trancher avant M2** : c'est la zone du lot d'Audrey
+- **Statut** : **accepté le 2026-12-10, option 1**, par délégation du fondateur (« fais au mieux »). Le fondateur a précisé qu'Audrey nourrit à satiété toutes les 4 h, de 7 h à 19 h : pour elle, la ration calculée est une **référence** qui sert à comparer et à alerter (PRD US-20b), pas une consigne. L'option 1 retenue donne la référence la plus juste sur sa zone de 550 à 700 g
 - **Décideur** : ingénieur principal pour la règle ; **le fondateur** pour le changement des exemples chiffrés du PRD (§4)
 - **Origine** : rapport de revue de la phase 1, constat C9. Pack : `ration.faoTable`, `ration.above800g`, `feedingTable`
 
