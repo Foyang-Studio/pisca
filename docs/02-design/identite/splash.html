@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pisca · Splash : trois concepts jouables</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../directions/commun/tokens.css">
+<link rel="stylesheet" href="../directions/commun/pisca.css">
+<style>
+  /* Écran d'ouverture (identite.md §5, ADR-004). Couleurs : --brand-* et --c-* (tokens.css).
+     Durées, ressorts et dimensions du splash : window.PISCA_MOTION (motion.js), posés en
+     variables CSS par splash.js. Seul l'habillage de la page (.demo-*) a des valeurs propres. */
+  .splash { position: absolute; inset: 0; background: var(--brand-deep-water); color: var(--brand-foam); overflow: hidden; cursor: pointer; z-index: 1; -webkit-tap-highlight-color: transparent; }
+  .splash canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .splash .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-6); pointer-events: none; }
+  .splash .slot { width: var(--mark); height: var(--mark); flex: none; }
+  .splash .words { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+  .wm { font: 700 var(--wm-size)/1 "Sora", system-ui, sans-serif; letter-spacing: -0.035em; display: flex; }
+  .wm span { display: inline-block; will-change: transform, opacity, filter; }
+  .farm { font: var(--ts-title-large); letter-spacing: var(--ts-title-large-tracking); min-height: 1lh; text-align: center; padding: 0 var(--sp-6); }
+  .foot { position: absolute; left: 0; right: 0; bottom: var(--sp-12); display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); pointer-events: none; text-align: center; }
+  .foot small { font: var(--ts-label-small); letter-spacing: var(--ts-label-small-tracking); }
+  .foot b { font: var(--ts-label-large); letter-spacing: var(--sig-track); text-transform: uppercase; }
+  .foot .ver { font: var(--ts-label-small); letter-spacing: var(--ts-label-small-tracking); margin-top: var(--sp-2); font-variant-numeric: tabular-nums; }
+
+  /* L'écran révélé : Aujourd'hui (ou Bienvenue à la première ouverture), aux couleurs de la palette. */
+  .today { position: absolute; inset: 0; z-index: 2; background: var(--c-surface); color: var(--c-on-surface); display: flex; flex-direction: column; visibility: hidden; }
+  .today.on { visibility: visible; }
+  .t-bar { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-6) var(--sp-5) var(--sp-3); }
+  .t-bar small { font: var(--ts-label-large); color: var(--c-on-surface-variant); }
+  .t-bar h2 { margin: 0; font: var(--ts-headline-medium); }
+  .t-av { width: var(--sp-10); height: var(--sp-10); border-radius: var(--shape-full); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: grid; place-items: center; font: var(--ts-title-medium); }
+  .t-cards { display: grid; gap: var(--sp-3); padding: 0 var(--sp-4); }
+  .device.desktop .t-cards { grid-template-columns: repeat(3, 1fr); padding: 0 var(--sp-8); }
+  .device.desktop .t-bar { padding: var(--sp-8); }
+  .t-card { background: var(--c-surface-container); border-radius: var(--shape-large); padding: var(--sp-4); display: grid; gap: var(--sp-1);
+    opacity: 0; transform: translateY(var(--rise));
+    transition: transform var(--dur-fast-spatial) var(--ease-fast-spatial), opacity var(--dur-default-effects) var(--ease-default-effects);
+    transition-delay: calc(var(--i) * var(--stagger)); }
+  .t-card b { font: var(--ts-title-medium); }
+  .t-card span { font: var(--ts-body-medium); color: var(--c-on-surface-variant); }
+  .t-card em { font: var(--ts-label-large); font-style: normal; color: var(--d-water-color); }
+  .t-card.money em { color: var(--d-money-on-container); }
+  .today.in .t-card { opacity: 1; transform: none; }
+  .t-fab { position: absolute; right: var(--sp-4); bottom: var(--sp-6); border: 0; height: var(--comp-feed-button-height); padding: 0 var(--sp-5); border-radius: var(--shape-large); background: var(--c-primary-container); color: var(--c-on-primary-container); font: var(--ts-label-large);
+    opacity: 0; transform: scale(0.6); transition: transform var(--dur-fast-spatial) var(--ease-fast-spatial), opacity var(--dur-fast-effects) var(--ease-fast-effects); transition-delay: calc(4 * var(--stagger)); }
+  .today.in .t-fab { opacity: 1; transform: none; }
+  .welcome { flex: 1; display: none; flex-direction: column; justify-content: flex-end; gap: var(--sp-4); padding: var(--sp-8) var(--sp-6) var(--sp-12); }
+  .welcome h2 { margin: 0; font: var(--ts-display-small); }
+  .welcome p { margin: 0; font: var(--ts-body-large); color: var(--c-on-surface-variant); }
+  .welcome button { align-self: flex-start; border: 0; min-height: var(--sp-12); padding: 0 var(--sp-6); border-radius: var(--shape-full); background: var(--c-primary); color: var(--c-on-primary); font: var(--ts-label-large); }
+  .welcome > * { opacity: 0; transform: translateY(var(--rise)); transition: transform var(--dur-fast-spatial) var(--ease-fast-spatial), opacity var(--dur-default-effects) var(--ease-default-effects); transition-delay: calc(var(--i) * var(--stagger)); }
+  .today.in .welcome > * { opacity: 1; transform: none; }
+  .today.first .welcome { display: flex; }
+  .today.first .t-bar, .today.first .t-cards, .today.first .t-fab { display: none; }
+  .reduce .t-card, .reduce .t-fab, .reduce .welcome > * { transition: none; }
+
+  /* ── Habillage de la page de démonstration (hors app) ── */
+  .demo-ctl { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: center; max-width: 1320px; margin: 0 auto 12px; }
+  .demo-range { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #b8cbc8; background: #1a2321; border-radius: 999px; padding: 6px 14px; min-height: 40px; }
+  .demo-range input { width: 120px; accent-color: #89d7d6; }
+  .demo-range output { min-width: 56px; color: #eef3f2; font-variant-numeric: tabular-nums; }
+  .demo-btn { border: 0; background: #89d7d6; color: #113834; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 8px 18px; min-height: 40px; }
+  .demo-tl { max-width: 900px; margin: 14px auto 0; font-size: 13px; color: #b8cbc8; }
+  .demo-tl .bar { position: relative; height: 34px; background: #1a2321; border-radius: 10px; margin: 6px 0; overflow: hidden; }
+  .demo-tl .z { position: absolute; top: 0; bottom: 0; }
+  .demo-tl .z.sys { background: #3a4b48; } .demo-tl .z.show { background: #2b6f6a; } .demo-tl .z.hold { background: #6b5a2a; } .demo-tl .z.rev { background: #89d7d6; }
+  .demo-tl .mk { position: absolute; top: 0; bottom: 0; width: 2px; background: #eef3f2; }
+  .demo-tl .mk.budget { background: #f4bd48; }
+  .demo-tl .ph { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #ffffff; box-shadow: 0 0 6px #ffffff; }
+  .demo-tl .lg { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .demo-tl .lg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .demo-tl .sum { color: #eef3f2; margin-top: 6px; }
+  .demo-scaler { transform-origin: top left; }
+</style>
+</head>
+<body class="demo">
+  <div class="demo-bar">
+    <div>
+      <h1>Pisca · Écran d'ouverture</h1>
+      <p>Trois concepts jouables (identite.md §5, ADR-004). Touchez l'écran pour abréger. <a href="../identite.md">Spécification</a> · <a href="../mouvement.md">Charte du mouvement</a></p>
+    </div>
+    <button class="demo-btn" id="replay" type="button">Rejouer (espace)</button>
+  </div>
+  <div class="demo-ctl" id="ctl"></div>
+  <div class="demo-stage" id="stagewrap">
+    <div class="demo-scaler" id="scaler">
+      <div class="device phone" id="dev" data-theme="light">
+        <div class="splash" id="sp" role="img" aria-label="Pisca">
+          <canvas id="cv" aria-hidden="true"></canvas>
+          <div class="center">
+            <div class="slot" id="slot"></div>
+            <div class="words">
+              <div class="wm" id="wm" aria-hidden="true"><span>p</span><span id="wi">ı</span><span>s</span><span>c</span><span>a</span></div>
+              <div class="farm" id="farm"></div>
+            </div>
+          </div>
+          <div class="foot" id="foot">
+            <small>Foyang Studio</small>
+            <b>Un studio de Foyang Tech</b>
+            <span class="ver" id="ver">Version 0.1.0</span>
+          </div>
+        </div>
+        <div class="today" id="today">
+          <header class="t-bar"><div><small>Mercredi 10 décembre</small><h2>Aujourd’hui</h2></div><span class="t-av">A</span></header>
+          <div class="t-cards">
+            <article class="t-card" style="--i:0"><b>Bac 1 · Tilapia</b><span class="num">1 240 poissons · 182 g</span><em>Repas de 12 h à donner</em></article>
+            <article class="t-card" style="--i:1"><b>Bac 2 · Clarias</b><span class="num">860 poissons · 410 g</span><em>Eau à contrôler</em></article>
+            <article class="t-card money" style="--i:2"><b>Ventes du jour</b><span class="num">2 lots · 48 kg</span><em class="num">96 000 FCFA encaissés</em></article>
+          </div>
+          <div class="welcome">
+            <h2 style="--i:0">Bienvenue dans Pisca</h2>
+            <p style="--i:1">Votre ferme, vos bacs, vos ventes : tout tient ici, même sans réseau.</p>
+            <button type="button" style="--i:2">Commencer</button>
+          </div>
+          <button class="t-fab" type="button">Nourri</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="demo-tl" id="tl"></div>
+  <p class="demo-hint" id="hint"></p>
+<script src="../directions/commun/palettes.js"></script>
+<script src="../directions/commun/motion.js"></script>
+<script src="splash.js"></script>
+</body>
+</html>

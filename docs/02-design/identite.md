@@ -1,7 +1,7 @@
 # Identité de Pisca
 
 Phase 2, lot 1. Sources : `docs/00-origine/05-conception-produit.md` §10, `docs/01-spec/innovations.md`, skill `foyang-android` (02-identite).
-Pièces jointes : [`identite/planche-icones.html`](identite/planche-icones.html) (épreuve des icônes), [`identite/logotype-splash.html`](identite/logotype-splash.html) (lockup et splash animé), [`identite/icones/`](identite/icones/) (SVG).
+Pièces jointes : [`identite/planche-icones.html`](identite/planche-icones.html) (épreuve des icônes), [`identite/logotype-splash.html`](identite/logotype-splash.html) (lockup ; son splash sobre est remplacé par le §5), [`identite/splash.html`](identite/splash.html) (écran d'ouverture : trois concepts jouables), [`identite/icones/`](identite/icones/) (SVG).
 Pour les ouvrir : `python -m http.server 8791 --directory docs/02-design`, puis `http://localhost:8791/identite/planche-icones.html` (la planche charge les SVG par `fetch`, qui ne fonctionne pas en `file://`).
 
 ## 1. Le nom : Pisca
@@ -121,18 +121,101 @@ Observée dans la planche (fond photo et fond clair) le 2026-12-09 :
 
 Non vérifié : le rendu sur des masques réels de constructeurs (Samsung One UI, Tecno HiOS, Infinix XOS, très présents au Cameroun) et sur un vrai lanceur ; à faire au M1 sur émulateur et sur un téléphone d'Audrey.
 
-## 5. Splash
+## 5. Écran d'ouverture (splash)
 
-Chaîne continue, plafonnée à **900 ms et coupée dès que les données sont prêtes** (aucune attente artificielle) :
-1. splash système : l'icône adaptative sur la surface du thème ;
-2. le premier écran reprend l'icône à la même place ;
-3. le logotype monte (ressort `fastSpatial`, 0,6 / 800) ;
-4. la signature apparaît en fondu, en dernier ;
-5. dissolution vers Aujourd'hui.
+Exigences : US-00 (CA-00.1 à 00.5), ENF-3.1 (1,5 s jusqu'à Aujourd'hui), ENF-3.6 (mesure Macrobenchmark). Décision : [ADR-004](../adr/ADR-004-ecran-ouverture.md). Maquette jouable : [`identite/splash.html`](identite/splash.html), qui propose les trois concepts, le téléphone et le bureau, les quatre situations d'ouverture, la réduction des animations, un ralenti ×4 et une frise du budget.
 
-**Signature d'éditeur**, ancrée en bas, centrée, au-dessus de l'encart système : « Foyang Studio » en `labelSmall`, puis « UN STUDIO DE FOYANG TECH » en `labelLarge`, capitales, chasse +3 sp, couleur `onSurfaceVariant`. Deux emplacements seulement : le pied du splash et l'écran « À propos ». Jamais sur un reçu.
+Le fondateur a demandé, le 2026-12-10, un splash « futuriste, waouh, à être stupéfait et ravi ». La version sobre de la phase 2 (900 ms, logotype qui monte) est remplacée. La contrainte, elle, ne change pas : **l'ouverture masque le démarrage et ne l'allonge jamais**.
 
-Réduction des animations : tout s'affiche d'un coup, sans mouvement. Le fond reste uni (pas de dégradé animé : sur l'entrée de gamme visée, il coûte des images sans rien dire).
+### 5.1 Deux étages, une seule image
+
+Android 12+ impose son splash système, et l'API `SplashScreen` (bibliothèque `core-splashscreen` pour Android 7 à 11) ne montre qu'une icône sur un fond uni. Le « waouh » se joue donc dans un **écran d'ouverture Compose** qui prend le relais. Le passage de l'un à l'autre est invisible parce que la première image Compose est **identique au pixel près** à la dernière image du système :
+
+| | Splash système (étage 1) | Écran d'ouverture Compose (étage 2), première image |
+|---|---|---|
+| Fond | `windowSplashScreenBackground` = `sys.brand.deepWater` | `sys.brand.deepWater`, uni |
+| Icône | icône adaptative B « Monogramme p », disque de 160 dp (`sys.motion.splash.iconDp`) | le même monogramme, dessiné au même centre et au même diamètre |
+| Fond d'icône | `windowSplashScreenIconBackgroundColor` = `sys.brand.mark` | `sys.brand.mark` |
+| Bas d'écran | image de marque (`windowSplashScreenBrandingImage`) : la signature, Android 12+ | la signature, au même endroit |
+
+- Le relais : `installSplashScreen()` avant `super.onCreate`. `setOnExitAnimationListener` retire la vue système **sans animation de sortie**, puisque l'image suivante est la même.
+- Aujourd'hui est composé **dessous dès le départ**, et ses données se chargent en parallèle. L'écran d'ouverture est un calque posé au-dessus, que le dévoilement découpe.
+- Sur Android 7 à 11, la bibliothèque de compatibilité n'a pas d'image de marque. La signature n'apparaît donc qu'à la première image Compose, quelques dizaines de millisecondes plus tard.
+- Sur ordinateur (Compose Desktop), il n'y a pas de splash système. La fenêtre s'ouvre, avec ce même fond, directement sur l'écran d'ouverture, qui suit le même déroulé.
+
+Fond de marque dans les deux thèmes, quelle que soit la palette : le fond du splash système est une ressource figée à l'installation, qui ne peut lire ni le thème choisi dans l'app ni la palette rangée dans DataStore. L'ouverture est donc le seul moment où Pisca porte ses couleurs de marque, et ce moment est le même pour toutes. Les palettes et le thème prennent la main au dévoilement.
+
+### 5.2 Une seule horloge : celle du processus
+
+`t = 0` est le lancement du processus (`Process.getStartUptimeMillis()`, API 24). Toutes les échéances se lisent sur cette horloge, et non sur celle de l'écran d'ouverture. Un appareil lent, qui rend la main tard, voit donc une animation **comprimée**, jamais décalée.
+
+| Token `sys.motion.splash` | Valeur | Rôle |
+|---|---|---|
+| `longMaxMs` | 1 400 | fin du dévoilement, version longue |
+| `shortMaxMs` | 700 | fin du dévoilement, version courte |
+| `handoffMs` | 220 | durée du dévoilement d'Aujourd'hui |
+| `signatureDelayMs` | 380 | retard du nom de la ferme et de la version après le logotype |
+| `letterStaggerMs` | 40 | décalage entre deux lettres du logotype |
+| `riseDp` | 24 | course verticale d'une entrée |
+| `iconDp` / `markDp` | 160 / 96 | diamètre de l'icône du splash système, puis du monogramme au repos |
+| `wordmarkSp` / `wordmarkSpLarge` | 56 / 72 | corps du logotype, téléphone / grand écran |
+| `holdPulseMs` | 1 200 | période du sonar d'attente |
+| `signatureTrackingSp` | 3 | chasse des capitales de la signature |
+
+Règles du déroulé :
+1. **Animation** sur `[relais, T − handoffMs]`, où le relais est la fin du splash système et `T` le plafond de la version. Le concept joue en entier dans ce qui reste. S'il reste moins de `handoffMs`, on passe à la composition finale sans animer.
+2. **Dévoilement** à l'instant `max(T − handoffMs, données prêtes)`, ou dès un toucher si les données sont prêtes. **Aujourd'hui est interactif dès le début du dévoilement** : les 220 ms de découpe ne retardent aucun geste.
+3. **Données en retard** : l'écran reste sur sa composition finale. L'eau continue de vivre, et un sonar lent part du monogramme toutes les `holdPulseMs` pour dire « je travaille ». Aucune séquence n'est ajoutée. Ce temps vient des données ; sans écran d'ouverture, Aujourd'hui n'aurait pas paru plus tôt.
+4. Avec un relais à 350 ms, la version longue dévoile à 1 180 ms et la courte à 480 ms. Le budget de 1 500 ms d'ENF-3.1 est tenu dès que les données le permettent.
+
+| Situation | Version | Après le dévoilement |
+|---|---|---|
+| Première ouverture | longue ; emplacement du nom vide | Bienvenue |
+| Première ouverture après une mise à jour (`versionCode` changé) | longue, une seule fois | Aujourd'hui |
+| Ouverture courante | courte | Aujourd'hui |
+| Notification (« Nourri », I1), raccourci (I2), lien profond | aucune : le splash système reste jusqu'aux données (`setKeepOnScreenCondition`), puis son fondu par défaut | l'écran visé |
+| « Réduire les animations » du système, ou échelle d'animation à 0 | statique : la composition finale d'un coup, fond uni, puis un fondu | Aujourd'hui |
+| Toucher pendant l'animation | abrégée : dévoilement immédiat si les données sont prêtes | Aujourd'hui |
+
+### 5.3 Contenu (CA-00.1)
+
+- **Monogramme** au repos, 96 dp, au-dessus du logotype.
+- **Logotype** « pisca » en Sora 700. Le point du i est la goutte d'or (§3) : `sys.brand.gold` sur `sys.brand.deepWater`, contraste 7,45:1.
+- **Nom de la ferme** en `titleLarge`, lu dans les paramètres de la ferme (« Audrey Aqua Fish »). Avant le premier accueil, l'emplacement garde sa hauteur et reste vide, sans texte de remplissage. Un nom long passe sur deux lignes centrées, puis se coupe par une ellipse.
+- **Signature**, ancrée en bas et centrée : « Foyang Studio » en `labelSmall`, puis « UN STUDIO DE FOYANG TECH » en `labelLarge`, en capitales, chasse `signatureTrackingSp`. Elle ne figure qu'en deux endroits : le pied de l'écran d'ouverture et l'écran « À propos ». Jamais sur un reçu.
+- **Version** sous la signature, en `labelSmall` à chiffres tabulaires : `BuildConfig.VERSION_NAME`. Elle arrive avec le nom de la ferme.
+- Textes en `sys.brand.foam` sur `sys.brand.deepWater` : 10,17:1. Le disque latérite du monogramme ne se détache qu'à 1,84:1 du fond. C'est le monogramme crème qu'on reconnaît (6,62:1 sur la latérite), le disque ne porte aucune information.
+
+### 5.4 Trois concepts, une recommandation
+
+Chaque concept part de l'image du splash système et finit sur la même composition. Seul le chemin change.
+
+| | A · Goutte (recommandé) | B · Banc | C · Profondeur |
+|---|---|---|---|
+| Récit | La surface s'éveille : des caustiques, trois ondes partent de l'icône, qui s'élève. Le logotype monte lettre à lettre. Une goutte d'or tombe et **devient le point du i** ; les lettres voisines accusent l'impact et une onde elliptique s'étale. | L'icône **se défait en un banc** de quelque 600 poissons, chacun de la couleur de son pixel. Le banc tourne en anneau, puis se reforme en monogramme à sa place de repos. | On **plonge** : la lumière baisse et l'icône s'éloigne dans le flou. Puis on remonte, avec des rais de lumière et une neige marine qui file. L'icône et les lettres **font le point**, et un éclat d'or allume le point du i. |
+| Dévoilement | cercle qui part du point du i | cercle qui part du monogramme | la surface : une ligne d'eau ondulée descend et découvre Aujourd'hui |
+| Ce qu'il dit | la marque est faite d'eau, et la goutte d'or, c'est l'argent qui rentre | l'élevage : des poissons qui font une ferme | la remontée vers la lumière |
+| Version courte | lisible | le banc n'a pas le temps d'exister | la plongée disparaît |
+| Coût sur entrée de gamme | faible : un shader ou une texture basse résolution, quelques anneaux | élevé : 600 traits par image, que l'image soit nette ou non | moyen à élevé : un flou animé (`RenderEffect`, Android 12+, sans repli) |
+| Risque | le plus faible | l'icône se défait : la marque disparaît un instant | la plongée assombrit l'écran au moment où l'on attend, et se lit comme « ça rame » |
+
+**Critique de design.** B est le plus spectaculaire, mais il défait le monogramme au moment même où la marque devrait s'installer, et sa version courte ne montre rien. C a l'image la plus cinématographique, mais il commence par assombrir et flouter : à l'instant précis où l'éleveuse attend, il dit « ça charge ». Son flou n'a pas de repli avant Android 12. A est le seul dont la **fin justifie le début** : la goutte qui devient le point du i raconte le logotype au lieu de le décorer. Il tient en 830 ms, sa version courte reste lisible, et il coûte le moins. Recommandation : **A**, en reprenant de C, pour l'attente des données, l'idée d'une eau qui continue de vivre. Le choix revient au fondateur (ADR-004).
+
+### 5.5 Rendu et coût
+
+- **Compose Canvas** (`drawWithCache`). Les pinceaux (halo radial, dégradés) sont créés une fois par taille d'écran, jamais à chaque image. Aucun dégradé plein écran n'est recalculé à chaque image.
+- **Caustiques** : un `RuntimeShader` AGSL sur Android 13+. Ailleurs, le repli dessiné de la maquette : une grille au quart de la résolution, agrandie avec lissage. Si l'appareil perd des images, les caustiques s'éteignent, et les anneaux et le logotype suffisent au récit.
+- **Mesure, pas jugé** (CA-00.5) : `StartupTimingMetric` et `FrameTimingMetric` sur le parcours « ouverture froide → Aujourd'hui », dans les variantes longue, courte et statique (voir `mouvement.md` §6).
+
+### 5.6 Réduction des animations
+
+Avec « Supprimer les animations » ou une échelle d'animation à 0, la composition finale s'affiche **d'un coup** sur fond uni : monogramme, logotype, nom, signature, version. Aucun mouvement, aucune caustique. Elle cède la place à Aujourd'hui par un fondu de `handoffMs`, un changement d'opacité qui ne déplace rien.
+
+### 5.7 Non vérifié à ce stade
+
+- Le rendu sur matériel : la maquette est du Canvas 2D dans un navigateur. Les coûts annoncés au §5.5 sont des estimations à confirmer par Macrobenchmark sur l'appareil de référence.
+- L'image de marque du splash système (`windowSplashScreenBrandingImage`) : son rendu et sa taille exacte sur Android 12 à 16 restent à éprouver.
+- L'identité au pixel entre la dernière image système et la première image Compose : elle n'a pas encore été vérifiée, à faire par capture d'écran au M1.
 
 ## 6. Typographie
 
@@ -144,6 +227,41 @@ Réduction des animations : tout s'affiche d'un coup, sans mouvement. Le fond re
 Vérification faite le 2026-12-09 : fichiers `OFL.txt` et `METADATA.pb` lus dans le dépôt `google/fonts` ; table GSUB de chaque `.ttf` lue par script (fonctions présentes : Sora `tnum case frac ss01 salt…`, Figtree `tnum pnum case frac ss01 ss02…`). **Mesure dans le navigateur** (Chrome, 40 px, graisse 600) : avec `tnum`, « 111111 », « 000000 » et « 888888 » ont la même largeur, 162,25 px en Sora et 150,73 px en Figtree ; sans `tnum`, « 111111 » fait 102 px et « 000000 » 182 px en Sora. Les colonnes de montants ne dansent donc pas. L'OFL autorise l'embarquement dans une application commerciale ; elle interdit seulement de vendre la police seule et d'utiliser le nom réservé pour une version modifiée.
 
 À faire en M1 et **non mesuré ici** : sous-ensemble latin + symboles (`F`, `–`, `±`, `≈`) avec `pyftsubset`, et mesure du gain sur l'APK (budget de taille de la phase 3). Aucune des deux polices n'a de zéro barré : la confusion 0/O est traitée autrement (les champs numériques n'acceptent que des chiffres, clavier numérique ; les références alphanumériques de reçu évitent la lettre O).
+
+### 6.1 Quatre accords au choix (US-01b, demande du 2026-12-10)
+
+L'éleveuse choisit sa police dans **Paramètres → Apparence**, comme ses couleurs. Les accords sont des tokens (`sys.typePairings`) : chacun nomme une face de titres, une face de texte et la face des chiffres (`num`). **Tous les chiffres de l'app, montants, heures et effectifs, passent par la face `num`, qui doit avoir des chiffres tabulaires.** Un accord dont la face de titres n'en a pas reste donc possible : ses chiffres prennent la face de texte.
+
+Vérifications du 2026-12-10 :
+- **licences et poids** : lus à la source, dans le dépôt `github.com/google/fonts` (`ofl/<famille>/OFL.txt`, `METADATA.pb`, et la taille des fichiers donnée par l'API du dépôt) ;
+- **chiffres tabulaires** : mesurés dans le navigateur. Avec `font-variant-numeric: tabular-nums`, les dix chiffres doivent avoir une seule largeur ;
+- **lettres des langues du Cameroun** : ɛ ɔ ŋ ə et leurs capitales, utiles pour des noms de clients ou de fermes en ewondo, bassa ou duala (alphabet général des langues camerounaises). Mesurées dans le navigateur sur les fichiers que sert Google Fonts : une lettre absente tombe sur une police de repli, et sa largeur change avec elle.
+
+| Accord | Titres | Texte | Chiffres | Licence | Poids embarqué (TTF variables, avant sous-ensemble) | Chiffres tabulaires | ɛ ɔ ŋ ə |
+|---|---|---|---|---|---|---|---|
+| **Pisca** (défaut) | Sora | Figtree | Sora | OFL 1.1 (les deux) | 111 400 + 62 712 = **174 Ko** | oui, les deux | ŋ seulement |
+| **Lisible** | Atkinson Hyperlegible Next | la même | la même | OFL 1.1, Braille Institute | **115 Ko** | oui | aucune |
+| **Net** | Manrope | Inter | Inter | OFL 1.1 (les deux) | 164 700 + 876 576 = **1 041 Ko** | oui, les deux | **toutes** (Inter) ; Manrope : ŋ et ə |
+| **Chaleureux** | Fraunces | Figtree | **Figtree** | OFL 1.1 (les deux) | 360 440 + 62 712 = **423 Ko** | Fraunces **non**, Figtree oui | ŋ et ə (Fraunces) |
+
+- **Lisible** est l'accord d'accessibilité. L'Atkinson Hyperlegible a été dessinée par le Braille Institute pour les malvoyants, avec des formes qui ne se confondent pas (l, I, 1 ; 0, O).
+- **Net** est le plus lourd. Inter variable porte un axe de taille optique. Le sous-ensemble (latin, latin étendu, lettres camerounaises, symboles monétaires) et la mesure du gain sont à faire en M1. Si Inter dépasse le budget de l'APK, elle passe en instances statiques 400 et 600.
+- **Chaleureux** : Fraunces, une serif douce, est réservée aux titres. Elle n'a pas de chiffres tabulaires (mesuré : dix largeurs différentes) ; ses chiffres passent donc en Figtree.
+- **Budget de poids (CA-01b.2, à suivre dans ENF-3.5).** Les six familles distinctes pèsent **1 690 Ko** en fichiers variables complets, dont 877 Ko pour Inter seule. Budget proposé : **700 Ko au total pour les polices embarquées**, après réduction aux caractères utiles (latin, latin étendu, ɛ ɔ ŋ ə, symboles monétaires, tirets, ≈ ±). **Décision (Coordination, 2026-12-10) : les quatre accords sont tous embarqués dans l'APK, sans module téléchargé.** Le hors-ligne est une exigence de base (ENF-1, CA-01b.2), et 700 Ko tiennent dans le budget indicatif de 15 Mo par ABI. Si la mesure de M1 dépasse **1 Mo**, on retire un accord, **Net en premier**, plutôt que de le faire télécharger. Si Inter seule dépasse 300 Ko réduite, elle passe en instances statiques 400 et 600. **Rien de ceci n'est encore mesuré.**
+- **Écartées** : Lexend, conçue pour la fluidité de lecture, n'a pas de chiffres tabulaires (mesuré). Noto Sans couvre tout, mais pèse 2 049 Ko en variable.
+- **Lettres camerounaises** : seule Inter les couvre toutes. Ailleurs, Android remplace la lettre absente par la police système (Roboto ou Noto), sans case vide, mais avec un dessin différent au milieu du mot. C'est acceptable pour un nom propre. Le vérifier sur les fichiers TTF eux-mêmes, et non sur les sous-ensembles web, est à faire en M1.
+
+### 6.2 Taille du texte
+
+- Un curseur à six crans dans Apparence : 85, 92, 100, 108, 115 et 130 % (`sys.textScale.steps`).
+- La taille de l'app **se multiplie** avec celle du téléphone. La taille réelle est plafonnée à **200 %** (`maxCombined`).
+- **Aucune troncature jusqu'à 200 %** : les en-têtes passent sur deux lignes, les rangées de tâches s'empilent, et aucun texte n'est coupé par une ellipse, sauf un nom propre dans une liste, qui garde alors sa forme complète dans TalkBack.
+- Compose : `LocalDensity` est fourni avec `fontScale = min(2, système × app)`. Android 14 agrandit les grandes tailles de manière non linéaire ; il faut vérifier que la multiplication ne contourne pas cette courbe, au spike M1.
+- Les tests d'image (R9) passent déjà à 200 %. Ils se font aussi avec chaque accord.
+
+### 6.3 Rubrique Apparence
+
+Paramètres s'ouvre sur **Apparence** : un aperçu en direct (une tâche, un montant, une phrase), puis Couleurs (§2.1), Police (§6.1) et Taille du texte (§6.2). Tout s'applique **sur-le-champ**, dans l'aperçu comme dans toute l'app, sans redémarrage. Le composant est spécifié dans `composants.md` §12, et la maquette est dans `directions/a-flottante.html?screen=settings`. Les préférences sont rangées par appareil dans DataStore : `couleurs`, `police`, `tailleTexte`.
 
 ## 7. Ton de voix : une grande sœur qui sait compter
 

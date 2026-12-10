@@ -470,6 +470,10 @@ def main():
             },
             'color': {n: {'light': s['light'], 'dark': s['dark']} for n, s in pal_schemes.items()},
             'domain': {'light': domain_ref['light'], 'dark': domain_ref['dark']},
+            # Couleurs du monogramme et du logotype : fixes (rampes communes), identiques dans toutes
+            # les palettes et les deux modes. C'est la marque, pas l'habillage de l'interface.
+            'brand': {'mark': shared['tertiary'][40], 'onMark': shared['money'][98], 'gold': shared['money'][80],
+                      'deepWater': shared['water'][20], 'water': shared['water'][50], 'foam': shared['water'][90]},
             'roleMapping': {'light': {k: f'{r}{t}' for k, (r, t) in LIGHT.items()},
                             'dark': {k: f'{r}{t}' for k, (r, t) in DARK.items()}},
             **base['sys']},
@@ -598,7 +602,48 @@ def export_css(tokens, preview):
         curve, ms = spring_curve(v['damping'], v['stiffness'])
         out.append(f'  --ease-{kebab(k)}: {curve};')
         out.append(f'  --dur-{kebab(k)}: {ms}ms;')
+    for k, v in tokens['sys']['motion']['standardSpring'].items():
+        curve, ms = spring_curve(v['damping'], v['stiffness'])
+        out.append(f'  --ease-std-{kebab(k)}: {curve};')
+        out.append(f'  --dur-std-{kebab(k)}: {ms}ms;')
+    for k, v in tokens['sys']['brand'].items():
+        out.append(f'  --brand-{kebab(k)}: {v};')
+    for k, v in tokens['sys']['motion']['choreography'].items():
+        if k.startswith('$'):
+            continue
+        unit = 'ms' if k.endswith('Ms') else 'px' if k.endswith('Dp') else ''
+        out.append(f'  --ch-{kebab(k)}: {v}{unit};')
+    for name, comp in tokens.get('comp', {}).items():
+        for k, v in comp.items():
+            if k.startswith('$') or isinstance(v, (dict, list)):
+                continue
+            if isinstance(v, str):
+                out.append(f'  --comp-{kebab(name)}-{kebab(k)}: var(--shape-{kebab(v)});')
+            else:
+                unitless = any(w in k.lower() for w in ('opacity', 'aspect', 'lanes', 'minutes'))
+                out.append(f'  --comp-{kebab(name)}-{kebab(k)}: {v}{"" if unitless else "px"};')
+    faces = tokens['sys']['typeface']
+    # Les rôles typographiques sont redéclarés sur chaque conteneur [data-police] : une variable
+    # qui en cite une autre se résout là où elle est déclarée, et la police comme la taille du
+    # texte (--text-scale) changent sur le conteneur, pas sur :root.
     out.append('}')
+    out.append(':root, [data-police] {')
+    for k, v in tokens['sys']['typescale'].items():
+        if k.startswith('$'):
+            continue
+        fam = 'var(--font-display)' if v['font'] == 'display' else 'var(--font-text)'
+        out.append(f'  --ts-{kebab(k)}: {v["weight"]} calc({v["size"]}px * var(--text-scale, 1))/calc({v["line"]}px * var(--text-scale, 1)) {fam};')
+        out.append(f'  --ts-{kebab(k)}-tracking: {v["tracking"]}px;')
+    tp = tokens['sys']['typePairings']
+    fb = f'{faces["text"]["fallback"]}, sans-serif'
+    out.append(f'  --font-display: "{faces["display"]["family"]}", {fb};')
+    out.append(f'  --font-text: "{faces["text"]["family"]}", {fb};')
+    out.append('  --font-num: var(--font-display);')
+    out.append('}')
+    # Accords typographiques : un attribut data-police sur le conteneur change les trois faces.
+    for pid in tp['order']:
+        pr = tp[pid]
+        out.append(f'[data-police="{pid}"] {{ --font-display: "{pr["display"]}", {fb}; --font-text: "{pr["text"]}", {fb}; --font-num: var(--font-{pr["num"]}); }}')
     target = DESIGN / 'directions' / 'commun' / 'tokens.css'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('\n'.join(out) + '\n', encoding='utf-8')
@@ -608,8 +653,16 @@ def export_css(tokens, preview):
     meta.append({'id': 'dynamic', 'label': pals['dynamic']['label'], 'terrain': "Les couleurs de ton fond d'écran",
                  'minSdk': pals['dynamic']['minSdk']})
     js = ('/* GÉNÉRÉ par docs/02-design/outils/tokens.py : ne pas modifier à la main. */\n'
-          f'window.PISCA_PALETTES = {json.dumps({"default": kebab(pals["default"]), "list": meta}, ensure_ascii=False)};\n')
+          f'window.PISCA_PALETTES = {json.dumps({"default": kebab(pals["default"]), "list": meta}, ensure_ascii=False)};\n'
+          f'window.PISCA_TYPE = {json.dumps({"default": tp["default"], "list": [dict(id=i, **tp[i]) for i in tp["order"]], "textScale": tokens["sys"]["textScale"]}, ensure_ascii=False)};\n')
     (target.parent / 'palettes.js').write_text(js, encoding='utf-8')
+    # Le mouvement pour les animations dessinées (canvas) des maquettes : mêmes ressorts que Compose.
+    mo = tokens['sys']['motion']
+    motion = {'spring': mo['spring'], 'standardSpring': mo['standardSpring'], 'splash': mo['splash'], 'choreography': mo['choreography'],
+              'haptics': mo['haptics'], 'brand': tokens['sys']['brand']}
+    js = ('/* GÉNÉRÉ par docs/02-design/outils/tokens.py : ne pas modifier à la main. */\n'
+          f'window.PISCA_MOTION = {json.dumps(motion, ensure_ascii=False)};\n')
+    (target.parent / 'motion.js').write_text(js, encoding='utf-8')
 
 
 if __name__ == '__main__':
