@@ -44,7 +44,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 | N. Rapports | Journal des recettes et des dépenses (aide à la comptabilité OHADA exigée de tout contribuable IGS), exports | Dossier de crédit en PDF | — |
 | Innovations (`innovations.md`) | I1 Nourri depuis la notification, I2 raccourcis (M2) ; I6 SMS MoMo (M3) ; I8 « et si » sur le jumeau (M4) ; I3 widget, I9 bilan partageable, I10 ration qui apprend (M5) | I4 affiche et I5 QR du reçu (Should M3 ; vérification en ligne du QR en M6), I7 photo d'étiquette (M4), I11 palette de commandes et I13 mode marché (M3), I12 vocal (exploration), I14 comparaison | Pesée et comptage par photo, conseiller en langage naturel |
 | O. Aide et recherche | Recherche unique (fonctions, réglages, données, articles d'aide), aide contextuelle sur chaque écran, rubrique d'aide complète et hors ligne, tenue à jour à chaque jalon | Aide en anglais | Assistant conversationnel |
-| P. Première impression | Splash animé signé (éditeur, version, nom de la ferme), choix de la palette (5 dont 1 dynamique), mouvement sur toute l'app | **Onboarding de découverte** (M7, quand toutes les fonctions sont établies) | — |
+| P. Première impression | Splash animé signé (éditeur, version, nom de la ferme), rubrique Apparence (5 palettes dont 1 dynamique, accords typographiques, taille du texte), mouvement sur toute l'app | **Onboarding de découverte** (M7, quand toutes les fonctions sont établies) | — |
 | Abonnement | Licence pilote d'Audrey (palier Ferme, sans limite) | Paliers, **essai de 30 jours par code**, codes d'activation payés en mobile money, paywall | Paiement in-app par le store |
 
 **Écart assumé avec la carte de 05 :** le score de la ferme est classé V=1+ par 05, mais le jalon M5 du brief le cite. Il est donc **Should en M5**. S'il manque de temps, il passe en M7 sans retarder la clôture de M5.
@@ -63,6 +63,12 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 **US-01a** — En tant qu'utilisatrice, je choisis l'une des 5 palettes de couleurs, dont une dynamique, et l'app change de couleurs aussitôt.
 - CA-01a.1 : 4 palettes de marque et « Dynamique » (Material You, Android 12+). Repli sur la palette par défaut ailleurs, avec une explication.
 - CA-01a.2 : les couleurs de domaine (argent, réussite, attention, eau) ne changent avec aucune palette.
+
+**US-01b** — En tant qu'utilisatrice, je lis l'app dans une typographie premium, je choisis ma police et j'ajuste la taille du texte.
+- CA-01b.1 : 3 à 4 **accords typographiques** au choix (titres et texte), sélectionnés parmi les meilleures familles sous licence libre (OFL ou équivalent, vérifiée et consignée). Chacun doit avoir les **chiffres tabulaires** (`tnum`) pour les montants, une couverture latine complète (français, anglais, noms propres camerounais) et une bonne lisibilité sur un petit écran d'entrée de gamme. L'accord actuel (Sora et Figtree) est le choix par défaut, sauf meilleure proposition justifiée.
+- CA-01b.2 : polices **embarquées** (hors ligne). Budget de poids fixé et suivi dans ENF-3.5. Polices variables quand elles allègent.
+- CA-01b.3 : **taille du texte** réglable dans l'app (au moins 85 % à 130 %), cumulée avec la taille système. Aucun texte tronqué ni chevauché jusqu'à 200 % au total (ENF-5), vérifié par des tests d'image aux tailles extrêmes.
+- CA-01b.4 : aperçu en direct dans le réglage « Texte » ; le changement s'applique sans redémarrage. Les couleurs, la police et la taille forment ensemble la rubrique « Apparence ».
 
 **US-04** — En tant qu'utilisatrice, je trouve n'importe quoi depuis une seule recherche : une fonction, un réglage, un bac, un client, une vente ou un article d'aide.
 - CA-04.1 : une recherche unique, accessible de partout (icône de l'en-tête ; Ctrl+K sur grand écran), tolérante aux fautes et aux accents, en français et en anglais quand la langue est disponible ; résultats groupés (Actions, Réglages, Données, Aide).
