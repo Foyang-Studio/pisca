@@ -1,6 +1,6 @@
 # Composants de base
 
-Phase 2, lot 1. Les sept composants qui portent l'identité de Pisca. Chacun est spécifié par ses **tokens** (`tokens.md`), ses **états**, son **comportement** et son **accessibilité**. Ils sont rendus, en état de marche, dans les trois maquettes de [`directions/`](directions/) ; en M1 ils entrent dans `core:designsystem` avec leurs previews et leurs tests d'image (R9), en clair, en sombre et à 200 % de police.
+Phase 2, lot 1. Les huit composants qui portent l'identité de Pisca (le huitième, la pastille de couleurs, ajouté le 2026-12-10). Chacun est spécifié par ses **tokens** (`tokens.md`), ses **états**, son **comportement** et son **accessibilité**. Ils sont rendus, en état de marche, dans les trois maquettes de [`directions/`](directions/) ; en M1 ils entrent dans `core:designsystem` avec leurs previews et leurs tests d'image (R9), en clair, en sombre et à 200 % de police.
 
 Règles communes :
 - aucun littéral de couleur, de dimension ou de durée : tout vient des tokens (R4) ;
@@ -106,8 +106,28 @@ Les six saisies du quotidien en deux gestes : Nourri, Mort, Vente, Dépense, Pes
 
 ---
 
+## 8. Pastille de choix des couleurs (`PaletteSwatch`)
+
+Le réglage **Paramètres → Couleurs** : cinq pastilles en groupe de boutons radio (Eau profonde, Lagune, Basalte, Argile, Dynamique). Le détail des palettes est dans `tokens.md` §2.4.
+
+| | |
+|---|---|
+| Tokens | `comp.paletteSwatch` : `size` 52, `ring` 3, `selectedShape` large, `check` 28, `minHeight` 96 |
+| Anatomie | Disque de 52 dp, coupé en trois : la moitié haute en `primary`, le quart bas gauche en `primaryContainer`, le quart bas droit en `secondary`. **Chaque pastille est peinte avec les tokens de la palette qu'elle montre**, pas avec ceux du thème courant, et suit le mode clair ou sombre en cours. Libellé dessous (`labelMedium`, 2 lignes au plus). La pastille Dynamique porte en plus un petit carré « fond d'écran » |
+| Cible | Toute la colonne (pastille et libellé), au moins 52 × 96 dp, au-dessus du minimum de 48 dp. Les cinq tiennent sur une ligne d'un téléphone de 360 dp de large |
+| Sélection | Le disque **se transforme en carré arrondi** (`shape.full` → `shape.large`, ressort `fastSpatial`), avec un anneau de 3 dp en `primary`, et une coche apparaît au centre (`fastEffects`). Le libellé passe en gras. La forme et la coche disent la sélection : pas la couleur seule (ENF-5.6) |
+| Application | Immédiate, sans redémarrage : toute l'interface passe à la nouvelle palette par un fondu de `defaultEffects`. Dans les maquettes, c'est le fondu de l'API View Transitions. Préférence enregistrée par appareil (`tokens.md` §2.4) |
+| Indisponible | « Dynamique » sur Android 11 et moins, desktop et web : pastille à 38 % d'opacité, libellé en `onSurfaceVariant`, `aria-disabled`. Une note sous le groupe explique : « les couleurs du fond d'écran existent sur Android 12 et plus ; Pisca affiche Eau profonde ». Un appui montre le même message ; rien ne change |
+| Sous le groupe | Le nom et le terrain de la palette choisie, puis la phrase fixe : « L'argent, les alertes, la réussite et l'eau gardent toujours leurs couleurs ». Elle explique les invariants sans jargon |
+| TalkBack | « Couleurs, groupe de boutons radio. Lagune, bouton radio, sélectionné, 2 sur 5 ». Dynamique indisponible : « …, désactivé, disponible sur Android 12 et plus » |
+| Clavier | Les flèches parcourent le groupe ; Espace ou Entrée choisit ; la pastille indisponible est sautée |
+
+---
+
 ## Non vérifié à ce stade
 
 - Disponibilité dans Material3 1.5.0 (Compose Multiplatform 1.13) de `FloatingToolbar`, `FloatingActionButtonMenu`, `ButtonGroup` et `MaterialShapes` : **à vérifier au spike M1**. S'il en manque, ils s'écrivent dans `core:designsystem` d'après cette spécification.
 - Lecture en toutes lettres des montants par TalkBack en français : dépend du moteur de synthèse ; un `contentDescription` explicite est prévu, son rendu sur un téléphone d'Audrey n'est pas testé.
 - Cibles de 56 dp avec des mains mouillées : à observer chez Audrey (M2).
+- `PaletteSwatch` : la Dynamique n'est vue qu'en **aperçu simulé** (fond d'écran d'exemple `#6E5A8A`). La lecture des rampes `system_accent1` et `system_neutral1`, puis leur régénération en Kotlin, sont à éprouver sur un vrai Android 12+ en M1. Le fondu global au changement de palette n'est pas mesuré sur un téléphone d'entrée de gamme.
+- La navigation au clavier par flèches dans le groupe de pastilles n'est pas encore jouée dans les maquettes HTML (seulement Tab, puis Entrée).

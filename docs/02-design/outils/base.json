@@ -76,6 +76,7 @@
     "figureRange": {"bandOpacity": 0.28},
     "floatingToolbar": {"height": 64, "shape": "full", "offsetBottom": 16, "itemSize": 48},
     "dayRibbon": {"height": 108, "event": 32, "lanes": 2, "laneGapMinutes": 70, "nowMarker": 2},
-    "tankTwin": {"shape": "extraLarge", "aspect": 1.6}
+    "tankTwin": {"shape": "extraLarge", "aspect": 1.6},
+    "paletteSwatch": {"size": 52, "ring": 3, "shape": "full", "selectedShape": "large", "check": 28, "minHeight": 96, "disabledOpacity": 0.38}
   }
 }

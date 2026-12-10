@@ -257,14 +257,64 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   let root, undoFn = null, toastTimer = null;
 
+  // ── Couleurs : préférence par appareil (ici, par navigateur), appliquée sans rechargement ──
+  const PAL = window.PISCA_PALETTES || { default: 'eau-profonde', list: [] };
+  const PAL_KEY = 'pisca.couleurs';
+  let palette = (() => { try { return localStorage.getItem(PAL_KEY) || PAL.default; } catch (e) { return PAL.default; } })();
+  // Sur desktop et web, comme sur Android < 12, « Dynamique » n'existe pas : repli sur la palette par défaut.
+  const dynamicAvailable = () => device === 'phone';
+  const effectivePalette = () => (palette === 'dynamic' && !dynamicAvailable()) ? PAL.default : palette;
+  function applyPalette() {
+    if (!root) return;
+    root.dataset.palette = effectivePalette();
+    $$('[data-sw-theme]').forEach(e => { e.dataset.theme = theme; });
+    $$('[data-pal]').forEach(b => {
+      b.setAttribute(b.getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-pressed', String(b.dataset.pal === palette));
+      if (b.dataset.pal === 'dynamic') b.setAttribute('aria-disabled', String(!dynamicAvailable()));
+    });
+    $$('[data-pal-note]').forEach(e => { e.innerHTML = paletteNote(); });
+  }
+  function setPalette(id) {
+    if (id === 'dynamic' && !dynamicAvailable()) { toast('Dynamique : Android 12 et plus. Ici, Pisca garde Eau profonde.'); return; }
+    palette = id;
+    try { localStorage.setItem(PAL_KEY, id); } catch (e) { /* stockage indisponible : choix gardé pour la session */ }
+    swap(applyPalette);
+  }
+  const palMeta = id => PAL.list.find(p => p.id === id) || PAL.list[0];
+  function paletteNote() {
+    const m = palMeta(palette);
+    if (palette === 'dynamic' && !dynamicAvailable()) return `<b>Dynamique</b> n’est pas disponible ici : les couleurs du fond d’écran existent sur Android 12 et plus. Pisca affiche <b>${palMeta(PAL.default).label}</b>.`;
+    if (palette === 'dynamic') return `<b>Dynamique</b> · ${m.terrain}. <span class="mut">Aperçu simulé avec un fond d’écran d’exemple.</span>`;
+    return `<b>${m.label}</b> · ${m.terrain}.`;
+  }
+  // Pastille de choix (PaletteSwatch, composants.md §8). Ses couleurs viennent de la palette
+  // qu'elle montre : data-palette et data-theme sont posés sur la pastille elle-même.
+  const swatch = p => `<button class="swatch" role="radio" data-pal="${p.id}" aria-checked="${p.id === palette}" aria-label="${p.label}">
+      <span class="sw" data-palette="${p.id}" data-sw-theme data-theme="${theme}"><i class="a"></i><i class="b"></i><i class="c"></i>${p.id === 'dynamic' ? '<i class="wp" aria-hidden="true"></i>' : ''}<i class="ok">${I('check')}</i></span>
+      <span class="swl">${p.label}</span></button>`;
+
+  // Écran Paramètres, commun aux trois directions.
+  const builtinScreens = {
+    settings: () => `<div class="stack settings">
+      <section class="card stack" aria-labelledby="hCol"><div class="spread"><h2 id="hCol" class="t-title-m">Couleurs</h2><span class="t-body-s mut">sur cet appareil</span></div>
+        <div class="swatches" role="radiogroup" aria-labelledby="hCol">${PAL.list.map(swatch).join('')}</div>
+        <p class="t-body-m" data-pal-note>${paletteNote()}</p>
+        <p class="t-body-s mut">L’argent, les alertes, la réussite et l’eau gardent toujours leurs couleurs, pour que tu les reconnaisses partout.</p></section>
+      <section class="card low stack"><h2 class="t-title-m">Autres réglages</h2>
+        ${[['Langue', 'Français'], ['Ma ferme', 'Ferme d’Audrey · Yaoundé'], ['Sauvegarde', 'Dernière : hier 21:40'], ['Abonnement', 'Licence pilote']].map(([a, b]) => `<button class="setrow" data-toast="${a} (maquette)"><span class="t-title-s">${a}</span><span class="t-body-m mut">${b}</span></button>`).join('')}</section></div>`,
+  };
+
   function render() {
-    const html = cfg.shells[device](cfg.screens[screen] ? cfg.screens[screen](device) : '', screen);
+    const scr = cfg.screens[screen] || builtinScreens[screen];
+    const html = cfg.shells[device](scr ? scr(device) : '', screen);
     root.className = `device ${device}`;
     root.dataset.theme = theme;
+    root.dataset.palette = effectivePalette();
     root.innerHTML = html + overlays();
     fit();
     $$('[data-nav]', root).forEach(b => b.setAttribute('aria-current', b.dataset.nav === screen ? 'page' : 'false'));
     cfg.after && cfg.after(root, device, screen);
+    applyPalette();
   }
 
   const overlays = () => `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
@@ -450,7 +500,8 @@
     document.addEventListener('click', e => {
       const t = e.target.closest('button, [data-pi], .scrim'); if (!t) return;
       if (t.dataset.device) { device = t.dataset.device; $$('[data-device]').forEach(b => b.setAttribute('aria-pressed', b === t)); render(); return; }
-      if (t.dataset.theme) { theme = t.dataset.theme; $$('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', b === t)); root.dataset.theme = theme; return; }
+      if (t.dataset.theme) { theme = t.dataset.theme; $$('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', b === t)); root.dataset.theme = theme; applyPalette(); return; }
+      if (t.dataset.pal) { setPalette(t.dataset.pal); return; }
       if (!root.contains(t)) return;
       if (t.dataset.nav) { closeOverlays(); go(t.dataset.nav); return; }
       if (t.hasAttribute('data-back')) { swap(() => { screen = history.pop() || 'today'; render(); }); return; }
@@ -495,6 +546,7 @@
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <div class="demo-seg" role="group" aria-label="Appareil"><button data-device="phone" aria-pressed="true">Téléphone</button><button data-device="desktop" aria-pressed="false">Desktop</button></div>
         <div class="demo-seg" role="group" aria-label="Thème"><button data-theme="light" data-theme-btn aria-pressed="${theme === 'light'}">Clair</button><button data-theme="dark" data-theme-btn aria-pressed="${theme === 'dark'}">Sombre</button></div>
+        <div class="demo-seg demo-pal" role="group" aria-label="Couleurs">${PAL.list.map(p => `<button data-pal="${p.id}" aria-pressed="${p.id === palette}" title="${p.label}"><span class="sw" data-palette="${p.id}" data-sw-theme data-theme="${theme}"><i class="a"></i><i class="b"></i><i class="c"></i></span><span class="vh">${p.label}</span></button>`).join('')}</div>
       </div></header>
       <div class="demo-stage"><div id="root"></div></div><p class="demo-hint">${c.hint}</p>`;
     root = document.getElementById('root');
@@ -502,6 +554,7 @@
     if (q.get('device')) { device = q.get('device'); $$('[data-device]').forEach(b => b.setAttribute('aria-pressed', b.dataset.device === device)); }
     if (q.get('theme')) { theme = q.get('theme'); $$('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === theme)); }
     if (q.get('screen')) screen = q.get('screen');
+    if (q.get('couleurs')) palette = q.get('couleurs');
     bind(); render();
   }
 

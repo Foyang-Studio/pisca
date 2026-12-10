@@ -43,6 +43,50 @@ Deux décisions mesurées, pas de goût :
 - **L'erreur n'est pas rouge pur.** Un rouge `#B3203F` tombait à ΔE_ok 0,05 de la latérite en clair, 0,03 en sombre : les deux se confondaient. Tirée vers la framboise, la distance double (0,10 et 0,06).
 - **Il n'y a pas d'ambre « attention ».** Une quatrième teinte chaude se perdait entre latérite et or (ΔE_ok 0,03 en sombre). « Attention » prend la latérite, ce qui donne une règle simple : **latérite = à toi de jouer**.
 
+### 2.1 Cinq palettes au choix (demande du fondateur, 2026-12-10)
+
+L'utilisatrice choisit ses couleurs dans **Paramètres → Couleurs**. Une palette ne change que l'**habit** de l'app : la primaire, la secondaire et la teinte des neutres. Le **sens** ne bouge jamais :
+- la latérite (tertiaire : la saisie, le « maintenant ») et la framboise (erreur) ;
+- les tokens de domaine `money`, `success`, `attention` et `water` ;
+- la typographie, les formes et le mouvement.
+
+Un « payé » reste vert, une perte reste framboise et l'eau du jumeau reste de l'eau, quelle que soit la palette.
+
+| Palette | Terrain | Clé | Primaire claire | Primaire sombre | Écart minimal avec une teinte de sens (ΔE_ok) |
+|---|---|---|---|---|---|
+| **Eau profonde** (par défaut) | L'eau sombre et verte des bacs hors-sol | `#0E5A57` | `#1B6C67` | `#89D7D6` | 0,058 (succès, déjà le cas au lot 1) |
+| **Lagune** | Le bleu profond des lagunes de la côte, de Kribi à Ebodjé | `#1F4F9A` | `#195AB6` | `#ABC7FA` | 0,126 |
+| **Basalte** | La roche volcanique du mont Cameroun, violette au couchant | `#653A8A` | `#7342A0` | `#DAB4FA` | 0,082 |
+| **Argile** | La terre grise des potières : presque sans couleur, pour qui veut la sobriété | `#6B645C` | `#635D57` | `#CAC6C0` | 0,079 |
+| **Dynamique** | Les couleurs du fond d'écran (Android 12 et plus) | celle du système | — | — | variable (voir `tokens.md` §2.4) |
+
+**De vraies différences, en clair comme en sombre** (exigence du fondateur, 2026-12-10). Une palette qui ne changerait que la teinte de la primaire se confondrait avec sa voisine. Chaque palette a donc quatre leviers :
+- **une teinte de primaire écartée** des autres : eau 190°, outremer 259°, violet 307°, et un graphite presque neutre ;
+- **de la chroma jusque dans les tons clairs**, pour que les conteneurs et la primaire sombre gardent leur couleur ;
+- **des neutres franchement teintés**, pour que les fonds et les cartes changent aussi : crème d'eau / noir-vert, bleu glacier / marine, lilas / aubergine, blanc cassé / noir tiède ;
+- **une secondaire de la même famille**, qui colore l'indicateur de navigation et les puces.
+
+Le générateur vérifie, pour **chaque paire de palettes et chaque mode**, un écart d'au moins 0,075 sur la primaire et de 0,015 sur `surfaceContainerHighest` (ΔE_ok). S'il n'est pas tenu, le script échoue. On a vérifié qu'il échoue bien en relevant le seuil. La matrice complète est dans `contrastes.md`, section « Différences entre palettes ».
+
+Abandonnés en cours de route, après mesure :
+- « Brume », une ardoise bleutée, trop proche de Lagune en sombre (0,062) ;
+- une secondaire « sable » pour Lagune, à 0,031 du conteneur de l'argent et à 0,027 de celui de l'attention ;
+- une Argile brun-gris, qui se lisait comme la latérite.
+
+**Pourquoi pas forêt, latérite, cacao ou or de palme ?** Ces terrains étaient les candidats naturels. Mesurés à la primaire (ton 40, clair), ils tombent sur une teinte qui porte déjà un sens :
+
+| Candidate | Collision mesurée (ΔE_ok, clair / sombre) |
+|---|---|
+| forêt `#3E6B2F` | succès 0,04 / 0,02 |
+| mousse `#55693A` | succès 0,05 / 0,04 |
+| savane `#7A7A2A` | argent 0,03 / 0,08 |
+| cacao `#6B4A33` | latérite 0,06 / 0,03 ; argent 0,06 / 0,07 |
+| mauve `#6A3F7A` | erreur 0,11 / 0,06 |
+
+Une primaire vert forêt ferait lire chaque bouton comme un « réussi » ; une primaire latérite, comme une alerte. Les trois palettes retenues occupent donc l'arc libre du cercle (outremer, violet) et un graphite presque neutre.
+
+Les quatre palettes statiques passent les **92 paires de contraste** chacune (`contrastes.md`, un tableau par palette, généré). Toutes sont générées en OKLCH par `outils/tokens.py` depuis leurs couleurs clés ; aucune n'est écrite à la main.
+
 ## 3. Logotype et monogramme
 
 - **Logotype** : « pisca » en Sora 700, bas de casse, approche −2 % ; eau profonde sur clair, `#89D7D6` sur sombre. Le point du *i* est une **goutte d'or de palme**, seule touche d'or du lockup.

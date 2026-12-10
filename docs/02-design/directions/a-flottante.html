@@ -63,18 +63,19 @@
 </head>
 <body>
 <noscript>Cette maquette a besoin de JavaScript.</noscript>
+<script src="commun/palettes.js"></script>
 <script src="commun/pisca.js"></script>
 <script>
 const { I, ui, DEST, ENTRIES, HH, NOW } = Pisca;
 
-const titles = { today: 'Aujourd’hui', bacs: 'Bacs', sales: 'Ventes', money: 'Argent' };
+const titles = { today: 'Aujourd’hui', bacs: 'Bacs', sales: 'Ventes', money: 'Argent', settings: 'Paramètres' };
 
 function phone(content, screen) {
   return `<div class="sbar num"><span>${HH(NOW)}</span><span>4G ▮▮▮ 82 %</span></div>
   <header class="appbar"><h1 class="t-headline">${titles[screen]}</h1>
     <button class="icon-btn" data-toast="Aliment : 21 kg, 5 jours (maquette)" aria-label="Aliment">${I('feed')}</button>
     <button class="icon-btn" data-toast="Santé et eau (maquette)" aria-label="Santé et eau">${I('health')}</button>
-    <button class="icon-btn" data-toast="Rapports, paramètres, abonnement (maquette)" aria-label="Plus d’options">${I('gear')}</button></header>
+    <button class="icon-btn" data-nav="settings" aria-label="Paramètres">${I('gear')}</button></header>
   <main class="scroll" id="sc"><div class="content">${content}</div></main>
   <div class="dock" id="dock">
     <nav class="ftb" aria-label="Navigation principale">${DEST.map(d => `<button data-nav="${d.k}" aria-label="${d.label}">${I(d.ic)}<span>${d.label}</span></button>`).join('')}</nav>
@@ -92,7 +93,7 @@ function desktop(content, screen) {
       <button class="btn saisir" data-palette>${I('plus')}<span class="lbl">Saisir</span><kbd class="lbl" style="margin-left:auto;font-size:12px;opacity:.8">Ctrl K</kbd></button>
       ${DEST.map(d => `<button class="nav" data-nav="${d.k}">${I(d.ic)}<span class="lbl">${d.label}</span></button>`).join('')}
       <hr>
-      ${[['feed', 'Aliment'], ['health', 'Santé et eau'], ['report', 'Rapports'], ['gear', 'Paramètres']].map(([i, l]) => `<button class="nav sec" data-toast="${l} (maquette)">${I(i)}<span class="lbl">${l}</span></button>`).join('')}
+      ${[['feed', 'Aliment'], ['health', 'Santé et eau'], ['report', 'Rapports'], ['gear', 'Paramètres']].map(([i, l]) => `<button class="nav sec" ${i === 'gear' ? 'data-nav="settings"' : `data-toast="${l} (maquette)"`}>${I(i)}<span class="lbl">${l}</span></button>`).join('')}
     </nav>
     <div class="main"><div class="topbar"><h1 class="t-headline" style="min-width:200px">${titles[screen]}</h1>
       <button class="search" data-palette>${I('search')}<span>Saisir ou chercher… « mort 2 bac B »</span><kbd>Ctrl K</kbd></button>

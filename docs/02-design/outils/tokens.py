@@ -170,24 +170,90 @@ def neutral_ramp(key, chroma):
 #    Statuts toujours avec une icône et un mot (ENF-5.6).
 # ─────────────────────────────────────────────────────────────────────────────
 
-KEYS = {
-    'primary':   dict(key='#0E5A57', peak=0.92, floor=0.70, shift=8,  cap=0.110, taper=1.20),
-    'secondary': dict(key='#4F6B66', peak=0.60, floor=0.62, shift=4,  cap=0.050, taper=1.00),
+# Rampes COMMUNES à toutes les palettes : elles ne changent jamais quand l'utilisatrice choisit
+# ses couleurs. tertiary (latérite : la saisie, le « maintenant ») et error portent un sens ;
+# money, success, attention (= latérite) et water sont les tokens de domaine (invariants).
+# water reprend la clé de l'eau profonde : l'eau du jumeau reste de l'eau, quelle que soit la palette.
+SHARED = {
     'tertiary':  dict(key='#B9482A', peak=0.92, floor=0.70, shift=6,  cap=0.150, taper=0.80),
     'error':     dict(key='#A8125E', peak=0.92, floor=0.68, shift=0,  cap=0.160, taper=0.60),
     'money':     dict(key='#C79A1E', peak=0.98, floor=0.76, shift=-6, cap=0.150, taper=0.15),
     'success':   dict(key='#1F7A4A', peak=0.90, floor=0.68, shift=0,  cap=0.130, taper=1.00),
-}
-NEUTRALS = {
-    'neutral':        dict(key='#1E3431', chroma=0.012),
-    'neutralVariant': dict(key='#1E3431', chroma=0.022),
+    'water':     dict(key='#0E5A57', peak=0.92, floor=0.70, shift=8,  cap=0.110, taper=1.20),
 }
 
+# Les quatre palettes de marque. Chacune ne fixe que primary, secondary et la teinte des neutres.
+# Teintes écartées au maximum dans l'arc libre du cercle : eau (190°), outremer (259°), violet
+# (307°), plus un grège presque neutre. Vert (forêt), brun (cacao, latérite), or et mauve rosé
+# tombaient à ΔE_ok 0,02-0,06 d'un token de domaine ou de l'erreur (identite.md §2.1).
+# Les trois nouvelles palettes poussent la chroma jusque dans les tons clairs (taper 0,3) et
+# teintent franchement leurs neutres : la différence se voit en clair comme en sombre, et le
+# contrôle DISTINCTION ci-dessous l'exige (demande du fondateur, 2026-12-10).
+PALETTES = {
+    'eauProfonde': dict(
+        label='Eau profonde', terrain="L'eau sombre et verte des bacs hors-sol",
+        primary=dict(key='#0E5A57', peak=0.92, floor=0.70, shift=8, cap=0.110, taper=1.20),
+        secondary=dict(key='#4F6B66', peak=0.60, floor=0.62, shift=4, cap=0.050, taper=1.00),
+        neutral=dict(key='#1E3431', chroma=0.012), neutralVariant=dict(key='#1E3431', chroma=0.022)),
+    'lagune': dict(
+        label='Lagune', terrain='Le bleu profond des lagunes de la côte, de Kribi à Ebodjé',
+        primary=dict(key='#1F4F9A', peak=0.95, floor=0.78, shift=4, cap=0.160, taper=0.30),
+        secondary=dict(key='#4A6290', peak=0.70, floor=0.70, shift=2, cap=0.040, taper=0.60),
+        neutral=dict(key='#1A2540', chroma=0.034), neutralVariant=dict(key='#1A2540', chroma=0.048)),
+    'basalte': dict(
+        label='Basalte', terrain='La roche volcanique du mont Cameroun, violette au couchant',
+        primary=dict(key='#653A8A', peak=0.95, floor=0.78, shift=4, cap=0.150, taper=0.30),
+        secondary=dict(key='#6A4E86', peak=0.70, floor=0.70, shift=2, cap=0.040, taper=0.60),
+        neutral=dict(key='#2C2238', chroma=0.032), neutralVariant=dict(key='#2C2238', chroma=0.045)),
+    'argile': dict(
+        label='Argile', terrain='La terre grise des potières : presque sans couleur, pour qui veut la sobriété',
+        primary=dict(key='#6B645C', peak=0.95, floor=0.78, shift=4, cap=0.012, taper=1.00),
+        secondary=dict(key='#646464', peak=0.70, floor=0.70, shift=2, cap=0.004, taper=0.60),
+        neutral=dict(key='#2E2B28', chroma=0.008), neutralVariant=dict(key='#2E2B28', chroma=0.012)),
+}
 
-def build_ramps():
-    r = {name: ramp(k['key'], k['peak'], k['floor'], k['shift'], k['cap'], k['taper']) for name, k in KEYS.items()}
-    r.update({name: neutral_ramp(k['key'], k['chroma']) for name, k in NEUTRALS.items()})
+# DISTINCTION : deux palettes doivent se distinguer d'un coup d'œil, en clair ET en sombre.
+# Seuils ΔE_ok par paire de palettes et par mode ; le script échoue s'ils ne sont pas tenus.
+DISTINCTION = {'primary': 0.075, 'surfaceContainerHighest': 0.015}
+DISTINCTION_REPORT = ['primary', 'primaryContainer', 'secondaryContainer', 'surface', 'surfaceContainerHighest']
+DEFAULT_PALETTE = 'eauProfonde'
+
+# « Dynamique » (Material You, Android 12+) : la teinte vient du fond d'écran (rampes système
+# system_accent1 et system_neutral1), mais les tons sont régénérés par CE générateur, avec la
+# table de rôles de Pisca. Les contrastes ne dépendent donc que des tons, déjà vérifiés : on le
+# prouve en balayant le cercle des teintes (DYNAMIC_SWEEP), deux niveaux de chroma par teinte.
+DYNAMIC_TEMPLATE = dict(
+    primary=dict(peak=0.92, floor=0.70, shift=6, cap=0.120, taper=1.10),
+    secondary=dict(peak=0.60, floor=0.62, shift=4, cap=0.050, taper=1.00),
+    neutral=0.012, neutralVariant=0.022)
+DYNAMIC_SWEEP = [(h, c) for h in range(0, 360, 15) for c in (0.06, 0.16)]
+DYNAMIC_PREVIEW_SEED = '#6E5A8A'   # fond d'écran d'exemple pour les maquettes (aperçu simulé)
+
+
+def build_shared():
+    return {name: ramp(k['key'], k['peak'], k['floor'], k['shift'], k['cap'], k['taper']) for name, k in SHARED.items()}
+
+
+def build_palette(spec):
+    r = {role: ramp(spec[role]['key'], spec[role]['peak'], spec[role]['floor'], spec[role]['shift'],
+                    spec[role]['cap'], spec[role]['taper']) for role in ('primary', 'secondary')}
+    r.update({role: neutral_ramp(spec[role]['key'], spec[role]['chroma']) for role in ('neutral', 'neutralVariant')})
     return r
+
+
+def dynamic_spec(seed_hex=None, hue=None, chroma=None):
+    """Palette Dynamique depuis une couleur source (fond d'écran) : sa teinte, nos tons."""
+    if seed_hex:
+        L, chroma, H = hex_to_oklch(seed_hex)
+    else:
+        H = math.radians(hue)
+    Lk = tone_to_oklab_l(40)
+    key = oklch_to_hex(Lk, min(chroma, max_chroma(Lk, H)), H)
+    sec = oklch_to_hex(Lk, min(chroma, 0.04), H)
+    neu = oklch_to_hex(tone_to_oklab_l(20), 0.02, H)
+    tp = DYNAMIC_TEMPLATE
+    return dict(primary=dict(key=key, **tp['primary']), secondary=dict(key=sec, **tp['secondary']),
+                neutral=dict(key=neu, chroma=tp['neutral']), neutralVariant=dict(key=neu, chroma=tp['neutralVariant']))
 
 
 # Mappage des rôles Material 3 (schéma de 2023, surfaces à conteneurs), ton par ton.
@@ -240,13 +306,13 @@ DOMAIN = {
         'money':   {'color': ('money', 35), 'onColor': ('money', 100), 'container': ('money', 90), 'onContainer': ('money', 10)},
         'success': {'color': ('success', 40), 'onColor': ('success', 100), 'container': ('success', 90), 'onContainer': ('success', 10)},
         'attention': {'color': ('tertiary', 40), 'onColor': ('tertiary', 100), 'container': ('tertiary', 90), 'onContainer': ('tertiary', 10)},
-        'water':   {'color': ('primary', 50), 'band': ('primary', 80), 'deep': ('primary', 30)},
+        'water':   {'color': ('water', 50), 'band': ('water', 80), 'deep': ('water', 30)},
     },
     'dark': {
         'money':   {'color': ('money', 80), 'onColor': ('money', 20), 'container': ('money', 30), 'onContainer': ('money', 90)},
         'success': {'color': ('success', 80), 'onColor': ('success', 20), 'container': ('success', 30), 'onContainer': ('success', 90)},
         'attention': {'color': ('tertiary', 80), 'onColor': ('tertiary', 20), 'container': ('tertiary', 30), 'onContainer': ('tertiary', 90)},
-        'water':   {'color': ('primary', 50), 'band': ('primary', 70), 'deep': ('primary', 20)},
+        'water':   {'color': ('water', 50), 'band': ('water', 70), 'deep': ('water', 20)},
     },
 }
 
@@ -296,10 +362,13 @@ def lookup(name, scheme, domain):
     return scheme[name]
 
 
-def main():
-    ramps = build_ramps()
-    base = json.loads((ICI / 'base.json').read_text(encoding='utf-8'))
-    schemes, domains, rows, failures = {}, {}, [], 0
+def kebab(n):
+    return ''.join('-' + ch.lower() if ch.isupper() else ch for ch in n)
+
+
+def evaluate(ramps):
+    """Schémas, domaine et contrôles d'une palette (rampes de la palette + rampes communes)."""
+    schemes, domains, rows = {}, {}, []
     for mode, mapping in (('light', LIGHT), ('dark', DARK)):
         sch = resolve(ramps, mapping)
         dom = {d: {k: ramps[r][t] for k, (r, t) in spec.items()} for d, spec in DOMAIN[mode].items()}
@@ -307,58 +376,164 @@ def main():
         for fg, bg, need, usage in checks(sch, dom):
             a, b = lookup(fg, sch, dom), lookup(bg, sch, dom)
             ratio = contrast(a, b)
-            ok = ratio >= need
-            failures += 0 if ok else 1
-            rows.append((mode, fg, a, bg, b, ratio, need, ok, usage))
+            rows.append((mode, fg, a, bg, b, ratio, need, ratio >= need, usage))
+    return schemes, domains, rows
 
-    # Séparation des teintes proches (rouge-orangé) : la couleur ne porte jamais seule
-    # l'information, mais deux accents trop voisins brouilleraient la lecture.
-    separations = []
+
+SEPARATION_MIN = 0.08
+
+
+def separations_of(schemes, domains):
+    """Écarts entre la primaire de la palette et les teintes qui portent un sens."""
+    out = []
     for mode in ('light', 'dark'):
         s, d = schemes[mode], domains[mode]
-        for (na, a), (nb, b) in [(('tertiary', s['tertiary']), ('error', s['error'])),
-                                 (('tertiary', s['tertiary']), ('money.color', d['money']['color'])),
-                                 (('error', s['error']), ('money.color', d['money']['color'])),
-                                 (('success.color', d['success']['color']), ('primary', s['primary'])),
-                                 (('tertiaryContainer', s['tertiaryContainer']), ('errorContainer', s['errorContainer']))]:
-            separations.append((mode, na, a, nb, b, oklab_distance(a, b)))
+        pairs = [(('primary', s['primary']), ('success.color', d['success']['color'])),
+                 (('primary', s['primary']), ('money.color', d['money']['color'])),
+                 (('primary', s['primary']), ('attention.color', d['attention']['color'])),
+                 (('primary', s['primary']), ('error', s['error'])),
+                 (('tertiary', s['tertiary']), ('error', s['error'])),
+                 (('tertiary', s['tertiary']), ('money.color', d['money']['color'])),
+                 (('error', s['error']), ('money.color', d['money']['color'])),
+                 (('tertiaryContainer', s['tertiaryContainer']), ('errorContainer', s['errorContainer']))]
+        for (na, a), (nb, b) in pairs:
+            out.append((mode, na, a, nb, b, oklab_distance(a, b)))
+    return out
+
+
+def main():
+    shared = build_shared()
+    base = json.loads((ICI / 'base.json').read_text(encoding='utf-8'))
+    pal_ramps, pal_schemes, pal_rows, pal_seps, failures, domain_ref = {}, {}, {}, {}, 0, None
+    for name, spec in PALETTES.items():
+        own = build_palette(spec)
+        schemes, domains, rows = evaluate({**own, **shared})
+        if domain_ref is None:
+            domain_ref = domains
+        assert domains == domain_ref, 'les tokens de domaine doivent être identiques dans toutes les palettes'
+        pal_ramps[name], pal_schemes[name], pal_rows[name] = own, schemes, rows
+        pal_seps[name] = separations_of(schemes, domains)
+        failures += sum(1 for r in rows if not r[7])
+
+    # Distinction entre palettes, par paire et par mode.
+    import itertools
+    distinct_rows = []
+    for a, b in itertools.combinations(PALETTES, 2):
+        for mode in ('light', 'dark'):
+            d = {role: oklab_distance(pal_schemes[a][mode][role], pal_schemes[b][mode][role]) for role in DISTINCTION_REPORT}
+            ok = all(d[role] >= need for role, need in DISTINCTION.items())
+            failures += 0 if ok else 1
+            distinct_rows.append((a, b, mode, d, ok))
+
+    # Dynamique : balayage du cercle des teintes.
+    dyn_pairs, dyn_fail, dyn_worst, dyn_min_sep = 0, [], None, None
+    for hue, chroma in DYNAMIC_SWEEP:
+        _, doms, rows = evaluate({**build_palette(dynamic_spec(hue=hue, chroma=chroma)), **shared})
+        assert doms == domain_ref
+        dyn_pairs += len(rows)
+        for r in rows:
+            if not r[7]:
+                dyn_fail.append((hue, chroma) + r)
+            margin = r[5] / r[6]
+            if dyn_worst is None or margin < dyn_worst[0]:
+                dyn_worst = (margin, hue, chroma, r)
+    failures += len(dyn_fail)
+    preview = build_palette(dynamic_spec(seed_hex=DYNAMIC_PREVIEW_SEED))
+    preview_schemes, _, preview_rows = evaluate({**preview, **shared})
+    preview_seps = separations_of(preview_schemes, domain_ref)
 
     tokens = {
-        '$schema': 'Pisca tokens v1',
+        '$schema': 'Pisca tokens v2',
         '$generated': 'GÉNÉRÉ par docs/02-design/outils/tokens.py — ne pas modifier à la main',
-        'ref': {'palette': {name: {str(t): v for t, v in r.items()} for name, r in ramps.items()},
-                'keys': {k: v['key'] for k, v in {**KEYS, **NEUTRALS}.items()}},
-        'sys': {'color': {'light': schemes['light'], 'dark': schemes['dark']},
-                'domain': {'light': domains['light'], 'dark': domains['dark']},
-                'roleMapping': {'light': {k: f'{r}{t}' for k, (r, t) in LIGHT.items()},
-                                'dark': {k: f'{r}{t}' for k, (r, t) in DARK.items()}},
-                **base['sys']},
+        'ref': {
+            'palette': {
+                'shared': {n: {str(t): v for t, v in r.items()} for n, r in shared.items()},
+                **{n: {role: {str(t): v for t, v in r.items()} for role, r in rs.items()} for n, rs in pal_ramps.items()},
+            },
+            'keys': {
+                'shared': {k: v['key'] for k, v in SHARED.items()},
+                **{n: {role: spec[role]['key'] for role in ('primary', 'secondary', 'neutral', 'neutralVariant')}
+                   for n, spec in PALETTES.items()},
+            },
+        },
+        'sys': {
+            'palettes': {
+                'default': DEFAULT_PALETTE,
+                'order': list(PALETTES) + ['dynamic'],
+                'static': {n: {'label': s['label'], 'terrain': s['terrain']} for n, s in PALETTES.items()},
+                'dynamic': {'label': 'Dynamique', 'minSdk': 31,
+                            'source': 'teinte et chroma de system_accent1 (primary et secondary) et system_neutral1 (neutres)',
+                            'generation': 'mêmes rampes et même table de rôles que les palettes statiques ; tertiary, error et domaine communs',
+                            'fallback': DEFAULT_PALETTE,
+                            'sweep': {'hues': 24, 'chromas': [0.06, 0.16], 'pairs': dyn_pairs, 'failures': len(dyn_fail)}},
+                'invariant': ['tertiary', 'error', 'sys.domain', 'sys.typeface', 'sys.typescale', 'sys.numeric', 'sys.shape', 'sys.motion'],
+            },
+            'color': {n: {'light': s['light'], 'dark': s['dark']} for n, s in pal_schemes.items()},
+            'domain': {'light': domain_ref['light'], 'dark': domain_ref['dark']},
+            'roleMapping': {'light': {k: f'{r}{t}' for k, (r, t) in LIGHT.items()},
+                            'dark': {k: f'{r}{t}' for k, (r, t) in DARK.items()}},
+            **base['sys']},
         'comp': base['comp'],
     }
     (DESIGN / 'tokens.json').write_text(json.dumps(tokens, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    export_css(tokens, preview_schemes)
 
+    total = sum(len(r) for r in pal_rows.values())
     lines = ['# Contrastes vérifiés', '',
              '> GÉNÉRÉ par `docs/02-design/outils/tokens.py`. Ratio WCAG 2.x calculé sur les valeurs hexadécimales livrées.',
-             '> Seuils : 4,5 texte (AA), 7 chiffres critiques et texte de carte (AAA), 3 objets graphiques et bordures (WCAG 1.4.11).', '',
-             f'**{len(rows)} paires, {failures} échec(s).**', '',
-             '| Mode | Premier plan | Fond | Ratio | Seuil | Verdict | Usage |', '|---|---|---|---:|---:|---|---|']
-    for mode, fg, a, bg, b, ratio, need, ok, usage in rows:
-        lines.append(f'| {mode} | `{fg}` {a} | `{bg}` {b} | {ratio:.2f} | {need:g} | {"OK" if ok else "**ÉCHEC**"} | {usage} |')
-    lines += ['', '## Séparation des accents rouge-orangé', '',
-              'Distance euclidienne en OKLab (ΔE_ok). Repère : en dessous de 0,10 deux aplats voisins se confondent facilement ; '
-              'la couleur ne porte de toute façon jamais seule l\'information (ENF-5.6).', '',
-              '| Mode | A | B | ΔE_ok |', '|---|---|---|---:|']
-    for mode, na, a, nb, b, dist in separations:
-        lines.append(f'| {mode} | `{na}` {a} | `{nb}` {b} | {dist:.3f} |')
-    export_css(tokens)
+             '> Seuils : 4,5 texte (AA), 7 chiffres critiques et texte de carte (AAA), 3 objets graphiques et bordures (WCAG 1.4.11).',
+             f'> Séparation (ΔE_ok, informative, comme au lot 1) : sous {SEPARATION_MIN:g}, deux aplats voisins se confondent facilement. La couleur ne porte jamais seule l’information (ENF-5.6). La dernière colonne du sommaire donne, pour chaque palette, l’écart minimal entre sa primaire et une teinte qui porte un sens.', '',
+             f'**{len(PALETTES)} palettes statiques : {total} paires. Dynamique : {dyn_pairs} paires simulées sur {len(DYNAMIC_SWEEP)} couleurs sources. '
+             f'{failures} échec(s) au total.**', '',
+             '## Sommaire', '', '| Palette | Paires | Échecs | Plus petite marge | Primaire ↔ teintes de sens, ΔE_ok min |', '|---|---:|---:|---|---:|']
+    for n, rows in pal_rows.items():
+        w = min(rows, key=lambda r: r[5] / r[6])
+        lines.append(f'| {PALETTES[n]["label"]} | {len(rows)} | {sum(1 for r in rows if not r[7])} | '
+                     f'{w[0]} `{w[1]}` sur `{w[3]}` : {w[5]:.2f} pour {w[6]:g} | {min(s[5] for s in pal_seps[n] if s[1] == 'primary'):.3f} |')
+    m, h, c, r = dyn_worst
+    lines.append(f'| Dynamique (simulée) | {dyn_pairs} | {len(dyn_fail)} | {r[0]} `{r[1]}` sur `{r[3]}` : {r[5]:.2f} pour {r[6]:g} '
+                 f'(teinte {h}°, chroma {c}) | voir la note |')
+    need_txt = ' et '.join(f'`{k}` ≥ {v:g}' for k, v in DISTINCTION.items())
+    lines += ['', '## Différences entre palettes', '',
+              f'Deux palettes doivent se distinguer d\'un coup d\'œil, en clair comme en sombre. Contrôle bloquant : {need_txt} (ΔE_ok), pour chaque paire et chaque mode.', '',
+              '| Palettes | Mode | ' + ' | '.join(f'`{r}`' for r in DISTINCTION_REPORT) + ' | Verdict |',
+              '|---|---|' + '---:|' * len(DISTINCTION_REPORT) + '---|']
+    for a, b, mode, d, ok in distinct_rows:
+        lines.append(f'| {PALETTES[a]["label"]} / {PALETTES[b]["label"]} | {mode} | ' + ' | '.join(f'{d[r]:.3f}' for r in DISTINCTION_REPORT)
+                     + f' | {"OK" if ok else "**ÉCHEC**"} |')
+    lines += ['', '**Dynamique.** Les contrastes ne dépendent que de la luminance, donc du ton : la teinte du fond d\'écran ne les change pas. '
+              'Le balayage le vérifie sur 24 teintes × 2 chromas. La séparation, elle, dépend de la teinte : un fond d\'écran vert '
+              'rapproche la primaire du succès. C\'est accepté parce que la couleur ne porte jamais seule l\'information (ENF-5.6) ; '
+              'la séparation n\'est donc pas une condition pour la Dynamique.', '']
+    for n, rows in pal_rows.items():
+        lines += [f'## {PALETTES[n]["label"]}', '', f'*{PALETTES[n]["terrain"]}.*', '',
+                  '| Mode | Premier plan | Fond | Ratio | Seuil | Verdict | Usage |', '|---|---|---|---:|---:|---|---|']
+        for mode, fg, a, bg, b, ratio, need, ok, usage in rows:
+            lines.append(f'| {mode} | `{fg}` {a} | `{bg}` {b} | {ratio:.2f} | {need:g} | {"OK" if ok else "**ÉCHEC**"} | {usage} |')
+        lines += ['', f'Séparation ({PALETTES[n]["label"]})', '', '| Mode | A | B | ΔE_ok | Note |', '|---|---|---|---:|---|']
+        for mode, na, a, nb, b, dist in pal_seps[n]:
+            lines.append(f'| {mode} | `{na}` {a} | `{nb}` {b} | {dist:.3f} | {"—" if dist >= SEPARATION_MIN else "à surveiller"} |')
+        lines.append('')
+    lines += [f'## Aperçu Dynamique des maquettes (fond d\'écran d\'exemple {DYNAMIC_PREVIEW_SEED})', '',
+              f'{len(preview_rows)} paires, {sum(1 for r in preview_rows if not r[7])} échec(s). '
+              f'Primaire ↔ teintes de sens, ΔE_ok min : {min(s[5] for s in preview_seps if s[1] == 'primary'):.3f}.', '']
     (DESIGN / 'contrastes.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
-    print(f'{len(rows)} paires vérifiées, {failures} échec(s)')
-    for r in rows:
-        if not r[7]:
-            print('ÉCHEC', r[0], r[1], r[2], 'sur', r[3], r[4], f'{r[5]:.2f} < {r[6]}')
-    for s in separations:
-        print('séparation', s[0], s[1], s[3], f'{s[5]:.3f}')
+    print(f'{len(PALETTES)} palettes, {total} paires ; Dynamique {dyn_pairs} paires ; {failures} échec(s)')
+    for n, rows in pal_rows.items():
+        for r in rows:
+            if not r[7]:
+                print('ÉCHEC', n, r[0], r[1], r[2], 'sur', r[3], r[4], f'{r[5]:.2f} < {r[6]}')
+        for s in pal_seps[n]:
+            if s[5] < SEPARATION_MIN:
+                print('séparation à surveiller', n, s[0], s[1], s[3], f'{s[5]:.3f}')
+        print(n, 'séparation min', f'{min(s[5] for s in pal_seps[n] if s[1] == 'primary'):.3f}')
+    for a, b, mode, d, ok in distinct_rows:
+        if not ok:
+            print('DISTINCTION insuffisante', a, b, mode, {k: round(v, 3) for k, v in d.items()})
+    for f in dyn_fail[:10]:
+        print('ÉCHEC dynamique', f[:2], f[2:6], f'{f[7]:.2f} < {f[8]}')
+    print('dynamique marge min', f'{dyn_worst[0]:.3f}', dyn_worst[1:3], dyn_worst[3][:2], dyn_worst[3][3])
     return 1 if failures else 0
 
 
@@ -387,21 +562,32 @@ def spring_curve(damping, stiffness, samples=48):
     return f'linear({pts})', round(settle * 1000)
 
 
-def export_css(tokens):
-    """directions/commun/tokens.css : les mêmes tokens, en variables CSS, pour les maquettes."""
-    def kebab(n):
-        return ''.join('-' + ch.lower() if ch.isupper() else ch for ch in n)
+def export_css(tokens, preview):
+    """directions/commun/tokens.css : les mêmes tokens, en variables CSS, pour les maquettes.
+
+    [data-theme] porte le domaine (invariant) et la palette par défaut ; [data-palette] sur le même
+    élément remplace les seuls rôles de la palette. « dynamic » est l'aperçu simulé des maquettes.
+    """
     out = ['/* GÉNÉRÉ par docs/02-design/outils/tokens.py depuis tokens.json : ne pas modifier à la main. */']
+    default = tokens['sys']['palettes']['default']
     for mode in ('light', 'dark'):
         out.append(f'[data-theme="{mode}"] {{')
         out.append(f'  color-scheme: {mode};')
-        for role, v in tokens['sys']['color'][mode].items():
+        for role, v in tokens['sys']['color'][default][mode].items():
             out.append(f'  --c-{kebab(role)}: {v};')
         for d, spec in tokens['sys']['domain'][mode].items():
             for k, v in spec.items():
                 out.append(f'  --d-{d}-{kebab(k)}: {v};')
         out.append(f'  --shadow: {"0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(16,40,38,.10)" if mode == "light" else "none"};')
         out.append('}')
+    palettes = dict(tokens['sys']['color'])
+    palettes['dynamic'] = preview
+    for name, modes in palettes.items():
+        for mode in ('light', 'dark'):
+            out.append(f'[data-theme="{mode}"][data-palette="{kebab(name)}"] {{')
+            for role, v in modes[mode].items():
+                out.append(f'  --c-{kebab(role)}: {v};')
+            out.append('}')
     out.append(':root {')
     for k, v in tokens['sys']['shape'].items():
         if not k.startswith('$'):
@@ -416,6 +602,14 @@ def export_css(tokens):
     target = DESIGN / 'directions' / 'commun' / 'tokens.css'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('\n'.join(out) + '\n', encoding='utf-8')
+    # La liste des palettes pour le sélecteur des maquettes (mêmes noms que tokens.json).
+    pals = tokens['sys']['palettes']
+    meta = [{'id': kebab(n), 'label': s['label'], 'terrain': s['terrain']} for n, s in pals['static'].items()]
+    meta.append({'id': 'dynamic', 'label': pals['dynamic']['label'], 'terrain': "Les couleurs de ton fond d'écran",
+                 'minSdk': pals['dynamic']['minSdk']})
+    js = ('/* GÉNÉRÉ par docs/02-design/outils/tokens.py : ne pas modifier à la main. */\n'
+          f'window.PISCA_PALETTES = {json.dumps({"default": kebab(pals["default"]), "list": meta}, ensure_ascii=False)};\n')
+    (target.parent / 'palettes.js').write_text(js, encoding='utf-8')
 
 
 if __name__ == '__main__':

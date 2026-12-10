@@ -46,10 +46,11 @@
 </head>
 <body>
 <noscript>Cette maquette a besoin de JavaScript.</noscript>
+<script src="commun/palettes.js"></script>
 <script src="commun/pisca.js"></script>
 <script>
 const { I, ui, DEST, ENTRIES, HH, NOW, S, F, PRICE } = Pisca;
-const titles = { today: 'Aujourd’hui', bacs: 'Bacs', sales: 'Ventes', money: 'Argent' };
+const titles = { today: 'Aujourd’hui', bacs: 'Bacs', sales: 'Ventes', money: 'Argent', settings: 'Paramètres' };
 let lastIdx = 0;
 
 const twinTile = id => {
@@ -68,7 +69,7 @@ const nextMeal = () => {
 function phone(content, screen) {
   return `<div class="sbar num"><span>${HH(NOW)}</span><span>4G ▮▮▮ 82 %</span></div>
   <header class="appbar"><h1 class="t-headline">${titles[screen]}</h1>
-    <button class="icon-btn" data-toast="Aliment, santé, rapports, paramètres (maquette)" aria-label="Plus">${I('menu')}</button></header>
+    <button class="icon-btn" data-nav="settings" aria-label="Paramètres">${I('gear')}</button></header>
   <main class="scroll" id="sc"><div class="content">${content}</div><div style="height:72px"></div></main>
   <button class="fab" id="fab" aria-haspopup="dialog">${I('plus')}<span>Saisir</span></button>
   <nav class="navbar" aria-label="Navigation principale"><span class="pillind" id="pill"></span>
@@ -80,7 +81,7 @@ function desktop(content, screen) {
       <img src="../identite/icones/b-monogramme.svg" alt="Pisca" style="width:44px;height:44px;border-radius:14px;margin-bottom:8px">
       <button class="rfab" id="fab" aria-label="Saisir (Ctrl K)">${I('plus')}</button>
       ${DEST.map(d => `<button class="nav" data-nav="${d.k}"><span class="ib">${I(d.ic)}</span>${d.label}</button>`).join('')}
-      <span style="flex:1"></span><button class="nav" data-toast="Paramètres (maquette)"><span class="ib">${I('gear')}</span>Réglages</button>
+      <span style="flex:1"></span><button class="nav" data-nav="settings"><span class="ib">${I('gear')}</span>Réglages</button>
     </nav>
     <div class="main"><div class="topbar"><h1 class="t-headline" style="flex:1">${titles[screen]}</h1><button class="btn tonal" data-palette>${I('search')}Chercher<kbd style="font-size:12px;opacity:.7">Ctrl K</kbd></button></div>
       <main class="scroll">${content}</main></div>`;

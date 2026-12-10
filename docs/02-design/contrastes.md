@@ -2,8 +2,44 @@
 
 > GÉNÉRÉ par `docs/02-design/outils/tokens.py`. Ratio WCAG 2.x calculé sur les valeurs hexadécimales livrées.
 > Seuils : 4,5 texte (AA), 7 chiffres critiques et texte de carte (AAA), 3 objets graphiques et bordures (WCAG 1.4.11).
+> Séparation (ΔE_ok, informative, comme au lot 1) : sous 0.08, deux aplats voisins se confondent facilement. La couleur ne porte jamais seule l’information (ENF-5.6). La dernière colonne du sommaire donne, pour chaque palette, l’écart minimal entre sa primaire et une teinte qui porte un sens.
 
-**92 paires, 0 échec(s).**
+**4 palettes statiques : 368 paires. Dynamique : 4416 paires simulées sur 48 couleurs sources. 0 échec(s) au total.**
+
+## Sommaire
+
+| Palette | Paires | Échecs | Plus petite marge | Primaire ↔ teintes de sens, ΔE_ok min |
+|---|---:|---:|---|---:|
+| Eau profonde | 92 | 0 | dark `onSecondaryContainer` sur `secondaryContainer` : 7.16 pour 7 | 0.058 |
+| Lagune | 92 | 0 | dark `success.onContainer` sur `success.container` : 7.19 pour 7 | 0.126 |
+| Basalte | 92 | 0 | dark `success.onContainer` sur `success.container` : 7.19 pour 7 | 0.082 |
+| Argile | 92 | 0 | dark `onSecondaryContainer` sur `secondaryContainer` : 7.18 pour 7 | 0.079 |
+| Dynamique (simulée) | 4416 | 0 | dark `onPrimaryContainer` sur `primaryContainer` : 7.06 pour 7 (teinte 150°, chroma 0.16) | voir la note |
+
+## Différences entre palettes
+
+Deux palettes doivent se distinguer d'un coup d'œil, en clair comme en sombre. Contrôle bloquant : `primary` ≥ 0.075 et `surfaceContainerHighest` ≥ 0.015 (ΔE_ok), pour chaque paire et chaque mode.
+
+| Palettes | Mode | `primary` | `primaryContainer` | `secondaryContainer` | `surface` | `surfaceContainerHighest` | Verdict |
+|---|---|---:|---:|---:|---:|---:|---|
+| Eau profonde / Lagune | light | 0.151 | 0.057 | 0.037 | 0.010 | 0.034 | OK |
+| Eau profonde / Lagune | dark | 0.086 | 0.124 | 0.052 | 0.034 | 0.037 | OK |
+| Eau profonde / Basalte | light | 0.195 | 0.091 | 0.056 | 0.013 | 0.039 | OK |
+| Eau profonde / Basalte | dark | 0.153 | 0.186 | 0.071 | 0.039 | 0.039 | OK |
+| Eau profonde / Argile | light | 0.082 | 0.064 | 0.033 | 0.008 | 0.017 | OK |
+| Eau profonde / Argile | dark | 0.082 | 0.066 | 0.040 | 0.017 | 0.018 | OK |
+| Lagune / Basalte | light | 0.124 | 0.035 | 0.023 | 0.006 | 0.022 | OK |
+| Lagune / Basalte | dark | 0.076 | 0.114 | 0.030 | 0.023 | 0.020 | OK |
+| Lagune / Argile | light | 0.171 | 0.043 | 0.028 | 0.011 | 0.041 | OK |
+| Lagune / Argile | dark | 0.088 | 0.142 | 0.046 | 0.042 | 0.044 | OK |
+| Basalte / Argile | light | 0.156 | 0.053 | 0.034 | 0.012 | 0.037 | OK |
+| Basalte / Argile | dark | 0.110 | 0.158 | 0.045 | 0.036 | 0.037 | OK |
+
+**Dynamique.** Les contrastes ne dépendent que de la luminance, donc du ton : la teinte du fond d'écran ne les change pas. Le balayage le vérifie sur 24 teintes × 2 chromas. La séparation, elle, dépend de la teinte : un fond d'écran vert rapproche la primaire du succès. C'est accepté parce que la couleur ne porte jamais seule l'information (ENF-5.6) ; la séparation n'est donc pas une condition pour la Dynamique.
+
+## Eau profonde
+
+*L'eau sombre et verte des bacs hors-sol.*
 
 | Mode | Premier plan | Fond | Ratio | Seuil | Verdict | Usage |
 |---|---|---|---:|---:|---|---|
@@ -100,19 +136,388 @@
 | dark | `water.color` #208883 | `surface` #0D1514 | 4.33 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
 | dark | `water.deep` #113834 | `water.band` #5ABEBC | 5.81 | 3 | OK | limite de la fourchette sur le jumeau |
 
-## Séparation des accents rouge-orangé
+Séparation (Eau profonde)
 
-Distance euclidienne en OKLab (ΔE_ok). Repère : en dessous de 0,10 deux aplats voisins se confondent facilement ; la couleur ne porte de toute façon jamais seule l'information (ENF-5.6).
+| Mode | A | B | ΔE_ok | Note |
+|---|---|---|---:|---|
+| light | `primary` #1B6C67 | `success.color` #1E6F44 | 0.058 | à surveiller |
+| light | `primary` #1B6C67 | `money.color` #664F0A | 0.131 | — |
+| light | `primary` #1B6C67 | `attention.color` #A13419 | 0.219 | — |
+| light | `primary` #1B6C67 | `error` #9F295E | 0.234 | — |
+| light | `tertiary` #A13419 | `error` #9F295E | 0.099 | — |
+| light | `tertiary` #A13419 | `money.color` #664F0A | 0.127 | — |
+| light | `error` #9F295E | `money.color` #664F0A | 0.186 | — |
+| light | `tertiaryContainer` #FADBD0 | `errorContainer` #FAD8E2 | 0.028 | à surveiller |
+| dark | `primary` #89D7D6 | `success.color` #92DAAB | 0.063 | à surveiller |
+| dark | `primary` #89D7D6 | `money.color` #F4BD48 | 0.187 | — |
+| dark | `primary` #89D7D6 | `attention.color` #F8B49D | 0.159 | — |
+| dark | `primary` #89D7D6 | `error` #F8AEC6 | 0.166 | — |
+| dark | `tertiary` #F8B49D | `error` #F8AEC6 | 0.063 | à surveiller |
+| dark | `tertiary` #F8B49D | `money.color` #F4BD48 | 0.101 | — |
+| dark | `error` #F8AEC6 | `money.color` #F4BD48 | 0.163 | — |
+| dark | `tertiaryContainer` #7C2412 | `errorContainer` #7C1947 | 0.082 | — |
 
-| Mode | A | B | ΔE_ok |
-|---|---|---|---:|
-| light | `tertiary` #A13419 | `error` #9F295E | 0.099 |
-| light | `tertiary` #A13419 | `money.color` #664F0A | 0.127 |
-| light | `error` #9F295E | `money.color` #664F0A | 0.186 |
-| light | `success.color` #1E6F44 | `primary` #1B6C67 | 0.058 |
-| light | `tertiaryContainer` #FADBD0 | `errorContainer` #FAD8E2 | 0.028 |
-| dark | `tertiary` #F8B49D | `error` #F8AEC6 | 0.063 |
-| dark | `tertiary` #F8B49D | `money.color` #F4BD48 | 0.101 |
-| dark | `error` #F8AEC6 | `money.color` #F4BD48 | 0.163 |
-| dark | `success.color` #92DAAB | `primary` #89D7D6 | 0.063 |
-| dark | `tertiaryContainer` #7C2412 | `errorContainer` #7C1947 | 0.082 |
+## Lagune
+
+*Le bleu profond des lagunes de la côte, de Kribi à Ebodjé.*
+
+| Mode | Premier plan | Fond | Ratio | Seuil | Verdict | Usage |
+|---|---|---|---:|---:|---|---|
+| light | `onPrimary` #FFFFFF | `primary` #195AB6 | 6.61 | 4.5 | OK | libellé sur bouton plein |
+| light | `onPrimaryContainer` #051B38 | `primaryContainer` #D6E3FB | 13.31 | 7 | OK | texte de carte |
+| light | `onSecondary` #FFFFFF | `secondary` #525F76 | 6.45 | 4.5 | OK | libellé sur bouton plein |
+| light | `onSecondaryContainer` #111B2E | `secondaryContainer` #DAE3F4 | 13.34 | 7 | OK | texte de carte |
+| light | `onTertiary` #FFFFFF | `tertiary` #A13419 | 6.95 | 4.5 | OK | libellé sur bouton plein |
+| light | `onTertiaryContainer` #340D07 | `tertiaryContainer` #FADBD0 | 13.35 | 7 | OK | texte de carte |
+| light | `onError` #FFFFFF | `error` #9F295E | 7.11 | 4.5 | OK | libellé sur bouton plein |
+| light | `onErrorContainer` #320B1B | `errorContainer` #FAD8E2 | 13.33 | 4.5 | OK | texte de carte |
+| light | `onSurface` #141B2C | `surface` #F7F9FF | 16.31 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #3B4661 | `surface` #F7F9FF | 8.93 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #141B2C | `surfaceContainerLowest` #FFFFFF | 17.17 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #3B4661 | `surfaceContainerLowest` #FFFFFF | 9.40 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #141B2C | `surfaceContainerLow` #EEF4FF | 15.55 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #3B4661 | `surfaceContainerLow` #EEF4FF | 8.51 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #141B2C | `surfaceContainer` #E6EEFF | 14.75 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #3B4661 | `surfaceContainer` #E6EEFF | 8.07 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #141B2C | `surfaceContainerHigh` #DEE8FF | 13.98 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #3B4661 | `surfaceContainerHigh` #DEE8FF | 7.65 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #141B2C | `surfaceContainerHighest` #D8E3FA | 13.32 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #3B4661 | `surfaceContainerHighest` #D8E3FA | 7.29 | 4.5 | OK | texte secondaire |
+| light | `primary` #195AB6 | `surface` #F7F9FF | 6.27 | 4.5 | OK | texte ou icône coloré |
+| light | `primary` #195AB6 | `surfaceContainerHighest` #D8E3FA | 5.12 | 4.5 | OK | texte ou icône coloré |
+| light | `tertiary` #A13419 | `surface` #F7F9FF | 6.60 | 4.5 | OK | texte ou icône coloré |
+| light | `tertiary` #A13419 | `surfaceContainerHighest` #D8E3FA | 5.39 | 4.5 | OK | texte ou icône coloré |
+| light | `error` #9F295E | `surface` #F7F9FF | 6.76 | 4.5 | OK | texte ou icône coloré |
+| light | `error` #9F295E | `surfaceContainerHighest` #D8E3FA | 5.52 | 4.5 | OK | texte ou icône coloré |
+| light | `outline` #6A7794 | `surface` #F7F9FF | 4.26 | 3 | OK | bordure interactive (WCAG 1.4.11) |
+| light | `outline` #6A7794 | `surfaceContainerHighest` #D8E3FA | 3.48 | 3 | OK | bordure interactive (WCAG 1.4.11) |
+| light | `inverseOnSurface` #EAF1FF | `inverseSurface` #283042 | 11.64 | 4.5 | OK | message éphémère (snackbar) |
+| light | `inversePrimary` #ABC7FA | `inverseSurface` #283042 | 7.72 | 4.5 | OK | action du message éphémère |
+| light | `money.color` #664F0A | `surface` #F7F9FF | 7.42 | 4.5 | OK | texte money |
+| light | `money.color` #664F0A | `surfaceContainerHighest` #D8E3FA | 6.06 | 4.5 | OK | texte money sur carte |
+| light | `money.onColor` #FFFFFF | `money.color` #664F0A | 7.81 | 4.5 | OK | libellé sur pastille money |
+| light | `money.onContainer` #221B05 | `money.container` #FCDEAB | 13.18 | 7 | OK | texte sur conteneur money |
+| light | `success.color` #1E6F44 | `surface` #F7F9FF | 5.85 | 4.5 | OK | texte success |
+| light | `success.color` #1E6F44 | `surfaceContainerHighest` #D8E3FA | 4.77 | 4.5 | OK | texte success sur carte |
+| light | `success.onColor` #FFFFFF | `success.color` #1E6F44 | 6.15 | 4.5 | OK | libellé sur pastille success |
+| light | `success.onContainer` #0A2113 | `success.container` #B8F3CB | 13.49 | 7 | OK | texte sur conteneur success |
+| light | `attention.color` #A13419 | `surface` #F7F9FF | 6.60 | 4.5 | OK | texte attention |
+| light | `attention.color` #A13419 | `surfaceContainerHighest` #D8E3FA | 5.39 | 4.5 | OK | texte attention sur carte |
+| light | `attention.onColor` #FFFFFF | `attention.color` #A13419 | 6.95 | 4.5 | OK | libellé sur pastille attention |
+| light | `attention.onContainer` #340D07 | `attention.container` #FADBD0 | 13.35 | 7 | OK | texte sur conteneur attention |
+| light | `onSurface` #141B2C | `tertiaryContainer` #FADBD0 | 13.17 | 7 | OK | ligne « maintenant » du ruban et des tâches |
+| light | `onSurfaceVariant` #3B4661 | `tertiaryContainer` #FADBD0 | 7.21 | 4.5 | OK | détail de la ligne « maintenant » |
+| light | `water.color` #208883 | `surface` #F7F9FF | 4.06 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
+| light | `water.deep` #16514C | `water.band` #89D7D6 | 5.51 | 3 | OK | limite de la fourchette sur le jumeau |
+| dark | `onPrimary` #0A2F5F | `primary` #ABC7FA | 7.75 | 4.5 | OK | libellé sur bouton plein |
+| dark | `onPrimaryContainer` #D6E3FB | `primaryContainer` #0D448B | 7.33 | 7 | OK | texte de carte |
+| dark | `onSecondary` #253145 | `secondary` #BBC7DD | 7.69 | 4.5 | OK | libellé sur bouton plein |
+| dark | `onSecondaryContainer` #DAE3F4 | `secondaryContainer` #3B475D | 7.25 | 7 | OK | texte de carte |
+| dark | `onTertiary` #57180D | `tertiary` #F8B49D | 7.79 | 4.5 | OK | libellé sur bouton plein |
+| dark | `onTertiaryContainer` #FADBD0 | `tertiaryContainer` #7C2412 | 7.61 | 7 | OK | texte de carte |
+| dark | `onError` #551330 | `error` #F8AEC6 | 7.79 | 4.5 | OK | libellé sur bouton plein |
+| dark | `onErrorContainer` #FAD8E2 | `errorContainer` #7C1947 | 7.66 | 4.5 | OK | texte de carte |
+| dark | `onSurface` #D8E3FA | `surface` #0C1323 | 14.38 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #B8C7E7 | `surface` #0C1323 | 10.91 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #D8E3FA | `surfaceContainerLowest` #070D1D | 15.02 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #B8C7E7 | `surfaceContainerLowest` #070D1D | 11.40 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #D8E3FA | `surfaceContainerLow` #141B2C | 13.32 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #B8C7E7 | `surfaceContainerLow` #141B2C | 10.11 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #D8E3FA | `surfaceContainer` #181F30 | 12.75 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #B8C7E7 | `surfaceContainer` #181F30 | 9.68 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #D8E3FA | `surfaceContainerHigh` #222A3B | 11.14 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #B8C7E7 | `surfaceContainerHigh` #222A3B | 8.45 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #D8E3FA | `surfaceContainerHighest` #2D3447 | 9.62 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #B8C7E7 | `surfaceContainerHighest` #2D3447 | 7.30 | 4.5 | OK | texte secondaire |
+| dark | `primary` #ABC7FA | `surface` #0C1323 | 10.84 | 4.5 | OK | texte ou icône coloré |
+| dark | `primary` #ABC7FA | `surfaceContainerHighest` #2D3447 | 7.25 | 4.5 | OK | texte ou icône coloré |
+| dark | `tertiary` #F8B49D | `surface` #0C1323 | 10.60 | 4.5 | OK | texte ou icône coloré |
+| dark | `tertiary` #F8B49D | `surfaceContainerHighest` #2D3447 | 7.09 | 4.5 | OK | texte ou icône coloré |
+| dark | `error` #F8AEC6 | `surface` #0C1323 | 10.47 | 4.5 | OK | texte ou icône coloré |
+| dark | `error` #F8AEC6 | `surfaceContainerHighest` #2D3447 | 7.00 | 4.5 | OK | texte ou icône coloré |
+| dark | `outline` #8391AF | `surface` #0C1323 | 5.86 | 3 | OK | bordure interactive (WCAG 1.4.11) |
+| dark | `outline` #8391AF | `surfaceContainerHighest` #2D3447 | 3.92 | 3 | OK | bordure interactive (WCAG 1.4.11) |
+| dark | `inverseOnSurface` #283042 | `inverseSurface` #D8E3FA | 10.23 | 4.5 | OK | message éphémère (snackbar) |
+| dark | `inversePrimary` #195AB6 | `inverseSurface` #D8E3FA | 5.12 | 4.5 | OK | action du message éphémère |
+| dark | `money.color` #F4BD48 | `surface` #0C1323 | 10.78 | 4.5 | OK | texte money |
+| dark | `money.color` #F4BD48 | `surfaceContainerHighest` #2D3447 | 7.21 | 4.5 | OK | texte money sur carte |
+| dark | `money.onColor` #3B2F08 | `money.color` #F4BD48 | 7.66 | 4.5 | OK | libellé sur pastille money |
+| dark | `money.onContainer` #FCDEAB | `money.container` #57440A | 7.23 | 7 | OK | texte sur conteneur money |
+| dark | `success.color` #92DAAB | `surface` #0C1323 | 11.33 | 4.5 | OK | texte success |
+| dark | `success.color` #92DAAB | `surfaceContainerHighest` #2D3447 | 7.58 | 4.5 | OK | texte success sur carte |
+| dark | `success.onColor` #123923 | `success.color` #92DAAB | 7.85 | 4.5 | OK | libellé sur pastille success |
+| dark | `success.onContainer` #B8F3CB | `success.container` #195333 | 7.19 | 7 | OK | texte sur conteneur success |
+| dark | `attention.color` #F8B49D | `surface` #0C1323 | 10.60 | 4.5 | OK | texte attention |
+| dark | `attention.color` #F8B49D | `surfaceContainerHighest` #2D3447 | 7.09 | 4.5 | OK | texte attention sur carte |
+| dark | `attention.onColor` #57180D | `attention.color` #F8B49D | 7.79 | 4.5 | OK | libellé sur pastille attention |
+| dark | `attention.onContainer` #FADBD0 | `attention.container` #7C2412 | 7.61 | 7 | OK | texte sur conteneur attention |
+| dark | `onSurface` #D8E3FA | `tertiaryContainer` #7C2412 | 7.69 | 7 | OK | ligne « maintenant » du ruban et des tâches |
+| dark | `onSurfaceVariant` #B8C7E7 | `tertiaryContainer` #7C2412 | 5.84 | 4.5 | OK | détail de la ligne « maintenant » |
+| dark | `water.color` #208883 | `surface` #0C1323 | 4.33 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
+| dark | `water.deep` #113834 | `water.band` #5ABEBC | 5.81 | 3 | OK | limite de la fourchette sur le jumeau |
+
+Séparation (Lagune)
+
+| Mode | A | B | ΔE_ok | Note |
+|---|---|---|---:|---|
+| light | `primary` #195AB6 | `success.color` #1E6F44 | 0.209 | — |
+| light | `primary` #195AB6 | `money.color` #664F0A | 0.248 | — |
+| light | `primary` #195AB6 | `attention.color` #A13419 | 0.287 | — |
+| light | `primary` #195AB6 | `error` #9F295E | 0.244 | — |
+| light | `tertiary` #A13419 | `error` #9F295E | 0.099 | — |
+| light | `tertiary` #A13419 | `money.color` #664F0A | 0.127 | — |
+| light | `error` #9F295E | `money.color` #664F0A | 0.186 | — |
+| light | `tertiaryContainer` #FADBD0 | `errorContainer` #FAD8E2 | 0.028 | à surveiller |
+| dark | `primary` #ABC7FA | `success.color` #92DAAB | 0.142 | — |
+| dark | `primary` #ABC7FA | `money.color` #F4BD48 | 0.222 | — |
+| dark | `primary` #ABC7FA | `attention.color` #F8B49D | 0.153 | — |
+| dark | `primary` #ABC7FA | `error` #F8AEC6 | 0.126 | — |
+| dark | `tertiary` #F8B49D | `error` #F8AEC6 | 0.063 | à surveiller |
+| dark | `tertiary` #F8B49D | `money.color` #F4BD48 | 0.101 | — |
+| dark | `error` #F8AEC6 | `money.color` #F4BD48 | 0.163 | — |
+| dark | `tertiaryContainer` #7C2412 | `errorContainer` #7C1947 | 0.082 | — |
+
+## Basalte
+
+*La roche volcanique du mont Cameroun, violette au couchant.*
+
+| Mode | Premier plan | Fond | Ratio | Seuil | Verdict | Usage |
+|---|---|---|---:|---:|---|---|
+| light | `onPrimary` #FFFFFF | `primary` #7342A0 | 6.96 | 4.5 | OK | libellé sur bouton plein |
+| light | `onPrimaryContainer` #25093F | `primaryContainer` #ECDAFB | 13.44 | 7 | OK | texte de carte |
+| light | `onSecondary` #FFFFFF | `secondary` #645971 | 6.54 | 4.5 | OK | libellé sur bouton plein |
+| light | `onSecondaryContainer` #20172B | `secondaryContainer` #E8DDF3 | 13.18 | 7 | OK | texte de carte |
+| light | `onTertiary` #FFFFFF | `tertiary` #A13419 | 6.95 | 4.5 | OK | libellé sur bouton plein |
+| light | `onTertiaryContainer` #340D07 | `tertiaryContainer` #FADBD0 | 13.35 | 7 | OK | texte de carte |
+| light | `onError` #FFFFFF | `error` #9F295E | 7.11 | 4.5 | OK | libellé sur bouton plein |
+| light | `onErrorContainer` #320B1B | `errorContainer` #FAD8E2 | 13.33 | 4.5 | OK | texte de carte |
+| light | `onSurface` #1F1828 | `surface` #FBF8FF | 16.38 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #4C415B | `surface` #FBF8FF | 9.02 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #1F1828 | `surfaceContainerLowest` #FFFFFF | 17.22 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #4C415B | `surfaceContainerLowest` #FFFFFF | 9.48 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #1F1828 | `surfaceContainerLow` #F7F0FF | 15.47 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #4C415B | `surfaceContainerLow` #F7F0FF | 8.52 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #1F1828 | `surfaceContainer` #F2E9FF | 14.66 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #4C415B | `surfaceContainer` #F2E9FF | 8.07 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #1F1828 | `surfaceContainerHigh` #EDE3FA | 13.91 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #4C415B | `surfaceContainerHigh` #EDE3FA | 7.66 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #1F1828 | `surfaceContainerHighest` #E7DEF4 | 13.24 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #4C415B | `surfaceContainerHighest` #E7DEF4 | 7.29 | 4.5 | OK | texte secondaire |
+| light | `primary` #7342A0 | `surface` #FBF8FF | 6.62 | 4.5 | OK | texte ou icône coloré |
+| light | `primary` #7342A0 | `surfaceContainerHighest` #E7DEF4 | 5.36 | 4.5 | OK | texte ou icône coloré |
+| light | `tertiary` #A13419 | `surface` #FBF8FF | 6.61 | 4.5 | OK | texte ou icône coloré |
+| light | `tertiary` #A13419 | `surfaceContainerHighest` #E7DEF4 | 5.35 | 4.5 | OK | texte ou icône coloré |
+| light | `error` #9F295E | `surface` #FBF8FF | 6.76 | 4.5 | OK | texte ou icône coloré |
+| light | `error` #9F295E | `surfaceContainerHighest` #E7DEF4 | 5.47 | 4.5 | OK | texte ou icône coloré |
+| light | `outline` #7D718D | `surface` #FBF8FF | 4.32 | 3 | OK | bordure interactive (WCAG 1.4.11) |
+| light | `outline` #7D718D | `surfaceContainerHighest` #E7DEF4 | 3.50 | 3 | OK | bordure interactive (WCAG 1.4.11) |
+| light | `inverseOnSurface` #F4EDFF | `inverseSurface` #342C3E | 11.68 | 4.5 | OK | message éphémère (snackbar) |
+| light | `inversePrimary` #DAB4FA | `inverseSurface` #342C3E | 7.55 | 4.5 | OK | action du message éphémère |
+| light | `money.color` #664F0A | `surface` #FBF8FF | 7.43 | 4.5 | OK | texte money |
+| light | `money.color` #664F0A | `surfaceContainerHighest` #E7DEF4 | 6.01 | 4.5 | OK | texte money sur carte |
+| light | `money.onColor` #FFFFFF | `money.color` #664F0A | 7.81 | 4.5 | OK | libellé sur pastille money |
+| light | `money.onContainer` #221B05 | `money.container` #FCDEAB | 13.18 | 7 | OK | texte sur conteneur money |
+| light | `success.color` #1E6F44 | `surface` #FBF8FF | 5.85 | 4.5 | OK | texte success |
+| light | `success.color` #1E6F44 | `surfaceContainerHighest` #E7DEF4 | 4.73 | 4.5 | OK | texte success sur carte |
+| light | `success.onColor` #FFFFFF | `success.color` #1E6F44 | 6.15 | 4.5 | OK | libellé sur pastille success |
+| light | `success.onContainer` #0A2113 | `success.container` #B8F3CB | 13.49 | 7 | OK | texte sur conteneur success |
+| light | `attention.color` #A13419 | `surface` #FBF8FF | 6.61 | 4.5 | OK | texte attention |
+| light | `attention.color` #A13419 | `surfaceContainerHighest` #E7DEF4 | 5.35 | 4.5 | OK | texte attention sur carte |
+| light | `attention.onColor` #FFFFFF | `attention.color` #A13419 | 6.95 | 4.5 | OK | libellé sur pastille attention |
+| light | `attention.onContainer` #340D07 | `attention.container` #FADBD0 | 13.35 | 7 | OK | texte sur conteneur attention |
+| light | `onSurface` #1F1828 | `tertiaryContainer` #FADBD0 | 13.21 | 7 | OK | ligne « maintenant » du ruban et des tâches |
+| light | `onSurfaceVariant` #4C415B | `tertiaryContainer` #FADBD0 | 7.27 | 4.5 | OK | détail de la ligne « maintenant » |
+| light | `water.color` #208883 | `surface` #FBF8FF | 4.07 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
+| light | `water.deep` #16514C | `water.band` #89D7D6 | 5.51 | 3 | OK | limite de la fourchette sur le jumeau |
+| dark | `onPrimary` #411068 | `primary` #DAB4FA | 7.93 | 4.5 | OK | libellé sur bouton plein |
+| dark | `onPrimaryContainer` #ECDAFB | `primaryContainer` #5A2886 | 7.68 | 7 | OK | texte de carte |
+| dark | `onSecondary` #352B41 | `secondary` #CCC1D8 | 7.75 | 4.5 | OK | libellé sur bouton plein |
+| dark | `onSecondaryContainer` #E8DDF3 | `secondaryContainer` #4C4158 | 7.29 | 7 | OK | texte de carte |
+| dark | `onTertiary` #57180D | `tertiary` #F8B49D | 7.79 | 4.5 | OK | libellé sur bouton plein |
+| dark | `onTertiaryContainer` #FADBD0 | `tertiaryContainer` #7C2412 | 7.61 | 7 | OK | texte de carte |
+| dark | `onError` #551330 | `error` #F8AEC6 | 7.79 | 4.5 | OK | libellé sur bouton plein |
+| dark | `onErrorContainer` #FAD8E2 | `errorContainer` #7C1947 | 7.66 | 4.5 | OK | texte de carte |
+| dark | `onSurface` #E7DEF4 | `surface` #17101F | 14.29 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #CDC0DF | `surface` #17101F | 10.79 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #E7DEF4 | `surfaceContainerLowest` #110A19 | 14.94 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #CDC0DF | `surfaceContainerLowest` #110A19 | 11.28 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #E7DEF4 | `surfaceContainerLow` #1F1828 | 13.24 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #CDC0DF | `surfaceContainerLow` #1F1828 | 10.00 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #E7DEF4 | `surfaceContainer` #231C2C | 12.68 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #CDC0DF | `surfaceContainer` #231C2C | 9.58 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #E7DEF4 | `surfaceContainerHigh` #2D2637 | 11.19 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #CDC0DF | `surfaceContainerHigh` #2D2637 | 8.45 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #E7DEF4 | `surfaceContainerHighest` #383142 | 9.58 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #CDC0DF | `surfaceContainerHighest` #383142 | 7.24 | 4.5 | OK | texte secondaire |
+| dark | `primary` #DAB4FA | `surface` #17101F | 10.52 | 4.5 | OK | texte ou icône coloré |
+| dark | `primary` #DAB4FA | `surfaceContainerHighest` #383142 | 7.05 | 4.5 | OK | texte ou icône coloré |
+| dark | `tertiary` #F8B49D | `surface` #17101F | 10.62 | 4.5 | OK | texte ou icône coloré |
+| dark | `tertiary` #F8B49D | `surfaceContainerHighest` #383142 | 7.12 | 4.5 | OK | texte ou icône coloré |
+| dark | `error` #F8AEC6 | `surface` #17101F | 10.49 | 4.5 | OK | texte ou icône coloré |
+| dark | `error` #F8AEC6 | `surfaceContainerHighest` #383142 | 7.03 | 4.5 | OK | texte ou icône coloré |
+| dark | `outline` #978AA7 | `surface` #17101F | 5.76 | 3 | OK | bordure interactive (WCAG 1.4.11) |
+| dark | `outline` #978AA7 | `surfaceContainerHighest` #383142 | 3.86 | 3 | OK | bordure interactive (WCAG 1.4.11) |
+| dark | `inverseOnSurface` #342C3E | `inverseSurface` #E7DEF4 | 10.25 | 4.5 | OK | message éphémère (snackbar) |
+| dark | `inversePrimary` #7342A0 | `inverseSurface` #E7DEF4 | 5.36 | 4.5 | OK | action du message éphémère |
+| dark | `money.color` #F4BD48 | `surface` #17101F | 10.81 | 4.5 | OK | texte money |
+| dark | `money.color` #F4BD48 | `surfaceContainerHighest` #383142 | 7.25 | 4.5 | OK | texte money sur carte |
+| dark | `money.onColor` #3B2F08 | `money.color` #F4BD48 | 7.66 | 4.5 | OK | libellé sur pastille money |
+| dark | `money.onContainer` #FCDEAB | `money.container` #57440A | 7.23 | 7 | OK | texte sur conteneur money |
+| dark | `success.color` #92DAAB | `surface` #17101F | 11.36 | 4.5 | OK | texte success |
+| dark | `success.color` #92DAAB | `surfaceContainerHighest` #383142 | 7.61 | 4.5 | OK | texte success sur carte |
+| dark | `success.onColor` #123923 | `success.color` #92DAAB | 7.85 | 4.5 | OK | libellé sur pastille success |
+| dark | `success.onContainer` #B8F3CB | `success.container` #195333 | 7.19 | 7 | OK | texte sur conteneur success |
+| dark | `attention.color` #F8B49D | `surface` #17101F | 10.62 | 4.5 | OK | texte attention |
+| dark | `attention.color` #F8B49D | `surfaceContainerHighest` #383142 | 7.12 | 4.5 | OK | texte attention sur carte |
+| dark | `attention.onColor` #57180D | `attention.color` #F8B49D | 7.79 | 4.5 | OK | libellé sur pastille attention |
+| dark | `attention.onContainer` #FADBD0 | `attention.container` #7C2412 | 7.61 | 7 | OK | texte sur conteneur attention |
+| dark | `onSurface` #E7DEF4 | `tertiaryContainer` #7C2412 | 7.63 | 7 | OK | ligne « maintenant » du ruban et des tâches |
+| dark | `onSurfaceVariant` #CDC0DF | `tertiaryContainer` #7C2412 | 5.76 | 4.5 | OK | détail de la ligne « maintenant » |
+| dark | `water.color` #208883 | `surface` #17101F | 4.34 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
+| dark | `water.deep` #113834 | `water.band` #5ABEBC | 5.81 | 3 | OK | limite de la fourchette sur le jumeau |
+
+Séparation (Basalte)
+
+| Mode | A | B | ΔE_ok | Note |
+|---|---|---|---:|---|
+| light | `primary` #7342A0 | `success.color` #1E6F44 | 0.245 | — |
+| light | `primary` #7342A0 | `money.color` #664F0A | 0.227 | — |
+| light | `primary` #7342A0 | `attention.color` #A13419 | 0.210 | — |
+| light | `primary` #7342A0 | `error` #9F295E | 0.136 | — |
+| light | `tertiary` #A13419 | `error` #9F295E | 0.099 | — |
+| light | `tertiary` #A13419 | `money.color` #664F0A | 0.127 | — |
+| light | `error` #9F295E | `money.color` #664F0A | 0.186 | — |
+| light | `tertiaryContainer` #FADBD0 | `errorContainer` #FAD8E2 | 0.028 | à surveiller |
+| dark | `primary` #DAB4FA | `success.color` #92DAAB | 0.197 | — |
+| dark | `primary` #DAB4FA | `money.color` #F4BD48 | 0.229 | — |
+| dark | `primary` #DAB4FA | `attention.color` #F8B49D | 0.136 | — |
+| dark | `primary` #DAB4FA | `error` #F8AEC6 | 0.082 | — |
+| dark | `tertiary` #F8B49D | `error` #F8AEC6 | 0.063 | à surveiller |
+| dark | `tertiary` #F8B49D | `money.color` #F4BD48 | 0.101 | — |
+| dark | `error` #F8AEC6 | `money.color` #F4BD48 | 0.163 | — |
+| dark | `tertiaryContainer` #7C2412 | `errorContainer` #7C1947 | 0.082 | — |
+
+## Argile
+
+*La terre grise des potières : presque sans couleur, pour qui veut la sobriété.*
+
+| Mode | Premier plan | Fond | Ratio | Seuil | Verdict | Usage |
+|---|---|---|---:|---:|---|---|
+| light | `onPrimary` #FFFFFF | `primary` #635D57 | 6.49 | 4.5 | OK | libellé sur bouton plein |
+| light | `onPrimaryContainer` #1F1B16 | `primaryContainer` #E5E2DD | 13.25 | 7 | OK | texte de carte |
+| light | `onSecondary` #FFFFFF | `secondary` #5F5E5C | 6.48 | 4.5 | OK | libellé sur bouton plein |
+| light | `onSecondaryContainer` #1C1B19 | `secondaryContainer` #E3E2E0 | 13.29 | 7 | OK | texte de carte |
+| light | `onTertiary` #FFFFFF | `tertiary` #A13419 | 6.95 | 4.5 | OK | libellé sur bouton plein |
+| light | `onTertiaryContainer` #340D07 | `tertiaryContainer` #FADBD0 | 13.35 | 7 | OK | texte de carte |
+| light | `onError` #FFFFFF | `error` #9F295E | 7.11 | 4.5 | OK | libellé sur bouton plein |
+| light | `onErrorContainer` #320B1B | `errorContainer` #FAD8E2 | 13.33 | 4.5 | OK | texte de carte |
+| light | `onSurface` #1E1B18 | `surface` #FBF9F7 | 16.32 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #4B4640 | `surface` #FBF9F7 | 8.89 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #1E1B18 | `surfaceContainerLowest` #FFFFFF | 17.14 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #4B4640 | `surfaceContainerLowest` #FFFFFF | 9.34 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #1E1B18 | `surfaceContainerLow` #F6F3EF | 15.50 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #4B4640 | `surfaceContainerLow` #F6F3EF | 8.44 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #1E1B18 | `surfaceContainer` #F1EDE9 | 14.72 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #4B4640 | `surfaceContainer` #F1EDE9 | 8.02 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #1E1B18 | `surfaceContainerHigh` #ECE7E3 | 13.96 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #4B4640 | `surfaceContainerHigh` #ECE7E3 | 7.61 | 4.5 | OK | texte secondaire |
+| light | `onSurface` #1E1B18 | `surfaceContainerHighest` #E6E2DD | 13.29 | 7 | OK | texte et chiffres critiques |
+| light | `onSurfaceVariant` #4B4640 | `surfaceContainerHighest` #E6E2DD | 7.24 | 4.5 | OK | texte secondaire |
+| light | `primary` #635D57 | `surface` #FBF9F7 | 6.18 | 4.5 | OK | texte ou icône coloré |
+| light | `primary` #635D57 | `surfaceContainerHighest` #E6E2DD | 5.04 | 4.5 | OK | texte ou icône coloré |
+| light | `tertiary` #A13419 | `surface` #FBF9F7 | 6.62 | 4.5 | OK | texte ou icône coloré |
+| light | `tertiary` #A13419 | `surfaceContainerHighest` #E6E2DD | 5.39 | 4.5 | OK | texte ou icône coloré |
+| light | `error` #9F295E | `surface` #FBF9F7 | 6.77 | 4.5 | OK | texte ou icône coloré |
+| light | `error` #9F295E | `surfaceContainerHighest` #E6E2DD | 5.52 | 4.5 | OK | texte ou icône coloré |
+| light | `outline` #7C7670 | `surface` #FBF9F7 | 4.27 | 3 | OK | bordure interactive (WCAG 1.4.11) |
+| light | `outline` #7C7670 | `surfaceContainerHighest` #E6E2DD | 3.48 | 3 | OK | bordure interactive (WCAG 1.4.11) |
+| light | `inverseOnSurface` #F4F0EC | `inverseSurface` #33302C | 11.58 | 4.5 | OK | message éphémère (snackbar) |
+| light | `inversePrimary` #CAC6C0 | `inverseSurface` #33302C | 7.72 | 4.5 | OK | action du message éphémère |
+| light | `money.color` #664F0A | `surface` #FBF9F7 | 7.44 | 4.5 | OK | texte money |
+| light | `money.color` #664F0A | `surfaceContainerHighest` #E6E2DD | 6.06 | 4.5 | OK | texte money sur carte |
+| light | `money.onColor` #FFFFFF | `money.color` #664F0A | 7.81 | 4.5 | OK | libellé sur pastille money |
+| light | `money.onContainer` #221B05 | `money.container` #FCDEAB | 13.18 | 7 | OK | texte sur conteneur money |
+| light | `success.color` #1E6F44 | `surface` #FBF9F7 | 5.86 | 4.5 | OK | texte success |
+| light | `success.color` #1E6F44 | `surfaceContainerHighest` #E6E2DD | 4.77 | 4.5 | OK | texte success sur carte |
+| light | `success.onColor` #FFFFFF | `success.color` #1E6F44 | 6.15 | 4.5 | OK | libellé sur pastille success |
+| light | `success.onContainer` #0A2113 | `success.container` #B8F3CB | 13.49 | 7 | OK | texte sur conteneur success |
+| light | `attention.color` #A13419 | `surface` #FBF9F7 | 6.62 | 4.5 | OK | texte attention |
+| light | `attention.color` #A13419 | `surfaceContainerHighest` #E6E2DD | 5.39 | 4.5 | OK | texte attention sur carte |
+| light | `attention.onColor` #FFFFFF | `attention.color` #A13419 | 6.95 | 4.5 | OK | libellé sur pastille attention |
+| light | `attention.onContainer` #340D07 | `attention.container` #FADBD0 | 13.35 | 7 | OK | texte sur conteneur attention |
+| light | `onSurface` #1E1B18 | `tertiaryContainer` #FADBD0 | 13.15 | 7 | OK | ligne « maintenant » du ruban et des tâches |
+| light | `onSurfaceVariant` #4B4640 | `tertiaryContainer` #FADBD0 | 7.16 | 4.5 | OK | détail de la ligne « maintenant » |
+| light | `water.color` #208883 | `surface` #FBF9F7 | 4.07 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
+| light | `water.deep` #16514C | `water.band` #89D7D6 | 5.51 | 3 | OK | limite de la fourchette sur le jumeau |
+| dark | `onPrimary` #352F2A | `primary` #CAC6C0 | 7.76 | 4.5 | OK | libellé sur bouton plein |
+| dark | `onPrimaryContainer` #E5E2DD | `primaryContainer` #4B4640 | 7.23 | 7 | OK | texte de carte |
+| dark | `onSecondary` #31302E | `secondary` #C7C6C4 | 7.72 | 4.5 | OK | libellé sur bouton plein |
+| dark | `onSecondaryContainer` #E3E2E0 | `secondaryContainer` #484744 | 7.18 | 7 | OK | texte de carte |
+| dark | `onTertiary` #57180D | `tertiary` #F8B49D | 7.79 | 4.5 | OK | libellé sur bouton plein |
+| dark | `onTertiaryContainer` #FADBD0 | `tertiaryContainer` #7C2412 | 7.61 | 7 | OK | texte de carte |
+| dark | `onError` #551330 | `error` #F8AEC6 | 7.79 | 4.5 | OK | libellé sur bouton plein |
+| dark | `onErrorContainer` #FAD8E2 | `errorContainer` #7C1947 | 7.66 | 4.5 | OK | texte de carte |
+| dark | `onSurface` #E6E2DD | `surface` #161310 | 14.35 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #CCC5BE | `surface` #161310 | 10.84 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #E6E2DD | `surfaceContainerLowest` #110E0B | 14.92 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #CCC5BE | `surfaceContainerLowest` #110E0B | 11.27 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #E6E2DD | `surfaceContainerLow` #1E1B18 | 13.29 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #CCC5BE | `surfaceContainerLow` #1E1B18 | 10.04 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #E6E2DD | `surfaceContainer` #221F1C | 12.72 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #CCC5BE | `surfaceContainer` #221F1C | 9.60 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #E6E2DD | `surfaceContainerHigh` #2D2926 | 11.18 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #CCC5BE | `surfaceContainerHigh` #2D2926 | 8.44 | 4.5 | OK | texte secondaire |
+| dark | `onSurface` #E6E2DD | `surfaceContainerHighest` #383430 | 9.57 | 7 | OK | texte et chiffres critiques |
+| dark | `onSurfaceVariant` #CCC5BE | `surfaceContainerHighest` #383430 | 7.23 | 4.5 | OK | texte secondaire |
+| dark | `primary` #CAC6C0 | `surface` #161310 | 10.88 | 4.5 | OK | texte ou icône coloré |
+| dark | `primary` #CAC6C0 | `surfaceContainerHighest` #383430 | 7.26 | 4.5 | OK | texte ou icône coloré |
+| dark | `tertiary` #F8B49D | `surface` #161310 | 10.58 | 4.5 | OK | texte ou icône coloré |
+| dark | `tertiary` #F8B49D | `surfaceContainerHighest` #383430 | 7.05 | 4.5 | OK | texte ou icône coloré |
+| dark | `error` #F8AEC6 | `surface` #161310 | 10.45 | 4.5 | OK | texte ou icône coloré |
+| dark | `error` #F8AEC6 | `surfaceContainerHighest` #383430 | 6.97 | 4.5 | OK | texte ou icône coloré |
+| dark | `outline` #968F89 | `surface` #161310 | 5.80 | 3 | OK | bordure interactive (WCAG 1.4.11) |
+| dark | `outline` #968F89 | `surfaceContainerHighest` #383430 | 3.87 | 3 | OK | bordure interactive (WCAG 1.4.11) |
+| dark | `inverseOnSurface` #33302C | `inverseSurface` #E6E2DD | 10.18 | 4.5 | OK | message éphémère (snackbar) |
+| dark | `inversePrimary` #635D57 | `inverseSurface` #E6E2DD | 5.04 | 4.5 | OK | action du message éphémère |
+| dark | `money.color` #F4BD48 | `surface` #161310 | 10.77 | 4.5 | OK | texte money |
+| dark | `money.color` #F4BD48 | `surfaceContainerHighest` #383430 | 7.18 | 4.5 | OK | texte money sur carte |
+| dark | `money.onColor` #3B2F08 | `money.color` #F4BD48 | 7.66 | 4.5 | OK | libellé sur pastille money |
+| dark | `money.onContainer` #FCDEAB | `money.container` #57440A | 7.23 | 7 | OK | texte sur conteneur money |
+| dark | `success.color` #92DAAB | `surface` #161310 | 11.31 | 4.5 | OK | texte success |
+| dark | `success.color` #92DAAB | `surfaceContainerHighest` #383430 | 7.54 | 4.5 | OK | texte success sur carte |
+| dark | `success.onColor` #123923 | `success.color` #92DAAB | 7.85 | 4.5 | OK | libellé sur pastille success |
+| dark | `success.onContainer` #B8F3CB | `success.container` #195333 | 7.19 | 7 | OK | texte sur conteneur success |
+| dark | `attention.color` #F8B49D | `surface` #161310 | 10.58 | 4.5 | OK | texte attention |
+| dark | `attention.color` #F8B49D | `surfaceContainerHighest` #383430 | 7.05 | 4.5 | OK | texte attention sur carte |
+| dark | `attention.onColor` #57180D | `attention.color` #F8B49D | 7.79 | 4.5 | OK | libellé sur pastille attention |
+| dark | `attention.onContainer` #FADBD0 | `attention.container` #7C2412 | 7.61 | 7 | OK | texte sur conteneur attention |
+| dark | `onSurface` #E6E2DD | `tertiaryContainer` #7C2412 | 7.69 | 7 | OK | ligne « maintenant » du ruban et des tâches |
+| dark | `onSurfaceVariant` #CCC5BE | `tertiaryContainer` #7C2412 | 5.81 | 4.5 | OK | détail de la ligne « maintenant » |
+| dark | `water.color` #208883 | `surface` #161310 | 4.33 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
+| dark | `water.deep` #113834 | `water.band` #5ABEBC | 5.81 | 3 | OK | limite de la fourchette sur le jumeau |
+
+Séparation (Argile)
+
+| Mode | A | B | ΔE_ok | Note |
+|---|---|---|---:|---|
+| light | `primary` #635D57 | `success.color` #1E6F44 | 0.104 | — |
+| light | `primary` #635D57 | `money.color` #664F0A | 0.085 | — |
+| light | `primary` #635D57 | `attention.color` #A13419 | 0.139 | — |
+| light | `primary` #635D57 | `error` #9F295E | 0.156 | — |
+| light | `tertiary` #A13419 | `error` #9F295E | 0.099 | — |
+| light | `tertiary` #A13419 | `money.color` #664F0A | 0.127 | — |
+| light | `error` #9F295E | `money.color` #664F0A | 0.186 | — |
+| light | `tertiaryContainer` #FADBD0 | `errorContainer` #FAD8E2 | 0.028 | à surveiller |
+| dark | `primary` #CAC6C0 | `success.color` #92DAAB | 0.096 | — |
+| dark | `primary` #CAC6C0 | `money.color` #F4BD48 | 0.135 | — |
+| dark | `primary` #CAC6C0 | `attention.color` #F8B49D | 0.079 | à surveiller |
+| dark | `primary` #CAC6C0 | `error` #F8AEC6 | 0.090 | — |
+| dark | `tertiary` #F8B49D | `error` #F8AEC6 | 0.063 | à surveiller |
+| dark | `tertiary` #F8B49D | `money.color` #F4BD48 | 0.101 | — |
+| dark | `error` #F8AEC6 | `money.color` #F4BD48 | 0.163 | — |
+| dark | `tertiaryContainer` #7C2412 | `errorContainer` #7C1947 | 0.082 | — |
+
+## Aperçu Dynamique des maquettes (fond d'écran d'exemple #6E5A8A)
+
+92 paires, 0 échec(s). Primaire ↔ teintes de sens, ΔE_ok min : 0.078.
+

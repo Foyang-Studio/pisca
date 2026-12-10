@@ -12,8 +12,8 @@ Le script régénère `tokens.json` et [`contrastes.md`](contrastes.md), et **so
 
 | Niveau | Exemple | Qui l'utilise |
 |---|---|---|
-| `ref` : valeurs brutes | `ref.palette.primary.40 = #1B6C67` | Le seul thème |
-| `sys` : rôles | `sys.color.light.primary`, `sys.domain.dark.money.color`, `sys.motion.spring.fastSpatial` | Composants et écrans |
+| `ref` : valeurs brutes | `ref.palette.eauProfonde.primary.40 = #1B6C67`, `ref.palette.shared.money.35` | Le seul thème |
+| `sys` : rôles | `sys.color.eauProfonde.light.primary`, `sys.domain.dark.money.color`, `sys.motion.spring.fastSpatial` | Composants et écrans |
 | `comp` : composants | `comp.feedButton.height = 56` | Le composant concerné |
 
 Les écrans n'utilisent que `sys` et `comp` (règle R4, outillée en M1 par detekt).
@@ -171,9 +171,56 @@ Les paires les plus justes :
 
 Non vérifié : le rendu sur écrans réels d'entrée de gamme (dalles TN, luminosité maximale en plein soleil) ; les ratios sont calculés en sRGB idéal.
 
-### 2.4 Thème dynamique (Material You)
+Ces chiffres sont ceux d'Eau profonde. Chaque palette a son propre tableau dans `contrastes.md`, et le sommaire en tête de ce fichier donne, pour chacune, la paire la plus juste.
 
-Proposé en option à partir d'Android 12. Il remplace `primary`, `secondary`, `tertiary` et les neutres, **jamais** les tokens de domaine (`money`, `success`, `attention`, `water`), la typographie, les formes ni le mouvement. Un « payé » reste vert même sous une primaire dynamique verte.
+### 2.4 Cinq palettes, dont une dynamique
+
+**Ce qui varie et ce qui ne varie jamais.** Une palette fixe trois choses : `primary`, `secondary`, et la teinte de `neutral` et `neutralVariant`. Tout le reste vient de **rampes communes**, identiques dans toutes les palettes :
+- `tertiary` (latérite) et `error` (framboise) ;
+- les rampes de domaine `money`, `success` et `water`, ce qui fixe `sys.domain` (`money`, `success`, `attention`, `water`) ;
+- la typographie, les formes, les élévations et le mouvement, qui ne sont pas des couleurs.
+
+Le générateur **vérifie** que `sys.domain` est identique dans toutes les palettes, et s'arrête sinon.
+
+Écart avec l'esquisse du lot 1, qui laissait la Dynamique remplacer aussi `tertiary` : la latérite dit « à toi de jouer » (le bouton de saisie, le moment présent). Elle porte un sens, donc elle ne suit pas le fond d'écran.
+
+| Palette | `ref.keys.<nom>.primary` | Secondaire | Neutres |
+|---|---|---|---|
+| `eauProfonde` (défaut) | `#0E5A57` | `#4F6B66` | `#1E3431`, chroma 0,012 / 0,022 |
+| `lagune` | `#1F4F9A` | `#4A6290` | `#1A2540`, 0,034 / 0,048 |
+| `basalte` | `#653A8A` | `#6A4E86` | `#2C2238`, 0,032 / 0,045 |
+| `argile` | `#6B645C` | `#646464` | `#2E2B28`, 0,008 / 0,012 |
+
+Les trois nouvelles palettes gardent de la chroma jusque dans les tons clairs (`taper` 0,3 au lieu de 1,2) et teintent fortement leurs neutres. Le résultat se voit en clair **et** en sombre. Le contrôle `DISTINCTION` de `tokens.py` l'exige pour chaque paire de palettes et chaque mode : ΔE_ok ≥ 0,075 sur `primary` et ≥ 0,015 sur `surfaceContainerHighest`. Le script échoue sinon (`contrastes.md`, « Différences entre palettes »).
+
+**Structure de `tokens.json` (schéma v2).**
+
+| Chemin | Contenu |
+|---|---|
+| `ref.palette.shared.<rampe>.<ton>` | Les rampes communes : `tertiary`, `error`, `money`, `success`, `water` |
+| `ref.palette.<nom>.<rampe>.<ton>` | Les rampes de la palette : `primary`, `secondary`, `neutral`, `neutralVariant` |
+| `sys.color.<nom>.light` et `sys.color.<nom>.dark` | Les rôles Material 3 de la palette |
+| `sys.domain.light` et `sys.domain.dark` | Les tokens de domaine, une seule fois, puisqu'ils sont invariants |
+| `sys.roleMapping` | La table rôle → ton, commune à toutes les palettes |
+| `sys.palettes` | Défaut, ordre d'affichage, nom et terrain de chaque palette, description de la Dynamique, liste des invariants |
+
+Justification : un `sys` complet par palette (couleurs **et** domaine) aurait recopié cinq fois les mêmes tokens de domaine, et un écart entre deux copies serait passé inaperçu. Ici le domaine n'existe qu'une fois ; seul `sys.color` est indexé par palette. En M1, `core:designsystem` génère un `ColorScheme` par palette et un seul `PiscaDomainColors`. L'écran ne lit que `MaterialTheme.colorScheme` et `PiscaTheme.domain` : aucun littéral (R4).
+
+**Dynamique (Material You, Android 12 et plus).**
+- **Mécanisme.** Pisca n'applique pas tel quel le schéma dynamique du système. Il lit la teinte et la chroma des rampes système (`system_accent1_*` pour `primary` et `secondary`, `system_neutral1_*` pour les neutres) et **régénère les tons avec le même générateur** (porté en Kotlin dans `core:designsystem` en M1), avec la même table de rôles.
+- **Ce que cela garantit.** Le contraste WCAG ne dépend que de la luminance, donc du ton. Les contrastes de la Dynamique sont donc ceux des palettes statiques, quelle que soit la teinte du fond d'écran. Le script le prouve en balayant **24 teintes × 2 chromas** : 4 416 paires, 0 échec, avec une marge minimale de 7,06 pour un seuil de 7.
+- **Ce qu'il ne garantit pas : la séparation.** Un fond d'écran vert rapproche la primaire du succès. C'est accepté parce que la couleur ne porte jamais seule l'information (icône + mot, ENF-5.6).
+- **Repli.**
+  - Android 11 et moins, desktop (Windows) et web : la pastille « Dynamique » est grisée, avec l'explication « les couleurs du fond d'écran existent sur Android 12 et plus ». La palette appliquée est la palette par défaut, Eau profonde.
+  - Si la préférence enregistrée est « Dynamique » sur un appareil qui ne la permet pas, Eau profonde s'applique.
+  - Le changement de fond d'écran est suivi en direct, puisque le système recrée l'activité.
+
+**Préférence.**
+- Le choix est enregistré **par appareil**, dans les préférences locales (DataStore, clé `couleurs`, valeur `eau-profonde`, `lagune`, `basalte`, `argile` ou `dynamic`). Il ne se synchronise pas : chaque téléphone de l'équipe garde le sien.
+- Il s'applique **immédiatement, sans redémarrage** : le thème lit la préférence en `StateFlow`, et le changement de couleurs passe par un fondu de `defaultEffects`. Aucun écran n'est recréé.
+- Il est indépendant du choix clair / sombre / système.
+
+Dans les maquettes, le sélecteur de la barre de démonstration et l'écran **Paramètres → Couleurs** (les trois directions) jouent ce comportement. L'aperçu « Dynamique » y est **simulé** à partir d'un fond d'écran d'exemple (`#6E5A8A`).
 
 ## 3. Typographie
 
@@ -268,4 +315,4 @@ Une animation hors de ce catalogue n'a rien à faire dans l'app.
 
 ## 8. Tokens de composants
 
-Dans `tokens.json` → `comp` : `feedButton` (56 dp, pilule, pressé `medium`, fait `extraLarge`), `quickEntry` (bouton 80 dp, entrées 56 dp), `advisorCard`, `taskRow` (72 dp), `costGauge` (12 dp), `figureRange` (bande à 28 % d'opacité), `floatingToolbar` (64 dp, à 16 dp du bas), `dayRibbon` (108 dp, deux couloirs pour les événements à moins de 70 min), `tankTwin`. Détail dans [`composants.md`](composants.md).
+Dans `tokens.json` → `comp` : `feedButton` (56 dp, pilule, pressé `medium`, fait `extraLarge`), `quickEntry` (bouton 80 dp, entrées 56 dp), `advisorCard`, `taskRow` (72 dp), `costGauge` (12 dp), `figureRange` (bande à 28 % d'opacité), `floatingToolbar` (64 dp, à 16 dp du bas), `dayRibbon` (108 dp, deux couloirs pour les événements à moins de 70 min), `tankTwin`, `paletteSwatch` (52 dp, anneau de 3 dp, carré arrondi `large` une fois choisie). Détail dans [`composants.md`](composants.md).

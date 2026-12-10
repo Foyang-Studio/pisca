@@ -188,6 +188,34 @@ button { cursor: pointer; }
 .palette li[aria-selected="true"] { background: var(--c-secondary-container); color: var(--c-on-secondary-container); }
 .palette kbd { margin-left: auto; font: 600 12px/16px "Figtree", sans-serif; border: 1px solid var(--c-outline); border-radius: 6px; padding: 2px 6px; color: var(--c-on-surface-variant); }
 
+/* ── Paramètres : choix des couleurs (PaletteSwatch, composants.md §8) ─────────────────────── */
+.settings { padding: var(--sp-4) 0; max-width: 640px; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: var(--sp-1); }
+.swatch { border: 0; background: none; color: var(--c-on-surface); min-width: 0; min-height: 96px; padding: var(--sp-1); display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); border-radius: var(--shape-large); cursor: pointer; }
+.swatch:focus-visible { outline: 3px solid var(--c-primary); outline-offset: 2px; }
+.sw { position: relative; display: grid; grid-template: 1fr 1fr / 1fr 1fr; width: 52px; height: 52px; border-radius: var(--shape-full); overflow: hidden; flex: none;
+  transition: border-radius var(--dur-fast-spatial) var(--ease-fast-spatial), box-shadow var(--dur-default-effects) var(--ease-default-effects); }
+.sw .a { grid-column: 1 / 3; background: var(--c-primary); }
+.sw .b { background: var(--c-primary-container); }
+.sw .c { background: var(--c-secondary); }
+.sw .ok { position: absolute; inset: 0; margin: auto; width: 28px; height: 28px; border-radius: var(--shape-full); display: grid; place-items: center; background: var(--c-surface-container-lowest); color: var(--c-primary); opacity: 0; transform: scale(.4);
+  transition: opacity var(--dur-fast-effects) var(--ease-fast-effects), transform var(--dur-fast-spatial) var(--ease-fast-spatial); }
+.sw .ok .ic { width: 18px; height: 18px; }
+.sw .wp { position: absolute; top: 4px; right: 4px; width: 14px; height: 14px; border-radius: var(--shape-extra-small); background: linear-gradient(135deg, var(--c-tertiary), var(--c-primary-container)); box-shadow: 0 0 0 2px var(--c-surface); }
+.swatch[aria-checked="true"] .sw { border-radius: var(--shape-large); box-shadow: 0 0 0 3px var(--c-surface), 0 0 0 6px var(--c-primary); }
+.swatch[aria-checked="true"] .sw .ok { opacity: 1; transform: none; }
+.swatch[aria-checked="true"] .swl { font-weight: 700; }
+.swl { font: 600 12px/16px "Figtree", sans-serif; letter-spacing: .5px; text-align: center; }
+.swatch[aria-disabled="true"] { cursor: not-allowed; }
+.swatch[aria-disabled="true"] .sw { opacity: .38; }
+.swatch[aria-disabled="true"] .swl { color: var(--c-on-surface-variant); }
+.setrow { border: 0; background: none; color: inherit; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: 0 var(--sp-1); border-radius: var(--shape-medium); text-align: left; cursor: pointer; }
+.setrow + .setrow { box-shadow: inset 0 1px 0 var(--c-outline-variant); }
+/* Barre de démonstration : la même préférence, en petit */
+.demo-pal button { padding: 6px 8px; }
+.demo-pal .sw { width: 24px; height: 24px; }
+.demo-pal button[aria-pressed="true"] .sw { border-radius: var(--shape-small); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
 }
