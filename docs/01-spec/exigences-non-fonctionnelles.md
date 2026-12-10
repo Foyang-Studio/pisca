@@ -43,7 +43,7 @@ Chaque exigence est vérifiable. Les cibles chiffrées détaillées (méthode de
 - **6.5** Ton : tutoiement en français, phrases courtes, verbes d'action. Le guide du ton est défini en phase 2.
 
 ## ENF-7 Sécurité et vie privée (OWASP MASVS, RGPD)
-- **7.1** Aucun secret dans le dépôt ; variables CI protégées et masquées (ADR-002).
+- **7.1** Aucun secret dans le dépôt ; variables CI protégées et masquées (ADR-003).
 - **7.2** Minimisation : pas de compte, pas d'e-mail ni de téléphone demandé avant M6. Les données des clients se limitent à un nom, un téléphone et un canal, saisis par l'éleveuse.
 - **7.3** La base locale est dans le stockage privé de l'app. Le chiffrement au repos (SQLCipher ou chiffrement du système) est arbitré par ADR en phase 3, en fonction du coût en taille et en performance.
 - **7.4** Le fichier de sauvegarde peut être protégé par un code (option). Le risque est expliqué : un code oublié rend la sauvegarde inutilisable.

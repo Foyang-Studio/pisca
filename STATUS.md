@@ -19,14 +19,14 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - 2026-12-09 : les 4 décisions du fondateur sont reportées ; ADR-002 (GitLab et CI) écrit.
 - 2026-12-09 : phase 1 écrite dans `docs/01-spec/` : analyse du concept, PRD (récits et critères d'acceptation, cas limites, scénarios de retour), exigences non fonctionnelles, plan de mesure, **innovations au-delà du prototype** (navigation repensée, jumeau vivant, Nourri depuis la notification, widget, affiche WhatsApp, reçu à QR…), format des packs, pack silure sourcé, pack de règles (30 règles de C et 10 de A), catalogue des golden tests.
 - 2026-12-09 : golden tests recalculés. Les comptes types de C §1.3-1.5 se retrouvent exactement, **à condition de recalculer l'IGS selon le barème à chaque scénario** (c'est donc un test d'intégration coût + fiscalité). Un écart reste ouvert : survie de 70 % → 2 380 F/kg recalculés contre 2 352 dans la source.
-- 2026-12-09 : vérification fiscale dans les textes officiels → `docs/01-spec/conformite-cameroun.md`, puis pack pays `packs/country/CM.json`.
-  - **Barème IGS officiel** (loi n° 2024/020, fiscalité locale) : 10 classes, **la classe 1 n'est pas exonérée** (20 000 F). Audrey paiera 30 000 à 40 000 F par an (moitié avec un CGA), et non « 0 à 40 000 ».
+- 2026-12-09 : vérification fiscale dans les textes (officiels ou primaires, voir le grade de chaque source) → `docs/01-spec/conformite-cameroun.md`, puis pack pays `packs/country/CM.json`.
+  - **Barème IGS de la DGI (brochure de mars 2025)**, loi n° 2024/020, fiscalité locale ; document de la DGI lu sur lefisk.cm, source de grade `primary` : 10 classes, **la classe 1 n'est pas exonérée** (20 000 F). Audrey paiera 30 000 à 40 000 F par an (moitié avec un CGA), et non « 0 à 40 000 ».
   - **Échéances** : déclaration au **15 mars** (pas au 15 avril) ; paiement **trimestriel obligatoire**.
   - **Comptabilité OHADA exigée de tout contribuable IGS** (fermeture et 1 M F d'amende sinon) : les journaux de Pisca prennent de la valeur, mais l'app ne prétendra pas constituer cette comptabilité.
   - Nouveau : retenue AIR de 2,2 % par certains clients ; amende de 50 000 F pour défaut de déclaration.
   - Mobile money : transfert entre abonnés à 0 F (taxes seules : 0,2 % + 4 F), retrait à 1 %.
   - Restent à confirmer : liste libératoire de l'art. C38, contenu du SMT, mention « TVA non applicable – IGS » (formule de l'app, pas légale).
-- 2026-12-09 : golden tests G7 recalculés avec le barème officiel (300 poissons, base : +8 374 F, 2 261 F/kg). Le modèle de coût est validé : avec l'IGS de la recherche C, il retrouve exactement ses six comptes types.
+- 2026-12-09 : golden tests G7 recalculés avec le barème de la DGI (brochure de mars 2025) (300 poissons, base : +8 374 F, 2 261 F/kg). Le modèle de coût est validé : avec l'IGS de la recherche C, il retrouve exactement ses six comptes types.
 - 2026-12-09 : retour sur GitHub (ADR-003) : dépôt privé https://github.com/Foyang-Studio/pisca créé, `main` poussé ; historique réécrit au nom de Foyang Studio.
 - **Phase 1 close.**
 - 2026-12-09 : équipe à trois sessions en place (`docs/equipe.md`) et cockpit en panneau. Relecture de la phase 1 par la Revue : 1 bloquant (PRD en retard sur G7), 13 à corriger, 14 remarques → lot « corrections phase 1 » confié à Dev, après la PR de la phase 2.

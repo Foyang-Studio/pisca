@@ -14,6 +14,7 @@
 ### Auteur
 - Auteur et committer de chaque commit : **Foyang Studio** <4543231+90fermat@users.noreply.github.com>. C'est l'adresse noreply GitHub du compte du fondateur : les commits lui sont rattachés sans exposer d'adresse personnelle. Réglé dans la configuration **locale** du dépôt.
 - **Seul co-auteur autorisé : Cyrille Foyang**, par la ligne `Co-authored-by: Cyrille Foyang <4543231+90fermat@users.noreply.github.com>`. Aucune mention d'outil ni de co-auteur automatique (règle R11 de la méthode FOYANG).
+- **Exception assumée à R11**, qui exclut tout co-auteur : le fondateur répond du projet ; sa ligne de co-auteur nomme une personne qui répond du code, ce que R11 protège. Aucune autre ligne de co-auteur n'est admise.
 - Les 5 commits antérieurs ont été **réécrits** dans ce sens avant le premier push sur GitHub, sur décision du fondateur. Le contenu est identique (diff vide). Une branche locale `backup/avant-reecriture` garde l'ancien historique ; elle n'est pas poussée.
 - « Foyang Studio, un studio de FOYANG TECH » figure dans le README, la licence (propriétaire) et l'écran À propos de l'app.
 
@@ -36,4 +37,4 @@ Organisation retenue (détaillée dans `ci.md` en phase 3) :
 ## Conséquences
 - `.github/workflows/` remplace `.gitlab-ci.yml` dans le plan de la phase 3.
 - Protection de `main` (PR et CI au vert) dès que la CI existe (M1).
-- Le connecteur GitHub de Claude n'est pas nécessaire : la CLI `gh` suffit.
+- Aucun connecteur GitHub n'est nécessaire : la CLI `gh` suffit.
