@@ -45,7 +45,7 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 ## Blocages / décisions attendues du fondateur
 - **Action** : transmettre `docs/01-spec/recueil-audrey.md` à Audrey (appel de 20 min ou réponses vocales WhatsApp) et rapporter ses réponses **avant le 2026-12-16**. Sans elles, les valeurs par défaut restent celles de la recherche (aliment à 1 300 F/kg, 26 °C, délai fournisseur de 2-3 jours).
 - **Action, plus tard** : archiver ou supprimer la copie GitLab `foyangtech/android-projects/pisca` (elle n'est plus la référence).
-- Aucune décision ouverte.
+- **Décision, avant M2** : confirmer l'identifiant d'application `tech.foyang.pisca`. Il devient irréversible dès la première publication sur le Play Store.
 
 ## Décisions tranchées
 - 2026-12-09 — Hébergement du code et CI : **GitHub privé `Foyang-Studio/pisca`** (le fondateur est revenu sur GitLab le jour même) ; GitHub Actions sur runners hébergés, plus le PC du fondateur pour les tests sur émulateur → ADR-003.
