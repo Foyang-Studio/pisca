@@ -1,4 +1,9 @@
 // Point d'entrée Android. AGP 9 compile Kotlin lui-même : pas de plugin kotlin-android.
+
+// Une version publiée (étiquette v*) ne doit jamais être signée avec la clé de debug du spike.
+check(providers.environmentVariable("GITHUB_REF").orNull?.startsWith("refs/tags/v") != true) {
+    "Release étiquetée : la signature de publication n'est pas encore configurée (ci.md §4). Refus de signer avec la clé de debug."
+}
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")

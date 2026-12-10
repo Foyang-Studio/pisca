@@ -46,9 +46,11 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    fun `R7 - l'horloge système n'est lue que dans l'assemblage`() {
+    fun `R7 - l'horloge système n'est lue que dans le fichier d'assemblage`() {
+        // Au spike, seul App.kt de composeApp lie FarmClock à l'horloge système. En M1, cette liaison
+        // passe dans core:platform (tests.md §2.4), et l'exemption suit.
         production.files
-            .filterNot { it.path.replace(BACKSLASH, "/").contains("/composeApp/") }
+            .filterNot { it.path.replace(BACKSLASH, "/").endsWith("/composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/App.kt") }
             .assertFalse { file -> file.text.contains("Clock.System") || file.text.contains("System.currentTimeMillis") }
     }
 

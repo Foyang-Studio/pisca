@@ -29,8 +29,8 @@ public fun PiscaTheme(content: @Composable () -> Unit) {
     )
 }
 
-/** Deux couleurs de la palette Eau profonde (tokens.json), en attendant la génération des tokens en M1. */
+/** Deux couleurs de la palette Eau profonde, claire (tokens.json : primary #1B6C67, neutre 98 #F6FBFA), en attendant la génération des tokens en M1. */
 public object SpikeTokens {
-    public val primary: Color = Color(0xFF1E6B67)
-    public val background: Color = Color(0xFFF5FBF9)
+    public val primary: Color = Color(0xFF1B6C67)
+    public val background: Color = Color(0xFFF6FBFA)
 }
