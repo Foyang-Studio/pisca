@@ -1,0 +1,72 @@
+package tech.foyang.pisca.konsist
+
+import com.lemonappdev.konsist.api.Konsist
+import com.lemonappdev.konsist.api.ext.list.properties
+import com.lemonappdev.konsist.api.ext.list.withNameMatching
+import com.lemonappdev.konsist.api.verify.assertFalse
+import kotlin.test.Test
+
+/** Gardes outillées des règles de la méthode (docs/03-architecture/tests.md §2.4). */
+class ArchitectureRulesTest {
+    private val production = Konsist.scopeFromProduction()
+
+    @Test
+    fun `R3 - une feature n'importe jamais une autre feature`() {
+        production.files
+            .filter { it.packagee?.name?.startsWith("tech.foyang.pisca.feature.") == true }
+            .assertFalse { file ->
+                val own = file.packagee!!.name.removePrefix("tech.foyang.pisca.feature.").substringBefore('.')
+                file.imports.any { import ->
+                    import.name.startsWith("tech.foyang.pisca.feature.") &&
+                        import.name.removePrefix("tech.foyang.pisca.feature.").substringBefore('.') != own
+                }
+            }
+    }
+
+    @Test
+    fun `le domaine ignore Room, Compose et la couche de données`() {
+        production.files
+            .filter { it.packagee?.name?.startsWith("tech.foyang.pisca.core.domain") == true }
+            .assertFalse { file ->
+                file.imports.any {
+                    it.name.startsWith("androidx.room3") ||
+                        it.name.startsWith("androidx.compose") ||
+                        it.name.startsWith("tech.foyang.pisca.core.data")
+                }
+            }
+    }
+
+    @Test
+    fun `R1 - jamais de Double ni de Float pour un montant`() {
+        val money = Regex("(?i).*(money|price|amount|cost|montant|prix).*")
+        production.classes().properties().withNameMatching(money)
+            .assertFalse { it.type?.name in setOf("Double", "Float") }
+        production.functions().flatMap { it.parameters }.filter { money.matches(it.name) }
+            .assertFalse { it.type.name in setOf("Double", "Float") }
+    }
+
+    @Test
+    fun `R7 - l'horloge système n'est lue que dans le fichier d'assemblage`() {
+        // Au spike, seul App.kt de composeApp lie FarmClock à l'horloge système. En M1, cette liaison
+        // passe dans core:platform (tests.md §2.4), et l'exemption suit.
+        production.files
+            .filterNot { it.path.replace(BACKSLASH, "/").endsWith("/composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/App.kt") }
+            .assertFalse { file -> file.text.contains("Clock.System") || file.text.contains("System.currentTimeMillis") }
+    }
+
+    @Test
+    fun `R6 - ni runBlocking, ni GlobalScope, ni Thread sleep en production`() {
+        production.files.assertFalse { file ->
+            listOf("runBlocking", "GlobalScope", "Thread.sleep").any { file.text.contains(it) }
+        }
+    }
+
+    @Test
+    fun `chaque Route est associée à un écran dans l'assemblage`() {
+        val routes = production.objects().filter { it.parentInterfaces().any { p -> p.name == "Route" } }.map { it.name }
+        val app = production.files.single { it.name == "App" && it.path.replace(BACKSLASH, "/").contains("/composeApp/") }
+        routes.forEach { route -> kotlin.test.assertTrue(app.text.contains("Route.$route ->"), "Route.$route sans écran") }
+    }
+}
+
+private const val BACKSLASH = "\\"

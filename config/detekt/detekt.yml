@@ -1,0 +1,16 @@
+# Configuration detekt de Pisca, au-dessus de la configuration par défaut.
+style:
+  MaxLineLength:
+    maxLineLength: 140
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: 'R6 : jamais de runBlocking en production'
+        value: 'kotlinx.coroutines.runBlocking'
+      - reason: 'R6 : jamais de Thread.sleep'
+        value: 'java.lang.Thread.sleep'
+  MagicNumber:
+    excludes: ['**/designsystem/**', '**/test/**', '**/jvmTest/**', '**/commonTest/**']
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable', 'Test']

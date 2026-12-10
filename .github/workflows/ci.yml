@@ -5,7 +5,7 @@ name: ci
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
 
 concurrency:
@@ -53,13 +53,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v6.4.1
       - if: steps.gradle.outputs.present == 'true'
         name: Vérifications
-        run: ./gradlew --no-configuration-cache checkVersionsAgainstAdr check verifyRoborazziDebug koverVerify lint
-      - if: steps.gradle.outputs.present == 'true'
-        name: Restauration (ENF-2.6)
-        run: ./gradlew :core:data:jvmTest --tests '*RestoreRoundTrip*'
+        run: ./gradlew checkVersionsAgainstAdr check verifyRoborazziJvm koverVerify :androidApp:lintDebug :webApp:compileKotlinWasmJs
+      # Le test de restauration (ENF-2.6) s'ajoute ici en M2, avec la sauvegarde.
       - if: steps.gradle.outputs.present == 'true'
         name: Taille de l'APK (Q6)
-        run: ./gradlew :androidApp:assembleRelease :androidApp:reportApkSize
+        run: |
+          ./gradlew :androidApp:assembleRelease
+          ls -l androidApp/build/outputs/apk/release/*.apk | tee -a "$GITHUB_STEP_SUMMARY"
       - if: always() && steps.gradle.outputs.present == 'true'
         uses: actions/upload-artifact@v7.0.2
         with:

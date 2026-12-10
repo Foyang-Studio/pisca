@@ -37,7 +37,7 @@ Toutes les versions sont des versions stables, relevées le 2026-12-09. « MC »
 | KSP | **2.3.15** | 2026-12-03 | GitHub google/ksp | Exige KGP ≥ 2.2.10 et Gradle ≥ 8.13 ; versionné indépendamment de Kotlin |
 | JDK de build | **Temurin 21** (21.0.13, installé) | — | — | Démon Gradle et toolchain. Minimum requis : 17 |
 | JDK d'exécution et de packaging desktop | **Temurin 25** (25.0.5, installé) | — | — | Cache AOT de CMP 1.13 recommandé avec un JDK 25. Le passage à JBR 25 sera évalué en M7 |
-| `compileSdk` / `targetSdk` | **37** / **37** | — | dl.google.com/android/repository : `platforms;android-37.0` stable | AGP 9.4 accepte l'API 37 au maximum. La plateforme 37 est à installer : le poste n'a que les API 28 à 34 |
+| `compileSdk` / `targetSdk` | **37** / **37** | — | dl.google.com/android/repository : `platforms;android-37.0` stable | AGP 9.4 accepte l'API 37 au maximum, y compris sa version mineure 37.1, exigée par Compose 1.13 (avenant du §7). La plateforme 37 est à installer : le poste n'a que les API 28 à 34 |
 | `minSdk` | **24** (Android 7.0) | — | Vico demande 24 ; Room 3 demande 23 (manifeste de l'AAR 3.0.3) | Couvre les téléphones d'entrée de gamme. Réévalué avec les données de terrain en phase 1 |
 | Build Tools | 37.0.0 | — | installé | Minimum requis : 36.0.0 |
 
@@ -116,6 +116,19 @@ Avant tout code de production, un projet minimal doit compiler et se lancer avec
 4. Kover, Spotless/ktlint et detekt 2.0.0-alpha.7 s'exécutent sans planter.
 
 **Si une étape échoue**, l'ordre de repli est le suivant : AGP 9.5.3 (si le problème vient d'AGP), puis Kotlin 2.4.21 avec AGP 9.3.x, puis l'outil concerné passé en non bloquant. Chaque repli est consigné dans un avenant à cet ADR.
+
+## 7. Avenant du spike de M1 (2026-12-10)
+
+Bibliothèques ajoutées au catalogue par le spike, absentes des tableaux du §3. Versions **stables** relevées le 2026-12-10, à la source :
+
+| Élément | Version | Date | Source | Pourquoi |
+|---|---|---|---|---|
+| Konsist | **0.18.1** | 2026-10-10 | MC `com.lemonappdev:konsist` (la 1.0.0-beta.1 n'est pas retenue) | Gardes d'architecture R1, R3, R6, R7 (`modules.md` §3) |
+| Activity Compose | **1.13.0** | — | GM `androidx.activity:activity-compose` | `setContent` dans `androidApp` |
+| JUnit 4 | **4.13.2** | 2021-02-13 | MC `junit:junit` | Exécuteur des tests d'image Roborazzi sur la JVM |
+| `compileSdk` | **37.1** (`targetSdk` reste **37**) | — | dl.google.com/android/repository : `platforms;android-37.1` stable | Les AAR de Compose 1.13.0 exigent l'API 37.1 au moins (`checkAarMetadata`) ; AGP 9.4.1 l'accepte |
+
+Les résultats du spike lui-même (réussites, replis) sont consignés dans `docs/03-architecture/spike-m1-rapport.md`.
 
 ## Annexe — relevé des versions
 

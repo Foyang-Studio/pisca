@@ -1,0 +1,27 @@
+# Enregistre les images de référence Roborazzi sous Ubuntu, le système qui fait foi (ci.md §1).
+# Manuel : on télécharge l'artefact, on relit chaque image, puis on la versionne.
+name: roborazzi-record
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6.4.1
+      - run: ./gradlew recordRoborazziJvm
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: images-de-reference
+          path: '**/src/jvmTest/snapshots/**/*.png'
+          retention-days: 14
