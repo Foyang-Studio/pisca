@@ -31,7 +31,8 @@ Pisca tient une comptabilité : ventes, reçus, caisses, dettes. Elle tient auss
 | `id` | UUIDv7 (texte de 36 caractères en base) | Généré sur l'appareil (`Uuid.generateV7()`, ADR-001) ; ordonné dans le temps |
 | `farmId` | UUIDv7 | Toujours renseigné ; isolation entre fermes (CA-81.2) |
 | `occurredAt` | instant UTC + `zoneId` de la ferme | L'heure **du geste**, saisie ou par défaut maintenant. L'horloge est injectée (R7) |
-| `recordedAt` | instant UTC | L'heure de l'écriture. Un recul de l'horloge du téléphone ne réordonne pas l'historique, qui est trié par `id` (UUIDv7) |
+| `recordedAt` | instant UTC | L'heure de l'écriture, telle que l'horloge de l'appareil la donne |
+| `seq` | entier, croissant, propre à l'appareil | **Ordre de l'historique.** Il est tiré d'un compteur persistant (table `local_sequence`), incrémenté dans la transaction de l'écriture, et ne recule jamais. Un UUIDv7 prend son horodatage sur l'horloge de l'appareil : après un recul d'horloge, les nouveaux identifiants se classeraient avant les anciens (Revue de la PR #4). L'historique se trie donc par `seq` sur un appareil, puis, en M6, par `(occurredAt, deviceId, seq)` entre appareils |
 | `deviceId` | UUIDv7 | Par installation ; sert à la numérotation (ADR-010) et à la synchronisation |
 | `source` | `saisie`, `reprise`, `notification`, `sms`, `sync`, `restauration` | CA-10.4 ; `reprise` marque les événements d'ouverture |
 | `reversesId` | UUIDv7, nullable | Renseigné sur un événement inverse |

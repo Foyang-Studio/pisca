@@ -62,6 +62,10 @@ S'y ajoutent :
 | R6 : pas de `runBlocking`, `GlobalScope`, `Thread.sleep` | detekt (`ForbiddenMethodCall`) | Ajouter `Thread.sleep(10)` |
 | R7 : horloge injectée | Konsist : aucun appel à `Clock.System` ni à `System.currentTimeMillis` hors de `core:platform` | Ajouter `Clock.System.now()` dans un cas d'usage |
 | R9 : chaque preview a son test d'image | Test : chaque fonction `@Preview` est appelée par un test Roborazzi (registre généré) | Ajouter une preview sans test |
+| R5 : pas de logique métier dans un composable | Konsist : une fonction `@Composable` n'appelle ni moteur (`core.domain.engine`), ni dépôt, ni cas d'usage ; elle lit un état fourni par son ViewModel | Appeler `RationEngine` dans un écran |
+| R8 : aucune donnée fictive en release | Test sur l'APK release : aucune classe du paquet `…demo` ni `…fake` (inspection du dex par `apkanalyzer`) ; les données de démonstration vivent dans un jeu de sources `debug` | Mettre une fabrique de démonstration dans `main` |
+| R10 : aucune valeur fiscale, tarifaire ou réglementaire en dur | Konsist : aucun littéral numérique dans `core.domain.engine` hors 0, 1 et 100 ; toute autre valeur vient d'un pack. Liste blanche commentée pour les constantes mathématiques | Écrire `val igsRate = 0.022` dans le moteur fiscal |
+| R12 : un fichier par concept | detekt `MatchingDeclarationName`, et Konsist : au plus une classe ou interface publique de premier niveau par fichier, hors `sealed` et leurs sous-types | Mettre deux classes publiques dans un même fichier |
 | ENF-8.1 : liste noire de molécules | Test : aucune chaîne des ressources ni des packs ne contient un terme de `health.blacklist` | Ajouter un terme interdit dans une chaîne |
 | CA-51.2 : formules interdites | Même test avec `receipt.forbiddenClaims` | Ajouter « homologué DGI » dans une chaîne |
 | Événements en ajout seul (ADR-006) | Konsist : aucun `@Delete` ni `DELETE FROM` sur une table d'événements | Ajouter un `@Delete` |

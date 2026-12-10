@@ -10,8 +10,8 @@ Décision : ADR-003 (GitHub Actions ; runners hébergés Ubuntu et Windows ; tes
 
 | Fichier | Job | Runner | Déclenchement | Ce qu'il fait | Bloque une PR |
 |---|---|---|---|---|---|
-| `ci.yml` | `packs` | `ubuntu-latest` | Chaque push et chaque PR | Schémas et cohérence des packs (`verifier.py --strict`, ADR-007) ; régénération des tokens et des contrastes de la phase 2, puis contrôle que les fichiers générés sont à jour | Oui, **dès maintenant** |
-| `ci.yml` | `build-test` | `ubuntu-latest` | Chaque push et chaque PR | Si le projet Gradle existe :<br>• catalogue contre l'ADR-001 ;<br>• `check` : tests JVM, Konsist, detekt, Spotless ;<br>• `verifyRoborazziDebug` ;<br>• `koverVerify` ;<br>• Android Lint ;<br>• restauration aller-retour ;<br>• taille de l'APK release | Oui, à partir du spike de M1 |
+| `ci.yml` | `packs` | `ubuntu-latest` | Push sur `main` et chaque PR (une seule exécution par push de PR) | Schémas et cohérence des packs (`verifier.py --strict`, ADR-007) ; régénération des tokens et des contrastes de la phase 2, puis contrôle que les fichiers générés sont à jour | Oui, **dès maintenant** |
+| `ci.yml` | `build-test` | `ubuntu-latest` | Push sur `main` et chaque PR (une seule exécution par push de PR) | Si le projet Gradle existe :<br>• catalogue contre l'ADR-001 ;<br>• `check` : tests JVM, Konsist, detekt, Spotless ;<br>• `verifyRoborazziDebug` ;<br>• `koverVerify` ;<br>• Android Lint ;<br>• restauration aller-retour ;<br>• taille de l'APK release | Oui, à partir du spike de M1 |
 | `package-msi.yml` | `msi` | `windows-latest` | Étiquette `v*`, ou manuel | MSI du desktop, avec JDK 25 | Non |
 | — | Tests sur émulateur | **Poste du fondateur, hors GitHub** | À la main, avant chaque porte de jalon | `./gradlew :androidApp:connectedDebugAndroidTest`, puis Macrobenchmark P1-P9 | Non ; exigé à la porte de jalon |
 
@@ -21,19 +21,18 @@ Décision : ADR-003 (GitHub Actions ; runners hébergés Ubuntu et Windows ; tes
 
 **Rien ne se vérifie en enregistrant.** `gradle test` *enregistre* les images Roborazzi, il ne les compare pas. La CI lance `verifyRoborazziDebug`. Les images de référence sont versionnées, et une image changée se valide en PR en regardant le diff.
 
-## 2. Protection de `main` : non disponible, décision à prendre
+## 2. Protection de `main` : en place depuis que le dépôt est public
 
-**Constat** (API GitHub, le 2026-12-10) : `GET /repos/Foyang-Studio/pisca/branches/main/protection` et `GET …/rulesets` répondent **HTTP 403 : « Upgrade to GitHub Pro or make this repository public to enable this feature »**. Dans l'offre gratuite d'organisation, un dépôt privé ne peut avoir ni protection de branche ni ruleset.
+Le dépôt est **public** depuis le 2026-12-10 (révision de l'ADR-003). La protection de branche, refusée par l'API pour un dépôt privé en offre gratuite (HTTP 403), est donc devenue possible. Elle est active.
 
-L'ADR-003 prévoyait « protection de `main` (PR et CI au vert) dès que la CI existe ». Elle n'est donc **pas possible en l'état**.
+**État relu par l'API**, le 2026-12-10 (`GET /repos/Foyang-Studio/pisca/branches/main/protection`) :
+- historique linéaire exigé ;
+- ni force-push, ni suppression ;
+- check **« Packs et tokens »** requis sur les PR.
 
-| Option | Coût | Effet |
-|---|---|---|
-| a. **Discipline d'équipe** : personne ne pousse sur `main` ; seule la Coordination fusionne, après `revue:ok` et CI verte (`docs/equipe.md`) | 0 | Aucun garde-fou technique ; repose sur les consignes, déjà appliquées depuis le 2026-12-09 |
-| b. **GitHub Team** pour l'organisation | Payant, par utilisateur et par mois (**prix non relevé** : à lire sur github.com/pricing avant décision) | Protection réelle : PR obligatoire, CI verte obligatoire |
-| c. Rendre le dépôt public | 0 | Code exposé ; contraire au choix d'un dépôt privé |
+**À ajouter quand le projet Gradle sera sur `main`** (fusion du spike, PR #5) : le check « Build et tests (Android, JVM) » comme check requis. Sans cela, une PR qui casse la compilation peut être fusionnée.
 
-**Recommandation : (a) jusqu'à M2, puis (b) si un second humain contribue.** C'est une décision du fondateur (`[DEC]`, voir le rapport du lot). En attendant, un contrôle de repli est possible : un job qui échoue si un commit de `main` n'est pas issu d'une PR. Ce n'est qu'un signal a posteriori, il n'empêche rien.
+La discipline d'équipe reste : seule la Coordination fusionne, après `revue:ok` et une CI verte (`docs/equipe.md`).
 
 ## 3. Tests sur émulateur : sur le poste, jamais par un runner attaché au dépôt
 
@@ -45,7 +44,7 @@ Les tests d'instrumentation et les mesures Macrobenchmark se lancent à la main 
 
 | Secret | Où | Utilisé par |
 |---|---|---|
-| Clé de signature Android (keystore en base64, mot de passe, alias) | Secrets d'**environnement** `release`, accessibles seulement depuis une étiquette `v*` | `assembleRelease` signé (M2) |
+| Clé de signature Android (keystore en base64, mot de passe, alias) | Secrets d'**environnement** `release`, accessibles seulement depuis une étiquette `v*` (règle de déploiement de l'environnement). **Environnement à créer avant M2** : l'API n'en montre aucun (`GET …/environments` : 0, le 2026-12-10). Sur un dépôt public, les environnements et leurs règles sont disponibles sans offre payante ; à revérifier à la création | `assembleRelease` signé (M2) |
 | Certificat de signature Windows | Idem | MSI signé (M7) |
 | Clé privée des licences (ADR-011) | **Jamais en CI.** Gestionnaire de secrets du fondateur | Outil `tools/licence`, en local |
 
@@ -53,12 +52,13 @@ Aucun secret n'est dans le dépôt (ENF-7.1). Les journaux de CI masquent les se
 
 ## 5. Budget
 
-L'offre gratuite inclut 12 $ de calcul par mois (ADR-003). Estimation, **HYPOTHÈSE** à mesurer en M1 :
-- `build-test` d'environ 12 min ;
-- environ 6 PR et 30 pushes par semaine ;
-- soit environ 1 500 min Linux par mois, environ 9 $.
+Le dépôt est public : **les minutes des runners hébergés par GitHub sont gratuites** (ADR-003 révisée). Il n'y a plus de plafond de 12 $ à surveiller.
 
-Si le budget est dépassé deux mois de suite, `build-test` passe sur le runner du PC pour les pushes hors PR (avenant à l'ADR-003).
+Deux règles restent :
+- **une seule exécution par push de PR** (§1) : chaque échec arrive une fois, pas deux ;
+- `package-msi` (Windows) reste sur étiquette ou à la main, parce qu'il est lent et qu'on n'en a pas besoin à chaque PR.
+
+L'estimation de l'ancien budget (1 500 min par mois) était fausse, comme l'a relevé la Revue de la PR #4 : 36 exécutions × 12 min × 4,33 semaines donnent environ 1 870 min, et le doublon d'exécution les doublait. Elle n'a plus d'objet.
 
 ## 6. Non vérifié à ce stade
 
