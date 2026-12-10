@@ -79,5 +79,5 @@ Notation : **V** = valeur pour Audrey (1 à 3) ; **E** = effort (1 à 3) ; **Jal
 
 ## 3. Conséquences sur le plan
 - **Phase 2** : maquettes de 2 ou 3 directions de navigation et de la signature visuelle, avec une critique design (skill `design:design-critique`) et un choix documenté par ADR. Les maquettes sont des pages HTML interactives, téléphone et desktop, publiées pour relecture.
-- **PRD** : I1, I2, I3, I4, I5 et I8 y sont ajoutés comme récits avec critères d'acceptation. I6 y était déjà. I7, I11 et I13 entrent en Should.
+- **PRD** : I1, I2, I3, I4, I5 et I8 y sont ajoutés comme récits avec critères d'acceptation. I6 y était déjà. **Classement unique** (repris par le PRD §2 et §3) : I1, I2, I3, I6, I8, I9 et I10 sont Must à leur jalon ; I4 et I5 sont **Should en M3** (US-54, CA-51.6) ; I7, I11 et I13 entrent en Should ; I12 et I14 restent en exploration ou au-delà de M5.
 - **M2** garde son périmètre et sa date. I1 et I2 y entrent parce qu'ils coûtent peu et servent directement l'objectif O1.

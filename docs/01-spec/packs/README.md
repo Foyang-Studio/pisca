@@ -33,11 +33,41 @@ Toute valeur scalaire qu'un utilisateur ou un conseiller pourrait contester est 
 { "value": 40, "unit": "kg/m3", "source": "A§0.8", "status": "HYPOTHESIS", "confidence": "medium", "editable": true }
 ```
 
-- `status` : `SOURCED` (citée), `CALCULATED` (calculée à partir d'une source citée ; le calcul est dans `note`), `HYPOTHESIS` ou `TO_CONFIRM` (source secondaire, à confirmer dans le texte officiel).
+- `status`, l'une de cinq valeurs :
+
+  | Statut | Sens | `editable` | `confidence` |
+  |---|---|---|---|
+  | `SOURCED` | Citée telle quelle dans la source. La force de la preuve est le `sourceGrade` de la source (ci-dessous) | libre | — |
+  | `CALCULATED` | Calculée à partir d'une source citée ; le calcul est dans `note` | libre | — |
+  | `HYPOTHESIS` | Choix ou estimation de Pisca, défendable mais contestable | **toujours `true`** (annexe §3.1) | obligatoire |
+  | `TO_CONFIRM` | Lue dans une source indirecte ; à confirmer dans le texte qui fait foi | libre | — |
+  | `INVARIANT` | Règle d'intégrité, de sécurité ou de conception du produit. Ce n'est pas une affirmation sur le monde, donc ni une hypothèse ni une valeur sourcée. `note` dit pourquoi elle est figée | **toujours `false`** | — |
+
+- `sourceGrade`, porté par **chaque entrée de `sources`** (une valeur SOURCED prend le grade de sa source) :
+
+  | Grade | Sens | Exemples |
+  |---|---|---|
+  | `official` | Publié par l'autorité ou l'éditeur qui en répond, lu sur son propre canal | CGI sur impots.cm, tarifs MoMo sur mtn.cm, FAO sur fao.org |
+  | `primary` | Le document d'origine, mais lu sur un hébergement tiers ; ou une publication scientifique primaire | Brochure IGS de la DGI lue sur lefisk.cm, projet de loi de finances sur rfp.cm, article de revue |
+  | `secondary` | Résumé, synthèse ou document interne de Pisca | Recherches A et C, `conformite-cameroun.md`, résumé de l'AUDCIF |
+
+  L'interface ne dit « source officielle » que pour le grade `official`. Ainsi, le barème IGS (brochure de la DGI lue sur lefisk.cm) est `SOURCED`, de grade `primary` : il est présenté comme « barème de la DGI (brochure de mars 2025) ».
 - `confidence` : `low`, `medium` ou `high`, pour les HYPOTHÈSES.
-- `editable` : `true` si la valeur est modifiable dans les paramètres avancés. **Toute HYPOTHÈSE est modifiable** (annexe §3.1) et l'interface la signale comme telle.
+- `editable` : `true` si la valeur est modifiable dans les paramètres avancés. **Toute HYPOTHÈSE est modifiable** (annexe §3.1) et l'interface la signale comme telle. **Aucun INVARIANT ne l'est.**
 - `source` : une clé de `sources`, éventuellement suivie d'une précision (« A§0.8 », « hecht2013:p474 »).
-- Les grandes tables (ration, courbes) portent `source` et `status` au niveau de la table, pas à chaque cellule.
+- Les grandes tables (ration, courbes, listes de termes) portent `source` et `status` au niveau de la table, pas à chaque cellule. Quand une partie de la table n'a pas le statut de la table (par exemple les seuils d'alerte de l'eau), cette partie est écrite en objets valeur.
+
+### Invariants (schéma 2)
+
+| Pack | Clé | Pourquoi elle est figée |
+|---|---|---|
+| CountryPack CM | `receipt.numbering.sequentialNoGaps` | Intégrité de la numérotation des reçus |
+| CountryPack CM | `receipt.numbering.cancellation` | Un reçu émis s'annule par un avoir, jamais par un effacement |
+| CountryPack CM | `receipt.forbiddenClaims` | Formules que l'app ne doit jamais employer (`conformite-cameroun.md` §7) |
+| SpeciesPack | `health.blacklist` | Produits jamais proposés comme traitement (golden G9.4) |
+| RulePack | `ranking.maxCardsOnToday` | Le fil Aujourd'hui montre 3 cartes au plus (PRD, domaine K) |
+
+Une clé ne devient `INVARIANT` que si la modifier casserait une garantie du produit. Un seuil métier, même très sûr, reste `SOURCED` ou `HYPOTHESIS`.
 
 ## Versionnement
 - `version` suit SemVer : **majeure** quand le schéma ou le sens d'une valeur change ; **mineure** pour de nouvelles valeurs ; **corrective** pour la correction d'une valeur.
@@ -46,4 +76,12 @@ Toute valeur scalaire qu'un utilisateur ou un conseiller pourrait contester est 
 
 ## Validation
 - Schéma JSON par type de pack (`*.schema.json`, écrits en phase 3), vérifié en CI.
-- Tests de cohérence : chaque `source` existe dans `sources` ; les tables sont monotones quand elles doivent l'être (la courbe de croissance croît) ; aucune valeur `HYPOTHESIS` n'est marquée `editable: false`.
+- Tests de cohérence : chaque `source` existe dans `sources` ; chaque entrée de `sources` a un `sourceGrade` ; les tables sont monotones quand elles doivent l'être (la courbe de croissance croît) ; aucune valeur `HYPOTHESIS` n'est marquée `editable: false` ; toute valeur `INVARIANT` est marquée `editable: false`, et la liste des invariants est celle du tableau ci-dessus.
+
+## Historique du schéma
+- **Schéma 1** (packs 1.0.0, 2026-12-09) : statuts SOURCED, CALCULATED, HYPOTHESIS, TO_CONFIRM.
+- **Schéma 2** (packs 2.0.0, 2026-12-10) : ajout de `sourceGrade` sur les sources et du statut `INVARIANT` (rapport de revue de la phase 1, C5 et C7). Clés déplacées ou restructurées :
+  - `receipt.numbering.cancellation` et `receipt.forbiddenClaims` deviennent des objets ;
+  - les seuils d'alerte de température et de pH (`water.thresholds`) deviennent des objets valeur ;
+  - les coefficients d'enjeu de A1, A5, A6 et R19 passent dans `params.stakeShare` ;
+  - les valeurs de `ranking` deviennent des objets valeur.

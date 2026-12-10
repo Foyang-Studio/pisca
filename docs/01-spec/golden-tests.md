@@ -3,10 +3,12 @@
 Les exemples chiffrés des sources deviennent des tests de référence des moteurs (`core:domain`, 100 % de couverture, annexe §3.2).
 **Règle** : si un test diverge, le calcul est faux ou la source a été mal lue. **On enquête avant de modifier le test.**
 
-Le 2026-12-09, chaque cas ci-dessous a été **recalculé** à partir des formules et des hypothèses de la source (script Python en phase 1). Les écarts trouvés sont signalés.
+Le 2026-12-09, chaque cas ci-dessous a été **recalculé** à partir des formules et des hypothèses de la source (script Python en phase 1). Les écarts trouvés sont signalés. Le 2026-12-10, G7 et G8 ont été recalculés en arithmétique exacte (fractions), avec la règle d'arrondi ci-dessous, après le rapport de revue de la phase 1.
 
 ## Conventions
-- Montants en entiers XAF (unités mineures, 0 décimale). Arrondi **au franc le plus proche, une seule fois, sur le résultat final** de chaque poste. Les grilles de sensibilité de C §1.5 montrent des écarts de ±1 F dus à des arrondis intermédiaires : la tolérance est de **±1 F** sur ces cellules, et de 0 F partout ailleurs.
+- Montants en entiers XAF (unités mineures, 0 décimale).
+- **Règle d'arrondi : un seul arrondi, au franc, sur chaque montant affiché ou enregistré.** Les calculs intermédiaires restent exacts (rationnels ou `BigDecimal` sans arrondi) : l'amortissement (226 000 / 6 = 37 666,67 F), le divers de 3 % et l'IGS du cycle n'ont pas d'arrondi propre. Le demi-franc s'arrondit en s'éloignant de zéro (`RoundingMode.HALF_UP`). Un poste affiché seul, par exemple l'amortissement « 37 667 », est arrondi pour l'affichage, mais c'est la valeur exacte qui entre dans le total.
+- **Tolérance : 0 F partout**, grilles comprises. Les écarts de 1 F avec les grilles de C §1.5 venaient d'un arrondi intermédiaire de l'amortissement à 37 667 F ; avec la règle ci-dessus, chaque cellule est exacte.
 - Poids en grammes (`Long` ou `Double` borné : ce ne sont pas des montants) ; biomasse en kg, arrondie à 0,1 kg à l'affichage seulement.
 - Les tests ne lisent jamais l'horloge réelle : la date est injectée.
 
@@ -48,7 +50,7 @@ Le 2026-12-09, chaque cas ci-dessous a été **recalculé** à partir des formul
 | G4.2 | Même cas, sans comptage depuis le départ | Fourchette plus large que G4.3 |
 | G4.3 | Même cas, avec un comptage total de 236 il y a 2 jours | N = 236 ; fourchette resserrée |
 | G4.4 | Morts + vendus > N0 | Refus (erreur de validation) |
-| G4.5 | Mortalité par défaut sur 200 jours | Survie = (1 − 0,0005)^200 ≈ 0,905 |
+| G4.5 | Mortalité par défaut sur 200 jours | Survie = (1 − 0,0005)^200 = 0,9048. Le taux exact pour 90 % serait 0,000527 ; le pack l'arrondit à 0,0005 (voir sa note) |
 
 Le modèle d'incertitude (largeur de la fourchette selon les jours écoulés depuis le dernier comptage ou la dernière pesée) est fixé par ADR en phase 3. G4.2 et G4.3 testent l'ordre (plus large, plus étroite) ; les valeurs exactes seront ajoutées avec l'ADR.
 
@@ -62,7 +64,8 @@ Le modèle d'incertitude (largeur de la fourchette selon les jours écoulés dep
 | # | Entrée | Attendu |
 |---|---|---|
 | G6.1 | Oladele : 500 poissons depuis 6 g, courbe terrain, 24 semaines, survie 95 % | Ordre de grandeur de **551 kg** ; tolérance à fixer en phase 3 après le premier calcul (la ration FAO et la table Oladele diffèrent) |
-| G6.2 | Stock 21 kg de 6 mm, consommation 4,4 → 4,9 kg/j, délai fournisseur 2 j, marge 1 j (exemple du prototype) | Rupture le 14 décembre, commande avant le 11 décembre ; besoin de 62 kg jusqu'au 22 décembre → 41 kg → **3 sacs de 15 kg** |
+| G6.2 | Date du jour injectée **2026-12-09**. Stock 21 kg de 6 mm, consommation 4,4 → 4,9 kg/j. Paramètres **surchargés** : `supplierLeadDays = 2`, `safetyDays = 1` (R2) (exemple du prototype) | Rupture le 14 décembre, commande avant le 11 décembre (14 − 2 − 1) ; besoin de 62 kg jusqu'au 22 décembre → 41 kg → **3 sacs de 15 kg** |
+| G6.2b | Même cas, avec les valeurs du pack (`safetyDays = 7`, `supplierLeadDays = 2`) | Date limite le 5 décembre, déjà passée le 9 : R2 se déclenche à l'ouverture avec « commande aujourd'hui » |
 | G6.3 | Sacs = ceil((besoin − stock) / poids du sac) | Arrondi supérieur à chaque granulé |
 
 ## G7 — CostEngine et TaxEngine (C §1.2-1.5) — le cas central
@@ -82,17 +85,17 @@ Hypothèses de C §1.2 :
 | G7.5 | 1 000 poissons, bien géré | 1 800 000 | 1 532 931 | +267 069 | 2 129 | 75 000 (classe 6) |
 | G7.6 | 5 000 poissons, bien géré | 9 000 000 | 7 216 920 | +1 783 080 | 2 005 | 250 000 (classe 8) |
 
-**Barème** : celui du `CountryPack` CM 1.0.0 (barème officiel 2025-2026, `conformite-cameroun.md` §1.2), sans CGA. Le test lit le barème dans le pack et enregistre sa version.
+**Barème** : celui du `CountryPack` CM 2.0.0 (barème de la DGI, brochure de mars 2025, valable en 2025-2026 ; source de grade `primary`, lue sur lefisk.cm ; `conformite-cameroun.md` §1.2), sans CGA. Le test lit le barème dans le pack et enregistre sa version.
 
 **Contrôle de cohérence avec la source** : avec le barème de la recherche C (IGS 10 000 ; 62 500 ; 350 000), le même modèle retrouve **exactement** les six lignes de C §1.3-1.4 (483 426 ; 1 747 134 ; 8 450 435 ; 425 415 ; 1 520 431 ; 7 316 920). Le modèle de calcul est donc validé ; seules changent les valeurs d'IGS. Ce cas « barème C » est gardé comme test de non-régression du modèle, avec un pack de test.
 
-**Grille de sensibilité, 300 poissons** (résultat du cycle en F ; IGS 15 000, classe 2, constant sur la grille). Tolérance ±1 F (voir Conventions).
+**Grille de sensibilité, 300 poissons, scénario de base** (résultat du cycle en F ; vente 2 300 F/kg, donc IGS 15 000, classe 2, constant sur la grille ; le scénario « bien géré » vendu à 2 500 F/kg relève, lui, de la classe 3 et d'un IGS de 20 000). Tolérance 0 F (voir Conventions).
 
 | IC \ prix de l'aliment | 700 | 1 000 | 1 300 | 1 600 |
 |---|---:|---:|---:|---:|
-| 1,1 | +210 213 | +137 814 | +65 415 | −6 983 |
+| 1,1 | +210 213 | +137 814 | +65 416 | −6 983 |
 | 1,3 | +179 498 | +93 936 | +8 374 | −77 188 |
-| 1,6 | +133 426 | +28 119 | −77 188 | −182 495 |
+| 1,6 | +133 427 | +28 119 | −77 188 | −182 495 |
 | 2,0 | +71 997 | −59 637 | −191 271 | −322 905 |
 
 **Effet du prix de vente** (scénario de base ; l'IGS est recalculé, car la classe change avec le CA) :
@@ -105,16 +108,26 @@ Hypothèses de C §1.2 :
 
 **Conséquence** : G7 est un **test d'intégration CostEngine + TaxEngine**. Un cas de franchissement de classe est obligatoire (300 poissons de 2 300 à 2 500 F/kg : classe 2 → 3).
 
-**Survie de 70 %** (C §1.5) : la source donne 2 352 F/kg ; le modèle donne 2 380 avec l'IGS de C, **2 410** avec le barème officiel (IGS 15 000). L'écart avec la source reste **non expliqué** (avec un IGS nul, on obtient 2 350, proche mais pas exact). Cas `pending` : le test retiendra 2 410 une fois l'hypothèse de C sur les kg d'aliment clarifiée en phase 3.
+**Survie de 70 %** (C §1.5 ; kg vendus = N × 0,7 × 0,8, mêmes charges fixes, aliment recalculé) :
+
+| Cas | Source C | Modèle, IGS de C | Modèle, barème du pack | Modèle, IGS nul |
+|---|---:|---:|---:|---:|
+| 300 poissons (168 kg) | 2 352 | 2 380 (IGS 10 000) | **2 410** (IGS 15 000, classe 2) | 2 321 |
+| 5 000 poissons (2 800 kg) | 2 456 | 2 521 (IGS 350 000) | **2 485** (IGS 250 000, classe 8) | 2 396 |
+
+L'écart avec la source reste **non expliqué**, et aucune variante simple ne le comble (avec un IGS nul, 300 poissons donnent 2 321 = 389 872 / 168, et non 2 352). Cas `pending` : le test retiendra 2 410 et 2 485 une fois l'hypothèse de C sur les kg d'aliment clarifiée en phase 3.
 
 ## G8 — CashflowForecaster (C §1.6)
 | # | Entrée | Attendu |
 |---|---|---|
-| G8.1 | 300 poissons, base, courbe 10 → 40 → 110 → 230 → 400 → 600 → 800 g | Cumul fin de mois : −29 000 ; −47 705 ; −85 508 ; −146 210 ; −228 543 ; −321 947 ; **−411 970** ; après la vente +74 830 |
+| G8.1 | 300 poissons, base, courbe 10 → 40 → 110 → 230 → 400 → 600 → 800 g. **Sorties comprises : alevins, aliment, énergie et eau, prophylaxie** (pas de main-d'œuvre salariée à 300) | Cumul fin de mois : −29 000 ; −47 705 ; −85 508 ; −146 210 ; −228 543 ; −321 947 ; **−411 970** ; après la vente et le transport des ventes +74 830 |
 | G8.2 | Sacs de 15 kg par mois | 0,8 ; 1,7 ; 2,9 ; 4,0 ; 4,6 ; 4,4 |
 | G8.3 | Mois le plus tendu | Mois 6 |
+| G8.4 | Même cas, **avec** le divers de 3 % et l'IGS du cycle | Après la vente : **+46 041** F (= résultat G7.1 + amortissement exact : 8 374 + 37 666,67, arrondi une fois). La répartition mensuelle de l'IGS suit ses échéances trimestrielles (R27) ; elle est fixée en phase 3 avec le moteur |
 
-La répartition mensuelle exacte des charges fixes dans C §1.6 doit être reconstituée en phase 3 (premier calcul) ; le test d'arrivée (−411 970) fait foi.
+**Ce que G8.1 exclut** (reconstitution du rapport de revue) : l'amortissement, qui n'est pas une sortie ; le divers de 3 % ; l'IGS ; le transport des ventes, payé au moment de la vente. Ainsi 483 426 (total de C) − 37 667 (amortissement) − 13 789 (divers) − 10 000 (IGS de C) − 10 000 (transport) = **411 970** = 29 000 + 359 970 + 18 000 + 5 000. Puis 496 800 − 411 970 − 10 000 = **+74 830**. Le chiffre ne dépend pas du barème IGS, et reste donc valable avec le pack.
+
+La répartition mensuelle exacte de l'aliment et de l'énergie dans C §1.6 doit être reconstituée en phase 3 (premier calcul) ; le test d'arrivée (−411 970) fait foi.
 
 ## G9 — Santé (A §4.2, 05 §4.F)
 | # | Entrée | Attendu |

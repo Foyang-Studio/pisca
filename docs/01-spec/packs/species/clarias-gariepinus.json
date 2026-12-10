@@ -1,9 +1,9 @@
 {
   "packType": "SpeciesPack",
   "id": "clarias-gariepinus",
-  "version": "1.0.0",
-  "schemaVersion": 1,
-  "updated": "2026-12-09",
+  "version": "2.0.0",
+  "schemaVersion": 2,
+  "updated": "2026-12-10",
   "status": "complete",
   "names": {
     "fr": "Silure africain (Clarias)",
@@ -14,77 +14,92 @@
     "fao_t9": {
       "title": "FAO AFFRIS, Table 9 : ration journalière recommandée du silure (Hogendoorn et al. 1983 ; Hecht, Uys & Britz 1988)",
       "url": "https://www.fao.org/fileadmin/user_upload/affris/docs/North_African_Catfish/English/table_9.htm",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "official"
     },
     "hecht2013": {
       "title": "Hecht T. 2013, FAO Fisheries Technical Paper 583, p. 463-479",
       "url": "https://www.fao.org/fi/static-media/FI/CDrom/T583/root/17.pdf",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "official"
     },
     "oladele2025": {
       "title": "Oladele O. O. 2025, Catfish farming: avoiding pitfalls (Soy Excellence)",
       "url": "https://soyexcellence.org/wp-content/uploads/2025/07/Catfish-Farming-1.pdf",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "primary"
     },
     "coppens2023": {
       "title": "Alltech Coppens, Catfish 2022-2023",
       "url": "https://www.alltechcoppens.com/uploads/EN-CATFISH-2023_2023-02-02-122952_fnjy.pdf?v=1675340992",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "official"
     },
     "jauncey2007": {
       "title": "Jauncey, Sorensen & Areola 2007, A short handbook - catfish feed for Nigeria",
       "url": "https://www.aquafeed.com/documents/15/1221089997_1.pdf",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "primary"
     },
     "fao_ac182e": {
       "title": "FAO AC182E, Mass production of fry and fingerlings of the African catfish, Table 3.II",
       "url": "https://www.fao.org/4/ac182e/AC182E03.htm",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "official"
     },
     "fao_ac378e": {
       "title": "FAO AC378E, Manual on seed production of African catfish, Appendix 4",
       "url": "https://www.fao.org/4/AC378E/AC378E12.htm",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "official"
     },
     "areola2024": {
       "title": "Areola et al. 2024, Managing fish diseases of Clarias gariepinus in aquaculture in Nigeria, Table 1",
       "url": "https://kosmospublishers.com/wp-content/uploads/2024/01/Managing-Fish-Diseases-of-Clarias-Gariepinus-in-Aquaculture-in-Nigeria.pdf",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "primary"
     },
     "fishsite_casi": {
       "title": "The Fish Site, fiche FAO CASI North African catfish",
       "url": "https://thefishsite.com/articles/cultured-aquatic-species-north-african-catfish",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "primary"
     },
     "orisasona2018": {
       "title": "Orisasona et al. 2018, effet du jeûne avant abattage",
       "url": "https://journals.ui.edu.ng/index.php/tapi/article/download/1727/1388/4676",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "primary"
     },
     "koffi2007": {
       "title": "Koffi K. E. 2007, thèse EISMV n° 7, Dakar",
       "url": "https://beep.ird.fr/collect/eismv/index/assoc/TD07-7.dir/TD07-7.pdf",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "primary"
     },
     "mwangi_was": {
       "title": "Mwangi, Jumbe & Ngugi, résumé WAS sur la fréquence de tri",
       "url": "https://www.was.org/MeetingAbstracts/ShowAbstract/47140",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "primary"
     },
     "aquafarm_cm": {
       "title": "Aquafarm Cameroun, alevins et silures",
       "url": "https://aquafarmcameroun.cm/alevins.html",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "official"
     },
     "researchA": {
       "title": "Recherche A de Pisca (zootechnie), docs/00-origine/research/A-zootechnie-clarias.md",
       "url": "docs/00-origine/research/A-zootechnie-clarias.md",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "secondary"
     },
     "researchC": {
       "title": "Recherche C de Pisca (finances), docs/00-origine/research/C-finances-ventes.md",
       "url": "docs/00-origine/research/C-finances-ventes.md",
-      "consulted": "2026-12-09"
+      "consulted": "2026-12-09",
+      "sourceGrade": "secondary"
     }
   },
   "ration": {
@@ -310,7 +325,8 @@
   "feedingTable": {
     "source": "oladele2025",
     "status": "SOURCED",
-    "note": "Table de terrain, sans température. Colonnes protéines : raccord de Hecht 2013, Coppens et NAERLS (HYPOTHÈSE de découpage, confiance moyenne). Sert au granulé, aux protéines et au contrôle de cohérence ; la ration vient de la table FAO jusqu'à 800 g. La colonne « meals » reproduit la source A §0.3b ; le nombre de repas appliqué vient de « meals.rule ».",
+    "pelletLookup": "Seule table de choix du granulé (A §0.3b et §0.6 : granulé = Lookup(W)). Ligne retenue : fromG ≤ W < toG ; au-delà de la dernière ligne, la dernière. Pour une plage (« 0.9-1.3 »), l'app affiche la plage. La table « pellets » (Coppens) n'est qu'une référence",
+    "note": "Table de terrain, sans température. Colonnes protéines : raccord de Hecht 2013, Coppens et NAERLS (HYPOTHÈSE de découpage, confiance moyenne). Sert au granulé (table unique, voir pelletLookup), aux protéines et au contrôle de cohérence ; la ration vient de la table FAO jusqu'à 800 g. La colonne « meals » reproduit la source A §0.3b ; le nombre de repas appliqué vient de « meals.rule ».",
     "rows": [
       {
         "fromG": 1,
@@ -477,7 +493,10 @@
       "value": 100,
       "mealsWhenIntensive": 5,
       "source": "hecht2013:p464",
-      "status": "SOURCED"
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "Hecht 2013 décrit l'élevage intensif à 5 repas ; le seuil de 100 poissons/m³ qui le déclenche est un choix de Pisca"
     },
     "defaultTimes": {
       "source": "researchA",
@@ -523,7 +542,7 @@
   "pellets": {
     "source": "coppens2023",
     "status": "SOURCED",
-    "note": "Granulés Coppens selon le poids, à 26-28 °C. Lookup : plus grand seuil ≤ W",
+    "note": "Granulés Coppens selon le poids, à 26-28 °C. Référence seulement : l'app ne choisit pas le granulé dans cette table (voir feedingTable.pelletLookup). Elle sert à vérifier qu'un produit Coppens saisi est cohérent avec le poids (plus grand seuil ≤ W)",
     "byMinWeightG": [
       {
         "fromG": 0,
@@ -708,6 +727,7 @@
       "source": "researchA",
       "status": "HYPOTHESIS",
       "confidence": "medium",
+      "editable": true,
       "note": "Eau souvent sous 26 °C la nuit au Cameroun forestier : croissance plus proche de la courbe terrain"
     }
   },
@@ -717,7 +737,10 @@
       "value": 1.2,
       "comparison": "<=",
       "source": "hecht2013:p464",
-      "status": "SOURCED"
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "Hecht 2013 dit qu'un IC de 1,2 est atteignable en bacs ; en faire la limite de la classe « bon » est un choix de Pisca"
     },
     "bad": {
       "value": 1.6,
@@ -731,7 +754,10 @@
     "target": {
       "value": 1.2,
       "source": "hecht2013:p464",
-      "status": "SOURCED"
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "Objectif retenu par Pisca à partir de la valeur atteignable de Hecht 2013 ; à recaler sur l'historique de la ferme"
     }
   },
   "density": {
@@ -766,7 +792,7 @@
       "unit": "fraction/jour",
       "source": "researchA",
       "status": "CALCULATED",
-      "note": "1 − 0,90^(1/200) ≈ 0,05 %/j ; 10 % de mortalité prévue (Hecht 2013, p. 472)"
+      "note": "10 % de mortalité prévue sur 200 jours (Hecht 2013, p. 472) : 1 − 0,90^(1/200) = 0,000527 par jour, arrondi à 0,0005. Avec 0,0005, la survie à 200 jours est de 90,5 % (golden G4.5), et non de 90 %"
     },
     "normalBelowDailyPct": {
       "value": 0.1,
@@ -824,14 +850,28 @@
     "thresholds": {
       "source": "fao_ac182e",
       "status": "SOURCED",
-      "note": "Les seuils d'alerte de la température et du pH sont des HYPOTHÈSES (confiance moyenne) déduites de la table FAO 9 (A §0.9)",
+      "note": "Le statut SOURCED de la table couvre les plages optimales et les seuils critiques. Les seuils d'alerte de la température et du pH sont des objets valeur HYPOTHESIS, déduits de la table FAO (A §0.9)",
       "temperatureC": {
         "optimal": [
           26,
           28
         ],
-        "alertBelow": 24,
-        "alertAbove": 30,
+        "alertBelow": {
+          "value": 24,
+          "unit": "C",
+          "source": "researchA§0.9",
+          "status": "HYPOTHESIS",
+          "confidence": "medium",
+          "editable": true
+        },
+        "alertAbove": {
+          "value": 30,
+          "unit": "C",
+          "source": "researchA§0.9",
+          "status": "HYPOTHESIS",
+          "confidence": "medium",
+          "editable": true
+        },
         "criticalBelow": 20,
         "criticalAbove": 32
       },
@@ -845,8 +885,20 @@
           6,
           9
         ],
-        "alertBelow": 6.5,
-        "alertAbove": 8.5,
+        "alertBelow": {
+          "value": 6.5,
+          "source": "researchA§0.9",
+          "status": "HYPOTHESIS",
+          "confidence": "medium",
+          "editable": true
+        },
+        "alertAbove": {
+          "value": 8.5,
+          "source": "researchA§0.9",
+          "status": "HYPOTHESIS",
+          "confidence": "medium",
+          "editable": true
+        },
         "criticalBelow": 6,
         "criticalAbove": 9
       },
@@ -967,9 +1019,9 @@
     },
     "blacklist": {
       "source": "researchA",
-      "status": "HYPOTHESIS",
-      "confidence": "high",
-      "note": "Interdits chez les animaux destinés à la consommation dans de nombreux pays, dont l'UE. Statut au Cameroun non vérifié. Jamais proposés par l'app (annexe §3.4)",
+      "status": "INVARIANT",
+      "editable": false,
+      "note": "Règle de sécurité de l'app : ces produits ne sont jamais proposés, et aucun texte affiché ne les cite comme traitement (golden G9.4). Interdits chez les animaux destinés à la consommation dans de nombreux pays, dont l'UE. Statut au Cameroun non vérifié. Jamais proposés par l'app (annexe §3.4)",
       "terms": [
         "vert de malachite",
         "malachite green",

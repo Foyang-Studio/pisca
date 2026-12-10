@@ -1,22 +1,22 @@
 {
   "packType": "CountryPack",
   "id": "CM",
-  "version": "1.0.0",
-  "schemaVersion": 1,
-  "updated": "2026-12-09",
+  "version": "2.0.0",
+  "schemaVersion": 2,
+  "updated": "2026-12-10",
   "status": "provisional",
   "statusNote": "Barème IGS et grilles MoMo/OM confirmés sur sources officielles ou primaires (conformite-cameroun.md). Restent à confirmer : liste libératoire (art. C38), contenu du SMT, mentions du reçu propres à l'IGS, pisciculture = agropastorale. Voir conformite-cameroun.md §5 et §7.",
   "sources": {
-    "dgiIgs": { "title": "DGI, brochure « Bon à savoir sur l'IGS » (mars 2025), loi n° 2024/020 du 23/12/2024 art. C38-C48", "url": "https://lefisk.cm/uploads/brochure-igs-dgi-cameroun.pdf", "consulted": "2026-12-09" },
-    "dgiLf26": { "title": "DGI, livret « Mesures fiscales nouvelles de la LF 2026 »", "url": "https://bstp-cameroun.cm/assets/files/articlefile/125-0.pdf", "consulted": "2026-12-09" },
-    "cgi22": { "title": "Code général des impôts, édition 2022", "url": "https://www.impots.cm/sites/default/files/documents/CGI%202022.pdf", "consulted": "2026-12-09" },
-    "plf25": { "title": "Projet de loi de finances 2025", "url": "https://rfp.cm/wp-content/uploads/2024/12/Projet-de-loi-de-Finances-2025-PRC_Fr.pdf", "consulted": "2026-12-09" },
-    "rts26": { "title": "Arrêté MINFI du 5 janvier 2026 (retenues à la source)", "url": "https://www.impots.cm/sites/default/files/documents/arr%C3%AAt%C3%A9%20RTS%202026%20VF.pdf", "consulted": "2026-12-09" },
-    "mtn": { "title": "MTN Cameroun, tarifs MoMo", "url": "https://mtn.cm/fr/tarifs-momo/", "consulted": "2026-12-09" },
-    "om": { "title": "Orange Money Cameroun, tarification", "url": "https://orangemoney.orange.cm/orange-money/fr/tarification-orange-money.html", "consulted": "2026-12-09" },
-    "vpsn": { "title": "Résumé de l'AUDCIF 2017 (portail du gouvernement sénégalais)", "url": "https://www.vie-publique.sn/documents/11026/acte-uniforme-droit-comptable-information-financiere-ohada-2017", "consulted": "2026-12-09" },
-    "researchC": { "title": "Recherche C, finances et ventes", "url": "docs/00-origine/research/C-finances-ventes.md", "consulted": "2026-12-09" },
-    "conformite": { "title": "Vérification des textes, Cameroun", "url": "docs/01-spec/conformite-cameroun.md", "consulted": "2026-12-09" }
+    "dgiIgs": { "title": "DGI, brochure « Bon à savoir sur l'IGS » (mars 2025), loi n° 2024/020 du 23/12/2024 art. C38-C48", "url": "https://lefisk.cm/uploads/brochure-igs-dgi-cameroun.pdf", "consulted": "2026-12-09", "sourceGrade": "primary" },
+    "dgiLf26": { "title": "DGI, livret « Mesures fiscales nouvelles de la LF 2026 »", "url": "https://bstp-cameroun.cm/assets/files/articlefile/125-0.pdf", "consulted": "2026-12-09", "sourceGrade": "primary" },
+    "cgi22": { "title": "Code général des impôts, édition 2022", "url": "https://www.impots.cm/sites/default/files/documents/CGI%202022.pdf", "consulted": "2026-12-09", "sourceGrade": "official" },
+    "plf25": { "title": "Projet de loi de finances 2025", "url": "https://rfp.cm/wp-content/uploads/2024/12/Projet-de-loi-de-Finances-2025-PRC_Fr.pdf", "consulted": "2026-12-09", "sourceGrade": "primary" },
+    "rts26": { "title": "Arrêté MINFI du 5 janvier 2026 (retenues à la source)", "url": "https://www.impots.cm/sites/default/files/documents/arr%C3%AAt%C3%A9%20RTS%202026%20VF.pdf", "consulted": "2026-12-09", "sourceGrade": "official" },
+    "mtn": { "title": "MTN Cameroun, tarifs MoMo", "url": "https://mtn.cm/fr/tarifs-momo/", "consulted": "2026-12-09", "sourceGrade": "official" },
+    "om": { "title": "Orange Money Cameroun, tarification", "url": "https://orangemoney.orange.cm/orange-money/fr/tarification-orange-money.html", "consulted": "2026-12-09", "sourceGrade": "official" },
+    "vpsn": { "title": "Résumé de l'AUDCIF 2017 (portail du gouvernement sénégalais)", "url": "https://www.vie-publique.sn/documents/11026/acte-uniforme-droit-comptable-information-financiere-ohada-2017", "consulted": "2026-12-09", "sourceGrade": "secondary" },
+    "researchC": { "title": "Recherche C, finances et ventes", "url": "docs/00-origine/research/C-finances-ventes.md", "consulted": "2026-12-09", "sourceGrade": "secondary" },
+    "conformite": { "title": "Vérification des textes, Cameroun", "url": "docs/01-spec/conformite-cameroun.md", "consulted": "2026-12-09", "sourceGrade": "secondary" }
   },
 
   "locale": {
@@ -85,9 +85,9 @@
 
   "receipt": {
     "numbering": {
-      "sequentialNoGaps": { "value": true, "status": "HYPOTHESIS", "confidence": "high", "editable": false, "source": "conformite§3", "note": "Bonne pratique défendable (art. L102, facture incomplète). Non modifiable : c'est un invariant d'intégrité de l'app, pas un paramètre utilisateur" },
+      "sequentialNoGaps": { "value": true, "status": "INVARIANT", "editable": false, "source": "conformite§3", "note": "Invariant d'intégrité de l'app, pas un paramètre utilisateur. Bonne pratique défendable (art. L102, facture incomplète), non exigée en ces termes par un texte lu" },
       "pattern": { "value": "{prefix}-{year}-{seq:05}", "status": "HYPOTHESIS", "confidence": "medium", "editable": true, "source": "conformite§3", "note": "Le préfixe par appareil est tranché en phase 3 (ADR numérotation multi-appareil)" },
-      "cancellation": "credit_note_never_delete"
+      "cancellation": { "value": "credit_note_never_delete", "status": "INVARIANT", "editable": false, "source": "conformite§3", "note": "Un reçu émis ne s'efface jamais : il s'annule par un avoir, et le reçu reste conservé" }
     },
     "fields": {
       "required": ["farm_name", "farm_phone", "number", "date", "customer", "item", "quantity", "unit_price", "total", "payment_method", "amount_paid", "balance_due"],
@@ -98,7 +98,11 @@
     },
     "vatMention": { "value": "TVA non applicable – IGS", "status": "HYPOTHESIS", "confidence": "medium", "editable": true, "source": "conformite§3", "note": "Formule de clarté choisie par l'app, pas une mention légale" },
     "missingOrIncompleteInvoiceFine": { "value": { "rate": 1.0, "minimum": 100000 }, "source": "cgi22:L102", "status": "SOURCED" },
-    "forbiddenClaims": ["facture conforme DGI", "facture certifiée", "homologuée", "taxation en temps réel"],
+    "forbiddenClaims": {
+      "status": "INVARIANT", "editable": false, "source": "conformite§7",
+      "note": "Aucun texte de l'app (reçu, écran, export, conseil) ne contient ces formules, ni leur traduction anglaise",
+      "terms": ["facture conforme DGI", "facture certifiée", "homologuée", "taxation en temps réel", "classe 1 exonérée", "ne paie rien", "exonéré de TVA", "comptabilité OHADA conforme"]
+    },
     "realTimeTaxation": { "value": { "article": "L8 sexies", "inForce": null, "appliesToIgs": null }, "source": "dgiLf26", "status": "TO_CONFIRM" }
   },
 

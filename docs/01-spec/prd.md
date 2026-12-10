@@ -18,7 +18,7 @@
 | O1 | Audrey gère son vrai lot dans Pisca | Jours avec au moins un « Nourri » saisi / jours du lot actif | ≥ 85 % sur les 4 premières semaines | Dès M2 |
 | O2 | Le cahier devient inutile | Ventes, morts et achats du cahier retrouvés dans l'app (comparaison hebdomadaire) | 100 % à partir de la semaine 2 de M3 | M3 |
 | O3 | Les calculs sont justes | Golden tests au vert ; écart de prévision d'aliment sur 2 semaines | 100 % au vert ; ≤ ±15 % (HYPOTHÈSE) | M2 et M4 |
-| O4 | L'app fait gagner de l'argent | IC du cycle, coût de revient au kg et marge, comparés au scénario de base de C §1.3 (IC 1,3 ; 2 238 F/kg) | IC ≤ 1,25 ; coût du kg en dessous du scénario de base | Bilan du cycle |
+| O4 | L'app fait gagner de l'argent | IC du cycle, coût de revient au kg et marge, comparés au scénario de base de G7.1 (IC 1,3 ; 2 261 F/kg au barème IGS du pack ; C §1.3 donnait 2 238 avec son propre IGS) | IC ≤ 1,25 ; coût du kg en dessous du scénario de base | Bilan du cycle |
 | O5 | Le conseiller est crédible | Cartes marquées « pas pertinent » / cartes affichées | ≤ 10 % ; aucun faux positif sur les données d'Audrey | M5 |
 | O6 | Le produit se vend (commercial) | Expérience de validation (dossier §13) ; puis passage de l'essai au payant | ≥ 6/10 « je l'utiliserais », ≥ 3/10 paieraient ; conversion de l'essai ≥ 20 % (HYPOTHÈSE) | M6-M7 |
 
@@ -42,7 +42,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 | L. Planification | — | Calendrier des récoltes, empoissonnements décalés, capacité | — |
 | M. Équipe et données | Sauvegarde, restauration, export CSV, journal de plantage local | Synchronisation, rôles, mode nourrisseur, journal d'audit visible, web | — |
 | N. Rapports | Journal des recettes et des dépenses (aide à la comptabilité OHADA exigée de tout contribuable IGS), exports | Dossier de crédit en PDF | — |
-| Innovations (`innovations.md`) | I1 Nourri depuis la notification, I2 raccourcis (M2) ; I4 affiche, I5 QR, I6 SMS MoMo (M3) ; I8 « et si » sur le jumeau (M4) ; I3 widget, I9 bilan partageable, I10 ration qui apprend (M5) | I7 photo d'étiquette, I11 palette de commandes, I13 mode marché, I12 vocal (exploration), I14 comparaison | Pesée et comptage par photo, conseiller en langage naturel |
+| Innovations (`innovations.md`) | I1 Nourri depuis la notification, I2 raccourcis (M2) ; I6 SMS MoMo (M3) ; I8 « et si » sur le jumeau (M4) ; I3 widget, I9 bilan partageable, I10 ration qui apprend (M5) | I4 affiche et I5 QR du reçu (Should M3 ; vérification en ligne du QR en M6), I7 photo d'étiquette (M4), I11 palette de commandes et I13 mode marché (M3), I12 vocal (exploration), I14 comparaison | Pesée et comptage par photo, conseiller en langage naturel |
 | Abonnement | Licence pilote d'Audrey (palier Ferme, sans limite) | Paliers, **essai de 30 jours par code**, codes d'activation payés en mobile money, paywall | Paiement in-app par le store |
 
 **Écart assumé avec la carte de 05 :** le score de la ferme est classé V=1+ par 05, mais le jalon M5 du brief le cite. Il est donc **Should en M5**. S'il manque de temps, il passe en M7 sans retarder la clôture de M5.
@@ -78,9 +78,9 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-10.5 : la reprise prend ≤ 5 minutes, chronométrée avec Audrey à la porte de M2.
 
 **US-11** — En tant qu'éleveuse, je crée un nouveau lot (empoissonnement) pour suivre un cycle depuis le début.
-- CA-11.1 : champs : bac, date, nombre, poids moyen, prix d'un alevin, poids de vente visé [pack: `market.defaultTargetWeightG`].
+- CA-11.1 : champs : bac, date, nombre, poids moyen, prix d'un alevin, poids de vente visé [pack: `species.harvest.defaultTargetWeightG`].
 - CA-11.2 : un bac a au plus un lot actif (la polyculture est hors périmètre). Tenter d'en créer un second → message qui propose de clôturer ou de transférer le lot actif.
-- CA-11.3 : la densité prévue à la récolte est calculée. Si elle dépasse `D_max` [pack: `density.maxKgPerM3.static` = 40, HYPOTHÈSE], l'app l'affiche avant l'enregistrement, avec le volume conseillé (golden : 300 poissons visés à 500 g → ≥ 3,4 m³).
+- CA-11.3 : la densité prévue à la récolte est calculée. Si elle dépasse `D_max` [pack: `density.maxKgPerM3Static` = 40, HYPOTHÈSE], l'app l'affiche avant l'enregistrement, avec le volume conseillé (golden : 300 poissons visés à 500 g → ≥ 3,4 m³).
 
 **US-12** — En tant qu'éleveuse, je vois le jumeau de mon bac pour savoir combien j'ai et ce que ça vaut.
 - CA-12.1 : effectif `N = N0 − morts − vendus − écarts de comptage`, affiché avec une fourchette [min ; max]. La fourchette se resserre à chaque comptage et s'élargit avec le temps écoulé depuis le dernier comptage. Le modèle exact de l'incertitude est arrêté par ADR en phase 3.
@@ -100,7 +100,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-20.2 : golden, table FAO : aux points d'appui (milieux de classe), le % est exactement celui de la table ; entre deux points, interpolation bilinéaire (poids × température).
 - CA-20.3 : exemple de 05 §8 : 143 kg à 28 °C, classe 300-800 g → 3,1 %, 2 repas → **2,2 kg par repas** (4,4 kg par jour).
 - CA-20.4 : température : relevé du jour s'il existe, sinon la température par défaut de la ferme [pack: `water.defaultTempC` = 26, HYPOTHÈSE]. Au-dessus de 32 °C, la ligne 32 °C s'applique et une alerte s'affiche ; à 16 °C ou moins, « alimentation très réduite ».
-- CA-20.5 : horaires par défaut [pack: `feeding.defaultTimes`], modifiables par bac.
+- CA-20.5 : horaires par défaut [pack: `meals.defaultTimes`], modifiables par bac.
 - CA-20.6 : au-delà de 800 g, la table Oladele s'applique (A §0.3b).
 
 **US-21** — En tant qu'éleveuse ou nourrisseur, je marque un repas « Nourri » en un seul geste.
@@ -111,21 +111,21 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 
 **US-22** — En tant qu'éleveuse, je note l'appétit en un geste pour que la ration s'ajuste.
 - CA-22.1 : trois boutons après le repas : « tout mangé vite », « reste d'aliment », « n'a pas mangé ».
-- CA-22.2 : « tout mangé vite » deux repas de suite → `k_appétit × 1,10` ; « reste » → `× 0,90` ; bornes de `k` dans le pack [pack: `appetite.*`, HYPOTHÈSES].
+- CA-22.2 : « tout mangé vite » deux repas de suite → `k_appétit × 1,10` ; « reste » → `× 0,90` ; bornes de `k` dans le pack [pack: `ration.appetite.*`, HYPOTHÈSES].
 - CA-22.3 : « n'a pas mangé » → carte d'alerte « eau ou santé » avec les gestes à faire, et ration du lendemain à 50 %.
 
 **US-23** — En tant qu'éleveuse, j'active le mode économie d'aliment pour améliorer mon IC.
 - CA-23.1 : `k = 0,75` de la satiété (Jauncey 2007) ; affichage de l'économie estimée en kg et en F par semaine.
 
 **US-24** — En tant qu'éleveuse, l'app arrête la ration avant une pêche prévue.
-- CA-24.1 : une récolte ou une grosse vente prévue à une date met la ration à zéro 24 à 48 h avant [pack: `harvest.fastHours`], et le dit sur la tâche.
+- CA-24.1 : une récolte ou une grosse vente prévue à une date met la ration à zéro 24 à 48 h avant [pack: `harvest.fastHoursMin` et `harvest.fastHoursMax`], et le dit sur la tâche.
 
 **US-25** — En tant qu'éleveuse, je reçois un rappel à l'heure de chaque repas.
 - CA-25.1 : notification locale aux heures du plan, sans réseau, sur Android et sur desktop. Elle affiche le bac et la ration ; la toucher ouvre Aujourd'hui.
 - CA-25.2 : les rappels se coupent par bac et globalement. Sur Android 13 et plus, la permission est demandée au premier rappel, avec une explication avant la demande système.
 
 **US-26** — En tant qu'éleveuse, je vois mon IC entre deux pesées.
-- CA-26.1 : `IC = aliment distribué / (B_fin − B_début + B_morts + B_vendue)`, classé bon (≤ 1,2), moyen ou mauvais (> 1,6) [pack: `fcr.thresholds`].
+- CA-26.1 : `IC = aliment distribué / (B_fin − B_début + B_morts + B_vendue)`, classé bon (≤ 1,2), moyen ou mauvais (> 1,6) [pack: `fcr.good` et `fcr.bad`, HYPOTHÈSES].
 - CA-26.2 : golden Oladele : 551,07 kg d'aliment pour 500 juvéniles et 498,75 kg produits → IC ≈ 1,11.
 
 **US-27** (innovation I1) — En tant qu'éleveuse, je marque « Nourri » depuis la notification du repas, sans ouvrir l'app.
@@ -148,7 +148,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-31.1 : saisie du poids total de N poissons, ou des poids individuels.
 - CA-31.2 : avec des poids individuels, le coefficient de variation est calculé ; au-delà de 30 %, ou si le plus gros pèse plus de 2 fois la moyenne, une carte « tri conseillé » s'affiche (M5).
 - CA-31.3 : la courbe se recale, et l'IC de la période se calcule (US-26).
-- CA-31.4 : rappel de pesée au bout de 7 à 10 jours sans pesée [pack: `sampling.reminderDays`] (règle R10).
+- CA-31.4 : rappel de pesée au bout de 10 jours sans pesée [pack: `sampling.reminderDays` = 10 ; Hecht 2013 : « chaque semaine ou tous les 10 jours »] (règle R10).
 
 ### E5 — Sauvegarde, restauration, export (M2)
 
@@ -176,7 +176,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 
 **US-51** — En tant qu'Audrey, j'envoie un reçu numéroté par WhatsApp.
 - CA-51.1 : numérotation continue **sans trou**, par ferme et par série [pack: `receipt.numbering`] ; un numéro n'est jamais réutilisé.
-- CA-51.2 : mentions du `CountryPack` CM : nom de la ferme, téléphone, NIU et RCCM s'ils existent (facultatifs, sans validation stricte du format du NIU), numéro, date, client, désignation, quantité, prix, total, mode de paiement et référence, reste dû, mention « TVA non applicable – IGS » (texte du pack : formule de clarté choisie par l'app, **pas une mention légale** ; `conformite-cameroun.md` §3). Le reçu ne dit jamais « conforme DGI », « certifié » ni « homologué » (liste `receipt.forbiddenClaims` du pack).
+- CA-51.2 : mentions du `CountryPack` CM : nom de la ferme, téléphone, NIU **obligatoire si la ferme en a un** (`receipt.fields.niu` = `required_if_vendor_has_one`, sans validation stricte du format), RCCM s'il existe, numéro, date, client, désignation, quantité, prix, total, mode de paiement et référence, reste dû, mention « TVA non applicable – IGS » (texte du pack : formule de clarté choisie par l'app, **pas une mention légale** ; `conformite-cameroun.md` §3). Le reçu ne dit jamais « conforme DGI », « certifié » ni « homologué » (liste `receipt.forbiddenClaims.terms` du pack, INVARIANT).
 - CA-51.3 : le reçu se partage en PDF et en image. Le message WhatsApp est prérempli ; **l'envoi est fait par l'utilisatrice**.
 - CA-51.4 : un reçu ne se supprime jamais. Une annulation produit un **avoir** numéroté qui cite le reçu ; les deux restent visibles.
 - CA-51.5 : l'app ne mentionne nulle part une homologation DGI.
@@ -184,7 +184,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 **US-52** — En tant qu'Audrey, je suis qui me doit de l'argent.
 - CA-52.1 : liste des clients avec reste dû et ancienneté de la plus vieille dette, triée par montant × ancienneté.
 - CA-52.2 : encaissement partiel ou total, rattaché aux reçus concernés (le plus ancien d'abord par défaut).
-- CA-52.3 : plafond conseillé par client [pack: `credit.defaultCeilingDays` = 1 semaine d'achats habituels, HYPOTHÈSE] ; une vente à crédit qui le dépasse affiche R15 (acompte conseillé).
+- CA-52.3 : plafond conseillé par client [pack: R15 `params.ceilingWeeks` = 1 semaine d'achats habituels, HYPOTHÈSE] ; une vente à crédit qui le dépasse affiche R15 (acompte conseillé).
 - CA-52.4 : relance WhatsApp ou SMS préremplie à J+3 et J+7 (R16) ; l'envoi est fait par l'utilisatrice, et la date de la relance est notée.
 
 **US-53** — En tant qu'Audrey, je note les commandes à venir (réservations).
@@ -215,17 +215,17 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 
 **US-61** — En tant qu'Audrey, je sais quand commander, combien de sacs, et si j'aurai l'argent.
 - CA-61.1 : besoin jusqu'à la récolte = somme des rations sur la courbe (A §0.6, méthode 1), ventilé par granulé ; sacs à acheter = arrondi supérieur de (besoin − stock) / poids du sac.
-- CA-61.2 : date limite de commande = date de rupture − délai du fournisseur − marge [pack: `feed.safetyDays` = 7, HYPOTHÈSE].
+- CA-61.2 : date limite de commande = date de rupture − délai du fournisseur − marge [pack: R2 `params.supplierLeadDays` = 2 par défaut, remplacé par le délai du fournisseur s'il est saisi, et R2 `params.safetyDays` = 7, HYPOTHÈSES ; golden G6.2].
 - CA-61.3 : comparaison avec les caisses pro : « il te manque X F » ou « l'achat est couvert, il te restera Y F » (R1-R3).
 - CA-61.4 : porte de M4 : la prévision est comparée à la consommation réelle sur 2 semaines.
 
 **US-62** — En tant qu'Audrey, je vois le compte de mon lot et le coût du kg en direct.
 - CA-62.1 : chiffre d'affaires, charges par poste, marge, coût de revient au kg (engagé et prévu à la récolte), part de l'aliment.
-- CA-62.2 : golden C §1.3 : 300 poissons, scénario de base → coût de revient de **2 238 F/kg** et résultat de **+13 374 F**. Golden C §1.4 : 1 970 F/kg et +114 585 F.
+- CA-62.2 : golden **G7.1** : 300 poissons, scénario de base → coût de revient de **2 261 F/kg** et résultat de **+8 374 F** (IGS 15 000 F, classe 2, barème du `CountryPack`). Golden **G7.4** (C §1.4) : 1 970 F/kg et +114 585 F. **Écart assumé avec le brief** : l'annexe §3.2 cite les 2 238 F/kg de C §1.3, calculés avec l'IGS de C (10 000 F). Le modèle de coût est le même ; seul le barème diffère (`golden-tests.md`, G7, contrôle de cohérence).
 
 **US-63** — En tant qu'Audrey, je vois ma trésorerie sur 12 mois et je teste des scénarios.
 - CA-63.1 : solde mensuel prévu et mois le plus tendu (golden C §1.6 : cumul de −411 970 F à la fin du mois 6 pour 300 poissons).
-- CA-63.2 : simulateur avec des curseurs (IC, prix de l'aliment, prix de vente, survie, poids de vente) → résultat du cycle en direct (golden : la grille de sensibilité de C §1.5).
+- CA-63.2 : simulateur avec des curseurs (IC, prix de l'aliment, prix de vente, survie, poids de vente) → résultat du cycle en direct (golden : la grille de sensibilité de **G7**, au barème du pack ; elle remplace celle de C §1.5, décalée de 5 000 F par l'IGS de C).
 
 **US-65** (innovation I8) — En tant qu'Audrey, je fais glisser le poids de vente ou la date de récolte sur le jumeau et je vois en direct la marge, l'aliment restant et l'effet sur la trésorerie.
 - CA-65.1 : le recalcul s'affiche en ≤ 100 ms pendant le geste. Le calcul est fait par le même `Simulator` que l'écran « Et si ».
