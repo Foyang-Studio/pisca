@@ -43,11 +43,46 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 | M. Équipe et données | Sauvegarde, restauration, export CSV, journal de plantage local | Synchronisation, rôles, mode nourrisseur, journal d'audit visible, web | — |
 | N. Rapports | Journal des recettes et des dépenses (aide à la comptabilité OHADA exigée de tout contribuable IGS), exports | Dossier de crédit en PDF | — |
 | Innovations (`innovations.md`) | I1 Nourri depuis la notification, I2 raccourcis (M2) ; I6 SMS MoMo (M3) ; I8 « et si » sur le jumeau (M4) ; I3 widget, I9 bilan partageable, I10 ration qui apprend (M5) | I4 affiche et I5 QR du reçu (Should M3 ; vérification en ligne du QR en M6), I7 photo d'étiquette (M4), I11 palette de commandes et I13 mode marché (M3), I12 vocal (exploration), I14 comparaison | Pesée et comptage par photo, conseiller en langage naturel |
+| O. Aide et recherche | Recherche unique (fonctions, réglages, données, articles d'aide), aide contextuelle sur chaque écran, rubrique d'aide complète et hors ligne, tenue à jour à chaque jalon | Aide en anglais | Assistant conversationnel |
+| P. Première impression | Splash animé signé (éditeur, version, nom de la ferme), choix de la palette (5 dont 1 dynamique), mouvement sur toute l'app | **Onboarding de découverte** (M7, quand toutes les fonctions sont établies) | — |
 | Abonnement | Licence pilote d'Audrey (palier Ferme, sans limite) | Paliers, **essai de 30 jours par code**, codes d'activation payés en mobile money, paywall | Paiement in-app par le store |
 
 **Écart assumé avec la carte de 05 :** le score de la ferme est classé V=1+ par 05, mais le jalon M5 du brief le cite. Il est donc **Should en M5**. S'il manque de temps, il passe en M7 sans retarder la clôture de M5.
 
 ## 3. Récits utilisateurs et critères d'acceptation
+
+### E0 — Expérience transverse (toutes les phases ; demandes du fondateur du 2026-12-10)
+
+**US-00** — En tant qu'éleveuse, à chaque ouverture, je vois un splash qui me stupéfie, signé et à mon nom, sans attendre plus que nécessaire.
+- CA-00.1 : le splash affiche la signature de l'éditeur (Foyang Studio, un studio de Foyang Tech), le **numéro de version** et le **nom de l'entreprise de pisciculture** de l'utilisatrice (ex. « Audrey Aqua Fish »), lu dans les paramètres de la ferme. Avant le premier accueil, l'emplacement du nom reste vide, sans texte de remplissage.
+- CA-00.2 : animation signature, novatrice et futuriste, composée sur les tokens de mouvement. Elle **masque le démarrage sans jamais l'allonger** : elle ne retarde pas le premier écran utile au-delà du budget d'ENF-3.1.
+- CA-00.3 : un tap l'abrège. Ouverte depuis une notification (« Nourri », I1) ou un raccourci (I2), l'app saute l'animation longue.
+- CA-00.4 : avec « Réduire les animations » du système, une version statique s'affiche d'un coup.
+- CA-00.5 : fluide sur l'appareil de référence (aucune image perdue au-delà du budget d'ENF-3) ; mesurée par un test de performance, pas au jugé.
+
+**US-01a** — En tant qu'utilisatrice, je choisis l'une des 5 palettes de couleurs, dont une dynamique, et l'app change de couleurs aussitôt.
+- CA-01a.1 : 4 palettes de marque et « Dynamique » (Material You, Android 12+). Repli sur la palette par défaut ailleurs, avec une explication.
+- CA-01a.2 : les couleurs de domaine (argent, réussite, attention, eau) ne changent avec aucune palette.
+
+**US-04** — En tant qu'utilisatrice, je trouve n'importe quoi depuis une seule recherche : une fonction, un réglage, un bac, un client, une vente ou un article d'aide.
+- CA-04.1 : une recherche unique, accessible de partout (icône de l'en-tête ; Ctrl+K sur grand écran), tolérante aux fautes et aux accents, en français et en anglais quand la langue est disponible ; résultats groupés (Actions, Réglages, Données, Aide).
+- CA-04.2 : un résultat « Réglage » ouvre l'écran **et met en évidence** le réglage ; un résultat « Action » lance la saisie.
+- CA-04.3 : entièrement hors ligne.
+
+**US-05** — En tant qu'utilisatrice, je comprends chaque fonction et chaque réglage grâce à une rubrique d'aide complète, et à une aide contextuelle là où je suis.
+- CA-05.1 : chaque écran a une entrée d'aide contextuelle qui ouvre l'article de cet écran.
+- CA-05.2 : rubrique « Aide » organisée par tâche (« Enregistrer un repas », « Émettre un reçu »…), avec la référence des réglages et un glossaire (IC, densité, valeur sur pied, IGS…). Articles courts, illustrés, en langage d'éleveuse.
+- CA-05.3 : **garde outillée** : un test échoue si une fonction, un écran ou un réglage livré n'a pas d'article d'aide. La rubrique grandit donc à chaque jalon, et la fin de jalon l'exige.
+- CA-05.4 : les articles sont des ressources traduisibles (R2), jamais du texte dans le code.
+
+**US-06** — En tant qu'utilisatrice, toute l'app me paraît vivante et « magique » : chaque geste répond par un mouvement juste.
+- CA-06.1 : charte du mouvement (design system) : transitions à éléments partagés entre liste et fiche, ressorts expressifs M3, micro-interactions sur chaque saisie (« Nourri », mort, vente, dépense), chiffres qui s'animent quand ils changent, états vides animés.
+- CA-06.2 : le mouvement **dit quelque chose** (d'où vient un élément, ce qui a changé, ce qui est confirmé) ; aucun mouvement décoratif qui retarde une saisie (ENF-3.2 reste prioritaire).
+- CA-06.3 : « Réduire les animations » respecté partout ; mêmes informations sans mouvement.
+
+**US-07** (M7) — En tant que nouvelle utilisatrice, je découvre l'app par un onboarding de découverte.
+- CA-07.1 : conçu **en dernier**, quand toutes les fonctions sont établies (décision du fondateur du 2026-12-10). Il ne remplace pas l'accueil de configuration d'US-01, qui reste en M1.
+- CA-07.2 : passable à tout moment, rejouable depuis l'Aide.
 
 ### E1 — Accueil et paramètres (M1)
 

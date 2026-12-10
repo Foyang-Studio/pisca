@@ -21,6 +21,7 @@ Chaque exigence est vérifiable. Les cibles chiffrées détaillées (méthode de
 - **3.3** Défilement sans image perdue visible sur les listes (historique, clients, ventes) jusqu'à 10 000 événements par lot.
 - **3.4** Aucun calcul de moteur ni accès à la base sur le thread principal.
 - **3.5** Budget de taille de l'APK fixé en phase 3 et suivi à chaque jalon (indication : ≤ 15 Mo par ABI, HYPOTHÈSE). Web (M6) : temps de premier affichage mesuré et suivi.
+- **3.6** Mouvement : toute animation tient le budget d'images de l'appareil de référence (mesure Macrobenchmark `FrameTimingMetric` sur le splash, les transitions principales et la saisie « Nourri ») ; le splash ne retarde pas le premier écran utile (US-00).
 
 ## ENF-4 Fiabilité
 - **4.1** Objectif ≥ 99,5 % de sessions sans plantage après le lancement public. Mesure : Sentry UE avec consentement, à partir de M7 (décision du 2026-12-09).
