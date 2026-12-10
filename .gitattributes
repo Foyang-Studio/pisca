@@ -1,0 +1,8 @@
+# Fins de ligne : les scripts shell gardent LF (exécutés sur Linux en CI).
+* text=auto
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.ttf binary
+*.png binary

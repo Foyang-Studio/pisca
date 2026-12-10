@@ -1,0 +1,9 @@
+# Style Kotlin de Pisca (ktlint 1.8, via Spotless).
+root = true
+
+[*.{kt,kts}]
+indent_size = 4
+max_line_length = 140
+ktlint_code_style = ktlint_official
+# Les composables commencent par une majuscule (convention Compose).
+ktlint_function_naming_ignore_when_annotated_with = Composable

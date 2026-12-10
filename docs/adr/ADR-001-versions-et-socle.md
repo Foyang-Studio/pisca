@@ -117,6 +117,19 @@ Avant tout code de production, un projet minimal doit compiler et se lancer avec
 
 **Si une étape échoue**, l'ordre de repli est le suivant : AGP 9.5.3 (si le problème vient d'AGP), puis Kotlin 2.4.21 avec AGP 9.3.x, puis l'outil concerné passé en non bloquant. Chaque repli est consigné dans un avenant à cet ADR.
 
+## 7. Avenant du spike de M1 (2026-12-10)
+
+Bibliothèques ajoutées au catalogue par le spike, absentes des tableaux du §3. Versions **stables** relevées le 2026-12-10, à la source :
+
+| Élément | Version | Date | Source | Pourquoi |
+|---|---|---|---|---|
+| Konsist | **0.18.1** | 2026-10-10 | MC `com.lemonappdev:konsist` (la 1.0.0-beta.1 n'est pas retenue) | Gardes d'architecture R1, R3, R6, R7 (`modules.md` §3) |
+| Activity Compose | **1.13.0** | — | GM `androidx.activity:activity-compose` | `setContent` dans `androidApp` |
+| JUnit 4 | **4.13.2** | 2021-02-13 | MC `junit:junit` | Exécuteur des tests d'image Roborazzi sur la JVM |
+| `compileSdk` | **37.1** (`targetSdk` reste **37**) | — | dl.google.com/android/repository : `platforms;android-37.1` stable | Les AAR de Compose 1.13.0 exigent l'API 37.1 au moins (`checkAarMetadata`) ; AGP 9.4.1 l'accepte |
+
+Les résultats du spike lui-même (réussites, replis) sont consignés dans `docs/03-architecture/spike-m1-rapport.md`.
+
 ## Annexe — relevé des versions
 
 Script exécuté le 2026-12-09 (bash) : pour chaque artefact, lecture de `maven-metadata.xml`, filtrage des versions `alpha`, `beta`, `rc`, `dev`, `eap` et `snapshot`, tri par version, et relevé de `lastUpdated`. Préversions vues au même moment, non retenues : AGP 9.6.0-alpha08, Room 3.1.0-alpha04, sqlite 2.8.0-alpha04, Koin 4.3.0-Beta1, Material3 Adaptive 1.4.0-alpha01, Hot Reload 1.4.0-alpha01, Vico 3.4.0-next.2.
