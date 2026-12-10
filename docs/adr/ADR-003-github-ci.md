@@ -38,3 +38,12 @@ Organisation retenue (détaillée dans `ci.md` en phase 3) :
 - `.github/workflows/` remplace `.gitlab-ci.yml` dans le plan de la phase 3.
 - Protection de `main` (PR et CI au vert) dès que la CI existe (M1).
 - Aucun connecteur GitHub n'est nécessaire : la CLI `gh` suffit.
+
+## Révision du 2026-12-10 : dépôt public
+
+Le fondateur rend le dépôt **public** jusqu'à la fin du développement, puis le repassera en privé. Conséquences :
+- **Actions** : les minutes des runners hébergés sont gratuites et illimitées pour un dépôt public. Le budget de 12 $ ne s'applique plus tant que le dépôt reste public.
+- **Protection de `main`** (possible gratuitement en public) : force-push et suppression interdits, historique linéaire, check « Packs et tokens » requis. Les admins ne sont pas bloqués, car la Coordination fusionne en local pour que l'auteur reste Foyang Studio.
+- **Sécurité** : analyse des secrets et protection au push activées.
+- **Runner auto-hébergé** (job `ui-test`, à partir de M2) : **ne jamais l'attacher à un dépôt public**. Une PR venue d'un fork pourrait exécuter du code sur le PC du fondateur. Jusqu'au retour en privé, `ui-test` se lance à la main sur le poste ; il ne passe pas par Actions.
+- **Contenu exposé**, accepté par le fondateur : données de la ferme pilote, recherches de marché, stratégie de prix.
