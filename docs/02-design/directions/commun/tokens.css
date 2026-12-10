@@ -546,34 +546,43 @@
   --comp-palette-swatch-check: 28px;
   --comp-palette-swatch-min-height: 96px;
   --comp-palette-swatch-disabled-opacity: 0.38;
-  --ts-display-large: 600 57px/64px "Sora", system-ui, sans-serif;
-  --ts-display-large-tracking: -0.25px;
-  --ts-display-medium: 600 45px/52px "Sora", system-ui, sans-serif;
-  --ts-display-medium-tracking: 0px;
-  --ts-display-small: 600 36px/44px "Sora", system-ui, sans-serif;
-  --ts-display-small-tracking: 0px;
-  --ts-headline-large: 600 32px/40px "Sora", system-ui, sans-serif;
-  --ts-headline-large-tracking: 0px;
-  --ts-headline-medium: 600 28px/36px "Sora", system-ui, sans-serif;
-  --ts-headline-medium-tracking: 0px;
-  --ts-headline-small: 600 24px/32px "Sora", system-ui, sans-serif;
-  --ts-headline-small-tracking: 0px;
-  --ts-title-large: 600 22px/28px "Sora", system-ui, sans-serif;
-  --ts-title-large-tracking: 0px;
-  --ts-title-medium: 600 16px/24px "Figtree", system-ui, sans-serif;
-  --ts-title-medium-tracking: 0.15px;
-  --ts-title-small: 600 14px/20px "Figtree", system-ui, sans-serif;
-  --ts-title-small-tracking: 0.1px;
-  --ts-body-large: 400 16px/24px "Figtree", system-ui, sans-serif;
-  --ts-body-large-tracking: 0.5px;
-  --ts-body-medium: 400 14px/20px "Figtree", system-ui, sans-serif;
-  --ts-body-medium-tracking: 0.25px;
-  --ts-body-small: 400 12px/16px "Figtree", system-ui, sans-serif;
-  --ts-body-small-tracking: 0.4px;
-  --ts-label-large: 600 14px/20px "Figtree", system-ui, sans-serif;
-  --ts-label-large-tracking: 0.1px;
-  --ts-label-medium: 600 12px/16px "Figtree", system-ui, sans-serif;
-  --ts-label-medium-tracking: 0.5px;
-  --ts-label-small: 600 11px/16px "Figtree", system-ui, sans-serif;
-  --ts-label-small-tracking: 0.5px;
 }
+:root, [data-police] {
+  --ts-display-large: 600 calc(57px * var(--text-scale, 1))/calc(64px * var(--text-scale, 1)) var(--font-display);
+  --ts-display-large-tracking: -0.25px;
+  --ts-display-medium: 600 calc(45px * var(--text-scale, 1))/calc(52px * var(--text-scale, 1)) var(--font-display);
+  --ts-display-medium-tracking: 0px;
+  --ts-display-small: 600 calc(36px * var(--text-scale, 1))/calc(44px * var(--text-scale, 1)) var(--font-display);
+  --ts-display-small-tracking: 0px;
+  --ts-headline-large: 600 calc(32px * var(--text-scale, 1))/calc(40px * var(--text-scale, 1)) var(--font-display);
+  --ts-headline-large-tracking: 0px;
+  --ts-headline-medium: 600 calc(28px * var(--text-scale, 1))/calc(36px * var(--text-scale, 1)) var(--font-display);
+  --ts-headline-medium-tracking: 0px;
+  --ts-headline-small: 600 calc(24px * var(--text-scale, 1))/calc(32px * var(--text-scale, 1)) var(--font-display);
+  --ts-headline-small-tracking: 0px;
+  --ts-title-large: 600 calc(22px * var(--text-scale, 1))/calc(28px * var(--text-scale, 1)) var(--font-display);
+  --ts-title-large-tracking: 0px;
+  --ts-title-medium: 600 calc(16px * var(--text-scale, 1))/calc(24px * var(--text-scale, 1)) var(--font-text);
+  --ts-title-medium-tracking: 0.15px;
+  --ts-title-small: 600 calc(14px * var(--text-scale, 1))/calc(20px * var(--text-scale, 1)) var(--font-text);
+  --ts-title-small-tracking: 0.1px;
+  --ts-body-large: 400 calc(16px * var(--text-scale, 1))/calc(24px * var(--text-scale, 1)) var(--font-text);
+  --ts-body-large-tracking: 0.5px;
+  --ts-body-medium: 400 calc(14px * var(--text-scale, 1))/calc(20px * var(--text-scale, 1)) var(--font-text);
+  --ts-body-medium-tracking: 0.25px;
+  --ts-body-small: 400 calc(12px * var(--text-scale, 1))/calc(16px * var(--text-scale, 1)) var(--font-text);
+  --ts-body-small-tracking: 0.4px;
+  --ts-label-large: 600 calc(14px * var(--text-scale, 1))/calc(20px * var(--text-scale, 1)) var(--font-text);
+  --ts-label-large-tracking: 0.1px;
+  --ts-label-medium: 600 calc(12px * var(--text-scale, 1))/calc(16px * var(--text-scale, 1)) var(--font-text);
+  --ts-label-medium-tracking: 0.5px;
+  --ts-label-small: 600 calc(11px * var(--text-scale, 1))/calc(16px * var(--text-scale, 1)) var(--font-text);
+  --ts-label-small-tracking: 0.5px;
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-text: "Figtree", system-ui, sans-serif;
+  --font-num: var(--font-display);
+}
+[data-police="pisca"] { --font-display: "Sora", system-ui, sans-serif; --font-text: "Figtree", system-ui, sans-serif; --font-num: var(--font-display); }
+[data-police="lisible"] { --font-display: "Atkinson Hyperlegible Next", system-ui, sans-serif; --font-text: "Atkinson Hyperlegible Next", system-ui, sans-serif; --font-num: var(--font-display); }
+[data-police="net"] { --font-display: "Manrope", system-ui, sans-serif; --font-text: "Inter", system-ui, sans-serif; --font-num: var(--font-text); }
+[data-police="chaleureux"] { --font-display: "Fraunces", system-ui, sans-serif; --font-text: "Figtree", system-ui, sans-serif; --font-num: var(--font-text); }

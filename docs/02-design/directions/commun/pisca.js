@@ -265,6 +265,41 @@
   // Sur desktop et web, comme sur Android < 12, « Dynamique » n'existe pas : repli sur la palette par défaut.
   const dynamicAvailable = () => device === 'phone';
   const effectivePalette = () => (palette === 'dynamic' && !dynamicAvailable()) ? PAL.default : palette;
+  const TY = window.PISCA_TYPE || { default: 'pisca', list: [], textScale: { steps: [1], default: 1, maxCombined: 2 } };
+  const store = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
+  const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* stockage indisponible : choix gardé pour la session */ } };
+  let police = store('pisca.police', TY.default);
+  let textScale = +store('pisca.taille', TY.textScale.default);
+  let systemScale = 1; // simulation de la taille système, dans la maquette seulement
+  const combined = () => Math.min(TY.textScale.maxCombined, textScale * systemScale);
+  const pct = x => `${Math.round(x * 100)} %`;
+  const kb = b => `${new Intl.NumberFormat('fr-FR').format(Math.round(b / 1000))} Ko`;
+  // Les polices des autres accords ne se chargent que lorsque la rubrique Apparence les montre.
+  let fontsLoaded = false;
+  function loadPairingFonts() {
+    if (fontsLoaded) return; fontsLoaded = true;
+    const fams = [...new Set(TY.list.flatMap(t => [t.display, t.text]))].filter(f => !/^(Sora|Figtree)$/.test(f));
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = `https://fonts.googleapis.com/css2?${fams.map(f => `family=${f.replace(/ /g, '+')}:wght@400;600;700`).join('&')}&display=swap`;
+    document.head.appendChild(l);
+  }
+  function applyType() {
+    if (!root) return;
+    if (police !== TY.default) loadPairingFonts();
+    root.dataset.police = police;
+    root.style.setProperty('--text-scale', combined());
+    $$('[data-pol]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.pol === police)));
+    $$('[data-size-out]').forEach(e => { e.textContent = pct(textScale); });
+    $$('[data-size-note]').forEach(e => { e.innerHTML = sizeNote(); });
+    $$('[data-sys]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.sys === systemScale)));
+  }
+  function sizeNote() {
+    const raw = textScale * systemScale, cap = raw > TY.textScale.maxCombined;
+    return `Taille réelle : ${pct(textScale)} dans Pisca × ${pct(systemScale)} du téléphone = <b>${pct(combined())}</b>${cap ? ` (plafonnée à ${pct(TY.textScale.maxCombined)})` : ''}.`;
+  }
+  function setPolice(id) { police = id; keep('pisca.police', id); swap(() => applyType()); }
+  function setTextScale(i) { textScale = TY.textScale.steps[i]; keep('pisca.taille', textScale); applyType(); }
+
   function applyPalette() {
     if (!root) return;
     root.dataset.palette = effectivePalette();
@@ -327,7 +362,8 @@
   const SETTINGS = [
     { id: 'couleurs', label: 'Couleurs', kw: 'palette couleur dynamique colors theme', sub: 'Eau profonde' },
     { id: 'theme', label: 'Thème clair ou sombre', kw: 'sombre nuit dark light mode', sub: 'Comme le téléphone' },
-    { id: 'police', label: 'Police et taille du texte', kw: 'typographie lettres grand petit font size text', sub: 'Sora et Figtree · 100 %' },
+    { id: 'police', label: 'Police', kw: 'typographie lettres font typeface', sub: 'Pisca' },
+    { id: 'taille', label: 'Taille du texte', kw: 'grand petit agrandir lire text size zoom', sub: '100 %' },
     { id: 'animations', label: 'Animations', kw: 'mouvement reduire motion animation', sub: 'Comme le téléphone' },
     { id: 'langue', label: 'Langue', kw: 'francais anglais english language', sub: 'Français' },
     { id: 'ferme', label: 'Ma ferme', kw: 'nom entreprise lieu farm name', sub: 'Audrey Aqua Fish · Yaoundé' },
@@ -450,13 +486,26 @@
 
   // Écrans Paramètres, Recherche, Aide et Article, communs aux trois directions.
   const builtinScreens = {
-    settings: () => `<div class="stack settings">
+    settings: () => { loadPairingFonts(); const si = Math.max(0, TY.textScale.steps.indexOf(textScale)); return `<div class="stack settings">
+      <h2 class="t-headline-s appear-h">Apparence</h2>
+      <section class="card stack preview" aria-label="Aperçu en direct" aria-live="polite"><span class="t-label-s mut">Aperçu en direct</span>
+        <div class="pv-row"><span class="t-title-m">Nourrir le bac A</span><span class="clock">08:15</span></div>
+        <p class="t-body-m mut">2,2 kg de granulé 6 mm · 12 boîtes. Le repas d’hier a été donné à l’heure.</p>
+        <div class="pv-row"><span class="t-body-m">Encaissé aujourd’hui</span><span class="money-medium num">111 700 F</span></div></section>
       <section class="card stack" data-set="couleurs" aria-labelledby="hCol"><div class="spread"><h2 id="hCol" class="t-title-m">Couleurs</h2><span class="t-body-s mut">sur cet appareil</span></div>
         <div class="swatches" role="radiogroup" aria-labelledby="hCol">${PAL.list.map(swatch).join('')}</div>
         <p class="t-body-m" data-pal-note>${paletteNote()}</p>
         <p class="t-body-s mut">L’argent, les alertes, la réussite et l’eau gardent toujours leurs couleurs, pour que tu les reconnaisses partout.</p></section>
+      <section class="card stack" data-set="police" aria-labelledby="hPol"><h2 id="hPol" class="t-title-m">Police</h2>
+        <div class="pols" role="radiogroup" aria-labelledby="hPol">${TY.list.map(t => `<button class="pol" role="radio" data-pol="${t.id}" data-police="${t.id}" aria-checked="${t.id === police}">
+          <span class="pol-aa">Aa</span><span class="pol-n money-small num">1 240 F</span><span class="t-title-s">${t.label}</span><span class="t-body-s mut">${t.display === t.text ? t.display : `${t.display} et ${t.text}`} · ${kb(t.bytes)}</span></button>`).join('')}</div>
+        <p class="t-body-s mut">Les chiffres restent alignés en colonnes avec chaque police.</p></section>
+      <section class="card stack" data-set="taille" aria-labelledby="hSize"><div class="spread"><h2 id="hSize" class="t-title-m">Taille du texte</h2><span class="t-title-m" data-size-out>${pct(textScale)}</span></div>
+        <div class="size-row"><span class="t-body-s" aria-hidden="true">A</span><input type="range" min="0" max="${TY.textScale.steps.length - 1}" step="1" value="${si}" data-size aria-labelledby="hSize" aria-valuetext="${pct(textScale)}"><span class="t-title-l" aria-hidden="true">A</span></div>
+        <p class="t-body-s mut" data-size-note>${sizeNote()}</p>
+        <div class="row" style="gap:var(--sp-2);flex-wrap:wrap"><span class="t-body-s mut">Simuler la taille du téléphone :</span><div class="demo-seg sys-seg" role="group" aria-label="Taille système simulée">${[1, 1.5, 2].map(x => `<button data-sys="${x}" aria-pressed="${x === systemScale}">${pct(x)}</button>`).join('')}</div></div></section>
       <section class="card low stack"><h2 class="t-title-m">Autres réglages</h2>
-        ${SETTINGS.filter(x => x.id !== 'couleurs').map(x => `<button class="setrow" data-set="${x.id}" data-toast="${x.label} (maquette)"><span class="t-title-s">${x.label}</span><span class="t-body-m mut">${x.sub}</span></button>`).join('')}</section></div>`,
+        ${SETTINGS.filter(x => !['couleurs', 'police'].includes(x.id)).map(x => `<button class="setrow" data-set="${x.id}" data-toast="${x.label} (maquette)"><span class="t-title-s">${x.label}</span><span class="t-body-m mut">${x.sub}</span></button>`).join('')}</section></div>`; },
     search: () => `<div class="stack srch"><label class="sfield">${I('search')}<input id="sq" type="search" placeholder="Une fonction, un réglage, un bac, un client…" value="${esc(searchQ)}" autocomplete="off" aria-label="Recherche" aria-controls="sres"></label>
       <div id="sres" class="sres" role="region" aria-live="polite" aria-label="Résultats">${resultsHTML(searchQ)}</div></div>`,
     help: () => `<div class="stack help"><button class="sfield" data-nav="search">${I('search')}<span class="t-body-l mut">Chercher dans l’aide et dans l’app</span></button>
@@ -468,6 +517,7 @@
   function render() {
     const scr = cfg.screens[screen] || builtinScreens[screen];
     const html = cfg.shells[device](scr ? scr(device) : '', screen);
+    root.dataset.police = police; root.style.setProperty('--text-scale', combined());
     root.className = `device ${device}`;
     root.dataset.theme = theme;
     root.dataset.palette = effectivePalette();
@@ -476,6 +526,7 @@
     $$('[data-nav]', root).forEach(b => b.setAttribute('aria-current', b.dataset.nav === screen ? 'page' : 'false'));
     cfg.after && cfg.after(root, device, screen);
     applyPalette();
+    applyType();
     if (highlight) requestAnimationFrame(flashHighlight);
     if (screen === 'search') { const sq = $('#sq', root); if (sq) { sq.focus(); sq.setSelectionRange(sq.value.length, sq.value.length); } }
   }
@@ -667,6 +718,8 @@
       if (t.dataset.device) { device = t.dataset.device; $$('[data-device]').forEach(b => b.setAttribute('aria-pressed', b === t)); render(); return; }
       if (t.dataset.theme) { theme = t.dataset.theme; $$('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', b === t)); root.dataset.theme = theme; applyPalette(); return; }
       if (t.dataset.pal) { setPalette(t.dataset.pal); return; }
+      if (t.dataset.pol) { setPolice(t.dataset.pol); return; }
+      if (t.dataset.sys) { systemScale = +t.dataset.sys; applyType(); return; }
       if (!root.contains(t)) return;
       if (t.dataset.nav) { closeOverlays(); go(t.dataset.nav); return; }
       if (t.hasAttribute('data-back')) { swap(() => { screen = history.pop() || 'today'; render(); }); return; }
@@ -689,6 +742,7 @@
     document.addEventListener('input', e => {
       if (e.target.closest('.sheet')) updateSave();
       if (e.target.closest('.palette')) palRender(e.target.value);
+      if (e.target.hasAttribute('data-size')) { setTextScale(+e.target.value); e.target.setAttribute('aria-valuetext', pct(textScale)); }
       if (e.target.id === 'sq') { searchQ = e.target.value; $('#sres', root).innerHTML = resultsHTML(searchQ); }
     });
     document.addEventListener('keydown', e => {

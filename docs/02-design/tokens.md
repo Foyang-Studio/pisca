@@ -307,7 +307,7 @@ Trois groupes complètent `sys.motion` depuis le lot 1b. Ils sont fixés dans `o
 - `haptics` : les quatre retours haptiques et leurs constantes Android. Voir `mouvement.md` §5 ;
 - `splash` : plafonds, relais et dimensions de l'écran d'ouverture. Voir `identite.md` §5.2 et l'ADR-004.
 
-`sys.brand` (`mark`, `onMark`, `gold`, `deepWater`, `water`, `foam`) nomme les couleurs de marque de l'écran d'ouverture. Ce sont des tons des rampes partagées : ils ne dépendent donc ni de la palette ni du thème (`--brand-*` en CSS). L'échelle typographique est aussi exportée en CSS (`--ts-<rôle>` et `--ts-<rôle>-tracking`).
+`sys.brand` (`mark`, `onMark`, `gold`, `deepWater`, `water`, `foam`) nomme les couleurs de marque de l'écran d'ouverture. Ce sont des tons des rampes partagées : ils ne dépendent donc ni de la palette ni du thème (`--brand-*` en CSS). L'échelle typographique est aussi exportée en CSS (`--ts-<rôle>` et `--ts-<rôle>-tracking`). Chaque rôle cite `--font-display` ou `--font-text` et se multiplie par `--text-scale` : un attribut `data-police` sur un conteneur change l'accord typographique (`sys.typePairings`, `identite.md` §6.1), et `--text-scale` la taille du texte (`sys.textScale`, §6.2). Les chiffres utilisent `--font-num`, qui a toujours des chiffres tabulaires.
 
 ### Catalogue des animations
 

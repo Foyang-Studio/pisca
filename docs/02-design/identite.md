@@ -228,6 +228,40 @@ Vérification faite le 2026-12-09 : fichiers `OFL.txt` et `METADATA.pb` lus dans
 
 À faire en M1 et **non mesuré ici** : sous-ensemble latin + symboles (`F`, `–`, `±`, `≈`) avec `pyftsubset`, et mesure du gain sur l'APK (budget de taille de la phase 3). Aucune des deux polices n'a de zéro barré : la confusion 0/O est traitée autrement (les champs numériques n'acceptent que des chiffres, clavier numérique ; les références alphanumériques de reçu évitent la lettre O).
 
+### 6.1 Quatre accords au choix (US-01b, demande du 2026-12-10)
+
+L'éleveuse choisit sa police dans **Paramètres → Apparence**, comme ses couleurs. Les accords sont des tokens (`sys.typePairings`) : chacun nomme une face de titres, une face de texte et la face des chiffres (`num`). **Tous les chiffres de l'app, montants, heures et effectifs, passent par la face `num`, qui doit avoir des chiffres tabulaires.** Un accord dont la face de titres n'en a pas reste donc possible : ses chiffres prennent la face de texte.
+
+Vérifications du 2026-12-10 :
+- **licences et poids** : lus à la source, dans le dépôt `github.com/google/fonts` (`ofl/<famille>/OFL.txt`, `METADATA.pb`, et la taille des fichiers donnée par l'API du dépôt) ;
+- **chiffres tabulaires** : mesurés dans le navigateur. Avec `font-variant-numeric: tabular-nums`, les dix chiffres doivent avoir une seule largeur ;
+- **lettres des langues du Cameroun** : ɛ ɔ ŋ ə et leurs capitales, utiles pour des noms de clients ou de fermes en ewondo, bassa ou duala (alphabet général des langues camerounaises). Mesurées dans le navigateur sur les fichiers que sert Google Fonts : une lettre absente tombe sur une police de repli, et sa largeur change avec elle.
+
+| Accord | Titres | Texte | Chiffres | Licence | Poids embarqué (TTF variables, avant sous-ensemble) | Chiffres tabulaires | ɛ ɔ ŋ ə |
+|---|---|---|---|---|---|---|---|
+| **Pisca** (défaut) | Sora | Figtree | Sora | OFL 1.1 (les deux) | 111 400 + 62 712 = **174 Ko** | oui, les deux | ŋ seulement |
+| **Lisible** | Atkinson Hyperlegible Next | la même | la même | OFL 1.1, Braille Institute | **115 Ko** | oui | aucune |
+| **Net** | Manrope | Inter | Inter | OFL 1.1 (les deux) | 164 700 + 876 576 = **1 041 Ko** | oui, les deux | **toutes** (Inter) ; Manrope : ŋ et ə |
+| **Chaleureux** | Fraunces | Figtree | **Figtree** | OFL 1.1 (les deux) | 360 440 + 62 712 = **423 Ko** | Fraunces **non**, Figtree oui | ŋ et ə (Fraunces) |
+
+- **Lisible** est l'accord d'accessibilité. L'Atkinson Hyperlegible a été dessinée par le Braille Institute pour les malvoyants, avec des formes qui ne se confondent pas (l, I, 1 ; 0, O).
+- **Net** est le plus lourd. Inter variable porte un axe de taille optique. Le sous-ensemble (latin, latin étendu, lettres camerounaises, symboles monétaires) et la mesure du gain sont à faire en M1. Si Inter dépasse le budget de l'APK, elle passe en instances statiques 400 et 600.
+- **Chaleureux** : Fraunces, une serif douce, est réservée aux titres. Elle n'a pas de chiffres tabulaires (mesuré : dix largeurs différentes) ; ses chiffres passent donc en Figtree.
+- **Écartées** : Lexend, conçue pour la fluidité de lecture, n'a pas de chiffres tabulaires (mesuré). Noto Sans couvre tout, mais pèse 2 049 Ko en variable.
+- **Lettres camerounaises** : seule Inter les couvre toutes. Ailleurs, Android remplace la lettre absente par la police système (Roboto ou Noto), sans case vide, mais avec un dessin différent au milieu du mot. C'est acceptable pour un nom propre. Le vérifier sur les fichiers TTF eux-mêmes, et non sur les sous-ensembles web, est à faire en M1.
+
+### 6.2 Taille du texte
+
+- Un curseur à six crans dans Apparence : 85, 92, 100, 108, 115 et 130 % (`sys.textScale.steps`).
+- La taille de l'app **se multiplie** avec celle du téléphone. La taille réelle est plafonnée à **200 %** (`maxCombined`).
+- **Aucune troncature jusqu'à 200 %** : les en-têtes passent sur deux lignes, les rangées de tâches s'empilent, et aucun texte n'est coupé par une ellipse, sauf un nom propre dans une liste, qui garde alors sa forme complète dans TalkBack.
+- Compose : `LocalDensity` est fourni avec `fontScale = min(2, système × app)`. Android 14 agrandit les grandes tailles de manière non linéaire ; il faut vérifier que la multiplication ne contourne pas cette courbe, au spike M1.
+- Les tests d'image (R9) passent déjà à 200 %. Ils se font aussi avec chaque accord.
+
+### 6.3 Rubrique Apparence
+
+Paramètres s'ouvre sur **Apparence** : un aperçu en direct (une tâche, un montant, une phrase), puis Couleurs (§2.1), Police (§6.1) et Taille du texte (§6.2). Tout s'applique **sur-le-champ**, dans l'aperçu comme dans toute l'app, sans redémarrage. Le composant est spécifié dans `composants.md` §12, et la maquette est dans `directions/a-flottante.html?screen=settings`. Les préférences sont rangées par appareil dans DataStore : `couleurs`, `police`, `tailleTexte`.
+
 ## 7. Ton de voix : une grande sœur qui sait compter
 
 Tutoiement, phrases courtes, verbes d'action, le chiffre en FCFA avant l'adjectif. Elle connaît le métier et la comptabilité ; elle ne fait pas la leçon et ne félicite pas pour rien.

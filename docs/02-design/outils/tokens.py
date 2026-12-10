@@ -623,13 +623,27 @@ def export_css(tokens, preview):
                 unitless = any(w in k.lower() for w in ('opacity', 'aspect', 'lanes', 'minutes'))
                 out.append(f'  --comp-{kebab(name)}-{kebab(k)}: {v}{"" if unitless else "px"};')
     faces = tokens['sys']['typeface']
+    # Les rôles typographiques sont redéclarés sur chaque conteneur [data-police] : une variable
+    # qui en cite une autre se résout là où elle est déclarée, et la police comme la taille du
+    # texte (--text-scale) changent sur le conteneur, pas sur :root.
+    out.append('}')
+    out.append(':root, [data-police] {')
     for k, v in tokens['sys']['typescale'].items():
         if k.startswith('$'):
             continue
-        face = faces[v['font']]
-        out.append(f'  --ts-{kebab(k)}: {v["weight"]} {v["size"]}px/{v["line"]}px "{face["family"]}", {face["fallback"]}, sans-serif;')
+        fam = 'var(--font-display)' if v['font'] == 'display' else 'var(--font-text)'
+        out.append(f'  --ts-{kebab(k)}: {v["weight"]} calc({v["size"]}px * var(--text-scale, 1))/calc({v["line"]}px * var(--text-scale, 1)) {fam};')
         out.append(f'  --ts-{kebab(k)}-tracking: {v["tracking"]}px;')
+    tp = tokens['sys']['typePairings']
+    fb = f'{faces["text"]["fallback"]}, sans-serif'
+    out.append(f'  --font-display: "{faces["display"]["family"]}", {fb};')
+    out.append(f'  --font-text: "{faces["text"]["family"]}", {fb};')
+    out.append('  --font-num: var(--font-display);')
     out.append('}')
+    # Accords typographiques : un attribut data-police sur le conteneur change les trois faces.
+    for pid in tp['order']:
+        pr = tp[pid]
+        out.append(f'[data-police="{pid}"] {{ --font-display: "{pr["display"]}", {fb}; --font-text: "{pr["text"]}", {fb}; --font-num: var(--font-{pr["num"]}); }}')
     target = DESIGN / 'directions' / 'commun' / 'tokens.css'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('\n'.join(out) + '\n', encoding='utf-8')
@@ -639,7 +653,8 @@ def export_css(tokens, preview):
     meta.append({'id': 'dynamic', 'label': pals['dynamic']['label'], 'terrain': "Les couleurs de ton fond d'écran",
                  'minSdk': pals['dynamic']['minSdk']})
     js = ('/* GÉNÉRÉ par docs/02-design/outils/tokens.py : ne pas modifier à la main. */\n'
-          f'window.PISCA_PALETTES = {json.dumps({"default": kebab(pals["default"]), "list": meta}, ensure_ascii=False)};\n')
+          f'window.PISCA_PALETTES = {json.dumps({"default": kebab(pals["default"]), "list": meta}, ensure_ascii=False)};\n'
+          f'window.PISCA_TYPE = {json.dumps({"default": tp["default"], "list": [dict(id=i, **tp[i]) for i in tp["order"]], "textScale": tokens["sys"]["textScale"]}, ensure_ascii=False)};\n')
     (target.parent / 'palettes.js').write_text(js, encoding='utf-8')
     # Le mouvement pour les animations dessinées (canvas) des maquettes : mêmes ressorts que Compose.
     mo = tokens['sys']['motion']

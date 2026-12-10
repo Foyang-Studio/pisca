@@ -1,6 +1,6 @@
 # Composants de base
 
-Phase 2, lot 1. Les huit composants qui portent l'identité de Pisca (le huitième, la pastille de couleurs, ajouté le 2026-12-10). Le lot 1b y ajoute le cadrage de la recherche unique et de l'aide (§9 à §11). Chacun est spécifié par ses **tokens** (`tokens.md`), ses **états**, son **comportement** et son **accessibilité**. Ils sont rendus, en état de marche, dans les trois maquettes de [`directions/`](directions/) ; en M1 ils entrent dans `core:designsystem` avec leurs previews et leurs tests d'image (R9), en clair, en sombre et à 200 % de police.
+Phase 2, lot 1. Les huit composants qui portent l'identité de Pisca (le huitième, la pastille de couleurs, ajouté le 2026-12-10). Le lot 1b y ajoute le cadrage de la recherche unique et de l'aide (§9 à §11) et la rubrique Apparence (§12). Chacun est spécifié par ses **tokens** (`tokens.md`), ses **états**, son **comportement** et son **accessibilité**. Ils sont rendus, en état de marche, dans les trois maquettes de [`directions/`](directions/) ; en M1 ils entrent dans `core:designsystem` avec leurs previews et leurs tests d'image (R9), en clair, en sombre et à 200 % de police.
 
 Règles communes :
 - aucun littéral de couleur, de dimension ou de durée : tout vient des tokens (R4) ;
@@ -175,6 +175,20 @@ La rubrique grandit ainsi à chaque jalon, et la fin de jalon l'exige.
 
 ---
 
+## 12. Rubrique Apparence (`AppearanceSettings`)
+
+Lot 1b, US-01b. Tête de l'écran Paramètres (`identite.md` §6.3).
+
+| | |
+|---|---|
+| Ordre | Aperçu en direct, Couleurs (`PaletteSwatch`, §8), Police, Taille du texte |
+| Aperçu | Une carte bordée (`outlineVariant`) avec une tâche (`titleMedium` et l'heure), une phrase (`bodyMedium`) et un montant (`moneyMedium`). Elle montre le résultat de chaque réglage sans quitter l'écran. TalkBack annonce le changement par une région polie |
+| Police | Un groupe de boutons radio : quatre cartes, deux par ligne. **Chaque carte est écrite dans l'accord qu'elle propose** : « Aa », « 1 240 F », le nom, les familles et le poids. La carte choisie : anneau `primary`, coin `extraLarge` (ressort `fastSpatial`). Application immédiate, par le même fondu que les couleurs |
+| Taille | Un curseur à six crans (85 à 130 %), entre un petit et un grand « A », avec le pourcentage à droite. Sous le curseur : « Taille réelle : 130 % dans Pisca × 150 % du téléphone = 195 % ». Au-delà de 200 % : « (plafonnée à 200 %) ». TalkBack lit le pourcentage (`aria-valuetext`) |
+| Recherche | « police », « taille », « grand texte », « font size » mènent à leur section, mise en évidence (§9) |
+
+---
+
 ## Non vérifié à ce stade
 
 - Disponibilité dans Material3 1.5.0 (Compose Multiplatform 1.13) de `FloatingToolbar`, `FloatingActionButtonMenu`, `ButtonGroup` et `MaterialShapes` : **à vérifier au spike M1**. S'il en manque, ils s'écrivent dans `core:designsystem` d'après cette spécification.
@@ -184,3 +198,4 @@ La rubrique grandit ainsi à chaque jalon, et la fin de jalon l'exige.
 - La navigation au clavier par flèches dans le groupe de pastilles n'est pas encore jouée dans les maquettes HTML (seulement Tab, puis Entrée).
 - Recherche unique (§9) : le classement et la tolérance aux fautes sont joués dans la maquette sur un index d'une cinquantaine d'entrées. Leur coût sur un vrai index Room (plusieurs milliers de ventes) n'est pas mesuré ; une table FTS4 est l'hypothèse à éprouver en M1.
 - Aide (§11) : les onze articles de la maquette sont des exemples, ni relus par Audrey ni traduits.
+- Apparence (§12) : les accords autres que Pisca sont chargés depuis Google Fonts dans la maquette. Dans l'app, ils sont embarqués, et leur poids après sous-ensemble n'est pas encore mesuré (`identite.md` §6.1).

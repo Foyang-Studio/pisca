@@ -24,13 +24,13 @@
   .tile.hero .mut { color: var(--c-on-primary-container); }
   .mini-weather { display: flex; gap: 3px; } .mini-weather span { width: 10px; height: 18px; border-radius: 3px; background: var(--c-outline-variant); }
   .mini-weather span.sun { background: var(--d-money-color); } .mini-weather span.storm { background: var(--c-error); } .mini-weather span.now { outline: 2px solid var(--c-on-surface); outline-offset: 1px; }
-  .saisir { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; height: 64px; padding: 0 28px 0 22px; border: 0; border-radius: var(--shape-full); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: inline-flex; align-items: center; gap: 10px; font: 600 17px/24px "Figtree", sans-serif; box-shadow: var(--shadow); }
+  .saisir { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; height: 64px; padding: 0 28px 0 22px; border: 0; border-radius: var(--shape-full); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: inline-flex; align-items: center; gap: 10px; font: 600 calc(17px * var(--text-scale, 1))/calc(24px * var(--text-scale, 1)) var(--font-text); box-shadow: var(--shadow); }
   .drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 300px; z-index: 32; background: var(--c-surface-container-low); border-radius: 0 var(--shape-extra-large) var(--shape-extra-large) 0; padding: 24px 12px; transform: translateX(-105%); transition: transform var(--dur-default-spatial) var(--ease-default-spatial); display: flex; flex-direction: column; gap: 2px; }
   .drawer.on { transform: none; }
-  .drawer button { border: 0; background: none; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 16px; border-radius: var(--shape-full); font: 600 15px/20px "Figtree", sans-serif; color: var(--c-on-surface-variant); text-align: left; }
+  .drawer button { border: 0; background: none; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 16px; border-radius: var(--shape-full); font: 600 calc(15px * var(--text-scale, 1))/calc(20px * var(--text-scale, 1)) var(--font-text); color: var(--c-on-surface-variant); text-align: left; }
   .drawer button[aria-current="page"] { background: var(--c-secondary-container); color: var(--c-on-secondary-container); }
   .entrygrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .entrygrid button { border: 0; border-radius: var(--shape-extra-large); background: var(--c-surface-container-highest); min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: 600 15px/20px "Figtree", sans-serif; color: var(--c-on-surface); }
+  .entrygrid button { border: 0; border-radius: var(--shape-extra-large); background: var(--c-surface-container-highest); min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: 600 calc(15px * var(--text-scale, 1))/calc(20px * var(--text-scale, 1)) var(--font-text); color: var(--c-on-surface); }
   .entrygrid .ic { width: 32px; height: 32px; color: var(--c-primary); }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-default-spatial); }
   /* Desktop : liste (tuiles) + détail */

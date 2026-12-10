@@ -15,17 +15,17 @@
   .appbar h1 { flex: 1; }
   .content { padding: 0 16px 24px; display: flex; flex-direction: column; gap: 12px; }
   .navbar { flex: none; height: 72px; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; background: var(--c-surface-container); padding: 6px 8px 0; }
-  .navbar button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--c-on-surface-variant); font: 600 12px/16px "Figtree", sans-serif; position: relative; z-index: 1; min-height: 56px; }
+  .navbar button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--c-on-surface-variant); font: 600 calc(12px * var(--text-scale, 1))/calc(16px * var(--text-scale, 1)) var(--font-text); position: relative; z-index: 1; min-height: 56px; }
   .navbar button .ib { width: 56px; height: 32px; display: grid; place-items: center; }
   .navbar button[aria-current="page"] { color: var(--c-on-surface); }
   .navbar button[aria-current="page"] .ib { color: var(--c-on-secondary-container); }
   .pillind { position: absolute; top: 6px; height: 32px; width: 56px; border-radius: var(--shape-full); background: var(--c-secondary-container); transition: left var(--dur-fast-spatial) var(--ease-fast-spatial); }
-  .fab { position: absolute; right: 16px; bottom: 88px; z-index: 20; height: 64px; border: 0; border-radius: var(--shape-large-increased); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: inline-flex; align-items: center; gap: 10px; padding: 0 22px 0 18px; font: 600 16px/24px "Figtree", sans-serif; box-shadow: var(--shadow);
+  .fab { position: absolute; right: 16px; bottom: 88px; z-index: 20; height: 64px; border: 0; border-radius: var(--shape-large-increased); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: inline-flex; align-items: center; gap: 10px; padding: 0 22px 0 18px; font: 600 calc(16px * var(--text-scale, 1))/calc(24px * var(--text-scale, 1)) var(--font-text); box-shadow: var(--shadow);
     transition: border-radius var(--dur-fast-spatial) var(--ease-fast-spatial); }
   .fab:active { border-radius: var(--shape-medium); }
   .fab.small span { display: none; } .fab.small { padding: 0 20px; }
   .entrygrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .entrygrid button { border: 0; border-radius: var(--shape-extra-large); background: var(--c-surface-container-highest); color: var(--c-on-surface); min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: 600 15px/20px "Figtree", sans-serif;
+  .entrygrid button { border: 0; border-radius: var(--shape-extra-large); background: var(--c-surface-container-highest); color: var(--c-on-surface); min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: 600 calc(15px * var(--text-scale, 1))/calc(20px * var(--text-scale, 1)) var(--font-text);
     transition: border-radius var(--dur-fast-spatial) var(--ease-fast-spatial); }
   .entrygrid button:active { border-radius: var(--shape-medium); }
   .entrygrid .ic { width: 32px; height: 32px; color: var(--c-primary); }
@@ -35,7 +35,7 @@
   /* Desktop : rail étroit */
   .rail { width: 96px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 0; background: var(--c-surface-container-low); }
   .rail .rfab { width: 56px; height: 56px; border: 0; border-radius: var(--shape-large); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: grid; place-items: center; margin-bottom: 20px; }
-  .rail button.nav { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--c-on-surface-variant); font: 600 12px/16px "Figtree", sans-serif; min-height: 56px; }
+  .rail button.nav { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--c-on-surface-variant); font: 600 calc(12px * var(--text-scale, 1))/calc(16px * var(--text-scale, 1)) var(--font-text); min-height: 56px; }
   .rail button.nav .ib { width: 56px; height: 32px; border-radius: var(--shape-full); display: grid; place-items: center; transition: background-color var(--dur-default-effects) var(--ease-default-effects); }
   .rail button.nav[aria-current="page"] { color: var(--c-on-surface); }
   .rail button.nav[aria-current="page"] .ib { background: var(--c-secondary-container); color: var(--c-on-secondary-container); }

@@ -11,13 +11,13 @@
 <link rel="stylesheet" href="commun/pisca.css">
 <style>
   /* ── Direction A : barre d'outils flottante + bouton de saisie qui se déploie en menu ── */
-  .appbar { display: flex; align-items: center; gap: 4px; padding: 4px 8px 4px 20px; min-height: 64px; flex: none; }
+  .appbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 8px 4px 20px; min-height: 64px; flex: none; }
   .appbar h1 { flex: 1; }
   .content { padding: 0 16px 120px; display: flex; flex-direction: column; gap: 12px; }
   .dock { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; z-index: 20; pointer-events: none; }
   .ftb { pointer-events: auto; display: flex; align-items: center; gap: 2px; height: 64px; padding: 8px; border-radius: var(--shape-full); background: var(--c-surface-container-highest); box-shadow: var(--shadow);
     transition: transform var(--dur-default-spatial) var(--ease-default-spatial), padding var(--dur-default-spatial) var(--ease-default-spatial); }
-  .ftb button { border: 0; background: none; height: 48px; min-width: 48px; border-radius: var(--shape-full); display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--c-on-surface-variant); font: 600 14px/20px "Figtree", sans-serif;
+  .ftb button { border: 0; background: none; height: 48px; min-width: 48px; border-radius: var(--shape-full); display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--c-on-surface-variant); font: 600 calc(14px * var(--text-scale, 1))/calc(20px * var(--text-scale, 1)) var(--font-text);
     transition: background-color var(--dur-default-effects) var(--ease-default-effects), padding var(--dur-fast-spatial) var(--ease-fast-spatial); }
   .ftb, .ftb button { flex: none; }
   .ftb button span { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width var(--dur-fast-spatial) var(--ease-fast-spatial); }
@@ -34,7 +34,7 @@
   /* Fermé, le menu ne doit ni intercepter les appuis ni rester dans l'ordre de focus. */
   .menu { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; visibility: hidden; transition: visibility 0s linear var(--dur-fast-effects); }
   .fabm.open .menu { visibility: visible; transition-delay: 0s; }
-  .menu button { border: 0; height: 56px; padding: 0 24px 0 18px; border-radius: var(--shape-full); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: inline-flex; align-items: center; gap: 12px; font: 600 16px/24px "Figtree", sans-serif; box-shadow: var(--shadow);
+  .menu button { border: 0; height: 56px; padding: 0 24px 0 18px; border-radius: var(--shape-full); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: inline-flex; align-items: center; gap: 12px; font: 600 calc(16px * var(--text-scale, 1))/calc(24px * var(--text-scale, 1)) var(--font-text); box-shadow: var(--shadow);
     opacity: 0; transform: translateY(16px) scale(.9); pointer-events: none; transition: opacity var(--dur-fast-effects) var(--ease-fast-effects), transform var(--dur-fast-spatial) var(--ease-fast-spatial); }
   .fabm.open .menu button { opacity: 1; transform: none; pointer-events: auto; }
   .menu kbd { display: none; }
@@ -46,7 +46,7 @@
   .rail.narrow { width: 88px; }
   .rail .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 12px; min-height: 56px; }
   .rail .brand img { width: 40px; height: 40px; border-radius: 12px; }
-  .rail .nav { border: 0; background: none; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 18px; border-radius: var(--shape-full); color: var(--c-on-surface-variant); font: 600 14px/20px "Figtree", sans-serif; white-space: nowrap; }
+  .rail .nav { border: 0; background: none; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 18px; border-radius: var(--shape-full); color: var(--c-on-surface-variant); font: 600 calc(14px * var(--text-scale, 1))/calc(20px * var(--text-scale, 1)) var(--font-text); white-space: nowrap; }
   .rail .nav[aria-current="page"] { background: var(--c-secondary-container); color: var(--c-on-secondary-container); }
   .rail .nav.sec { min-height: 48px; font-weight: 500; }
   .rail hr { border: 0; border-top: 1px solid var(--c-outline-variant); margin: 8px 12px; }
@@ -54,8 +54,8 @@
   .rail.narrow .lbl { display: none; }
   .main { flex: 1; display: flex; flex-direction: column; }
   .topbar { display: flex; align-items: center; gap: 12px; padding: 16px 24px 8px; }
-  .search { flex: 1; max-width: 560px; height: 48px; border-radius: var(--shape-full); border: 0; background: var(--c-surface-container-high); display: flex; align-items: center; gap: 12px; padding: 0 16px; color: var(--c-on-surface-variant); font: 400 16px/24px "Figtree", sans-serif; }
-  .search kbd { margin-left: auto; font: 600 12px/16px "Figtree", sans-serif; border: 1px solid var(--c-outline); border-radius: 6px; padding: 2px 6px; }
+  .search { flex: 1; max-width: 560px; height: 48px; border-radius: var(--shape-full); border: 0; background: var(--c-surface-container-high); display: flex; align-items: center; gap: 12px; padding: 0 16px; color: var(--c-on-surface-variant); font: 400 calc(16px * var(--text-scale, 1))/calc(24px * var(--text-scale, 1)) var(--font-text); }
+  .search kbd { margin-left: auto; font: 600 calc(12px * var(--text-scale, 1))/calc(16px * var(--text-scale, 1)) var(--font-text); border: 1px solid var(--c-outline); border-radius: 6px; padding: 2px 6px; }
   .grid3 { display: grid; grid-template-columns: 1.25fr 1fr .9fr; gap: 16px; padding: 8px 24px 24px; align-items: start; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 8px 24px 24px; align-items: start; }
   .span2 { grid-column: span 2; } .span3 { grid-column: 1 / -1; }
