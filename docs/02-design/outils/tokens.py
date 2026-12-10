@@ -470,6 +470,10 @@ def main():
             },
             'color': {n: {'light': s['light'], 'dark': s['dark']} for n, s in pal_schemes.items()},
             'domain': {'light': domain_ref['light'], 'dark': domain_ref['dark']},
+            # Couleurs du monogramme et du logotype : fixes (rampes communes), identiques dans toutes
+            # les palettes et les deux modes. C'est la marque, pas l'habillage de l'interface.
+            'brand': {'mark': shared['tertiary'][40], 'onMark': shared['money'][98], 'gold': shared['money'][80],
+                      'deepWater': shared['water'][20], 'water': shared['water'][50], 'foam': shared['water'][90]},
             'roleMapping': {'light': {k: f'{r}{t}' for k, (r, t) in LIGHT.items()},
                             'dark': {k: f'{r}{t}' for k, (r, t) in DARK.items()}},
             **base['sys']},
@@ -598,6 +602,33 @@ def export_css(tokens, preview):
         curve, ms = spring_curve(v['damping'], v['stiffness'])
         out.append(f'  --ease-{kebab(k)}: {curve};')
         out.append(f'  --dur-{kebab(k)}: {ms}ms;')
+    for k, v in tokens['sys']['motion']['standardSpring'].items():
+        curve, ms = spring_curve(v['damping'], v['stiffness'])
+        out.append(f'  --ease-std-{kebab(k)}: {curve};')
+        out.append(f'  --dur-std-{kebab(k)}: {ms}ms;')
+    for k, v in tokens['sys']['brand'].items():
+        out.append(f'  --brand-{kebab(k)}: {v};')
+    for k, v in tokens['sys']['motion']['choreography'].items():
+        if k.startswith('$'):
+            continue
+        unit = 'ms' if k.endswith('Ms') else 'px' if k.endswith('Dp') else ''
+        out.append(f'  --ch-{kebab(k)}: {v}{unit};')
+    for name, comp in tokens.get('comp', {}).items():
+        for k, v in comp.items():
+            if k.startswith('$') or isinstance(v, (dict, list)):
+                continue
+            if isinstance(v, str):
+                out.append(f'  --comp-{kebab(name)}-{kebab(k)}: var(--shape-{kebab(v)});')
+            else:
+                unitless = any(w in k.lower() for w in ('opacity', 'aspect', 'lanes', 'minutes'))
+                out.append(f'  --comp-{kebab(name)}-{kebab(k)}: {v}{"" if unitless else "px"};')
+    faces = tokens['sys']['typeface']
+    for k, v in tokens['sys']['typescale'].items():
+        if k.startswith('$'):
+            continue
+        face = faces[v['font']]
+        out.append(f'  --ts-{kebab(k)}: {v["weight"]} {v["size"]}px/{v["line"]}px "{face["family"]}", {face["fallback"]}, sans-serif;')
+        out.append(f'  --ts-{kebab(k)}-tracking: {v["tracking"]}px;')
     out.append('}')
     target = DESIGN / 'directions' / 'commun' / 'tokens.css'
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -610,6 +641,13 @@ def export_css(tokens, preview):
     js = ('/* GÉNÉRÉ par docs/02-design/outils/tokens.py : ne pas modifier à la main. */\n'
           f'window.PISCA_PALETTES = {json.dumps({"default": kebab(pals["default"]), "list": meta}, ensure_ascii=False)};\n')
     (target.parent / 'palettes.js').write_text(js, encoding='utf-8')
+    # Le mouvement pour les animations dessinées (canvas) des maquettes : mêmes ressorts que Compose.
+    mo = tokens['sys']['motion']
+    motion = {'spring': mo['spring'], 'standardSpring': mo['standardSpring'], 'splash': mo['splash'], 'choreography': mo['choreography'],
+              'haptics': mo['haptics'], 'brand': tokens['sys']['brand']}
+    js = ('/* GÉNÉRÉ par docs/02-design/outils/tokens.py : ne pas modifier à la main. */\n'
+          f'window.PISCA_MOTION = {json.dumps(motion, ensure_ascii=False)};\n')
+    (target.parent / 'motion.js').write_text(js, encoding='utf-8')
 
 
 if __name__ == '__main__':

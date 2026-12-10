@@ -74,22 +74,23 @@
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
     report: '<path d="M5 3h10l4 4v14H5z"/><path d="M9 13v4M12 10v7M15 14v3"/>', health: '<path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/>',
     panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5"/>',
   };
   const I = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 
   const ENTRIES = [
-    { k: 'nourri', key: 'N', label: 'Nourri', ic: 'feed' },
-    { k: 'mort', key: 'M', label: 'Mort', ic: 'dead' },
-    { k: 'vente', key: 'V', label: 'Vente', ic: 'sale' },
-    { k: 'depense', key: 'D', label: 'Dépense', ic: 'expense' },
-    { k: 'pesee', key: 'P', label: 'Pesée', ic: 'weigh' },
-    { k: 'eau', key: 'E', label: 'Eau', ic: 'water' },
+    { k: 'nourri', key: 'N', label: 'Nourri', ic: 'feed' , kw: 'repas nourrir aliment feed meal' },
+    { k: 'mort', key: 'M', label: 'Mort', ic: 'dead' , kw: 'mortalite deces dead death' },
+    { k: 'vente', key: 'V', label: 'Vente', ic: 'sale' , kw: 'vendre client sale sell' },
+    { k: 'depense', key: 'D', label: 'Dépense', ic: 'expense' , kw: 'achat cout expense cost' },
+    { k: 'pesee', key: 'P', label: 'Pesée', ic: 'weigh' , kw: 'peser poids weigh weight' },
+    { k: 'eau', key: 'E', label: 'Eau', ic: 'water' , kw: 'oxygene temperature ph water' },
   ];
   const DEST = [
-    { k: 'today', label: 'Aujourd’hui', ic: 'today' },
-    { k: 'bacs', label: 'Bacs', ic: 'bacs' },
-    { k: 'sales', label: 'Ventes', ic: 'sales' },
-    { k: 'money', label: 'Argent', ic: 'money' },
+    { k: 'today', label: 'Aujourd’hui', ic: 'today' , kw: 'accueil journee today home' },
+    { k: 'bacs', label: 'Bacs', ic: 'bacs' , kw: 'bassin etang tank pond' },
+    { k: 'sales', label: 'Ventes', ic: 'sales' , kw: 'ventes clients sales' },
+    { k: 'money', label: 'Argent', ic: 'money' , kw: 'tresorerie caisse money cash' },
   ];
 
   // ── Composants (HTML) ──────────────────────────────────────────────
@@ -293,15 +294,175 @@
       <span class="sw" data-palette="${p.id}" data-sw-theme data-theme="${theme}"><i class="a"></i><i class="b"></i><i class="c"></i>${p.id === 'dynamic' ? '<i class="wp" aria-hidden="true"></i>' : ''}<i class="ok">${I('check')}</i></span>
       <span class="swl">${p.label}</span></button>`;
 
-  // Écran Paramètres, commun aux trois directions.
+
+  // ── Recherche unique et aide (US-04, US-05 ; composants.md §9 à §11) ─
+  // Données d'exemple. Dans l'app, les articles sont des ressources traduisibles (CA-05.4) et la
+  // garde outillée (CA-05.3) vérifie qu'à chaque écran et à chaque réglage correspond un article.
+  const norm = x => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'·:,.()«»]/g, ' ');
+  function near(a, b) { // distance d'édition ≤ 1 : une faute de frappe est pardonnée
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, e = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++e > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return e + (a.length - i) + (b.length - j) <= 1;
+  }
+  function matchScore(q, it) {
+    const words = norm(`${it.label} ${it.kw || ''} ${it.hint || ''}`).split(/\s+/).filter(Boolean);
+    let total = 0;
+    for (const t of norm(q).split(/\s+/).filter(Boolean)) {
+      let best = 0;
+      for (const w of words) {
+        if (w.startsWith(t)) best = Math.max(best, 3);
+        else if (w.includes(t)) best = Math.max(best, 2);
+        else if (t.length >= 4 && (near(t, w) || near(t, w.slice(0, t.length)))) best = Math.max(best, 1);
+      }
+      if (!best) return 0;
+      total += best;
+    }
+    return total;
+  }
+  const SETTINGS = [
+    { id: 'couleurs', label: 'Couleurs', kw: 'palette couleur dynamique colors theme', sub: 'Eau profonde' },
+    { id: 'theme', label: 'Thème clair ou sombre', kw: 'sombre nuit dark light mode', sub: 'Comme le téléphone' },
+    { id: 'police', label: 'Police et taille du texte', kw: 'typographie lettres grand petit font size text', sub: 'Sora et Figtree · 100 %' },
+    { id: 'animations', label: 'Animations', kw: 'mouvement reduire motion animation', sub: 'Comme le téléphone' },
+    { id: 'langue', label: 'Langue', kw: 'francais anglais english language', sub: 'Français' },
+    { id: 'ferme', label: 'Ma ferme', kw: 'nom entreprise lieu farm name', sub: 'Audrey Aqua Fish · Yaoundé' },
+    { id: 'rappels', label: 'Rappels et notifications', kw: 'notification alarme rappel reminder', sub: 'Repas, eau, encaissements' },
+    { id: 'sauvegarde', label: 'Sauvegarde', kw: 'backup restaurer copie', sub: 'Dernière : hier 21:40' },
+    { id: 'abonnement', label: 'Abonnement', kw: 'licence paiement subscription', sub: 'Licence pilote' },
+  ];
+  const HELP_GROUPS = ['Au quotidien', 'Ventes et argent', 'Bacs et lots', 'Réglages'];
+  const HELP = [
+    { id: 'aujourdhui', g: 'Au quotidien', screen: 'today', ic: 'today', t: 'Lire l’écran Aujourd’hui', kw: 'today journee ruban taches',
+      bref: 'Ta journée sur un seul écran : les repas à donner, l’eau à contrôler, l’argent à encaisser.',
+      steps: ['Le ruban du haut montre la journée, heure par heure. Le trait vertical, c’est maintenant.', 'Chaque tâche a son bouton : touche « Nourri » quand le repas est donné.', 'Plus bas, la valeur de tes poissons et les conseils du jour.'],
+      tip: 'Une tâche en retard reste en haut, en couleur d’attention, jusqu’à ce que tu la fasses ou que tu la reportes.', settings: ['rappels'], see: ['nourrir', 'recherche'] },
+    { id: 'nourrir', g: 'Au quotidien', ic: 'feed', t: 'Enregistrer un repas', kw: 'nourri feed repas',
+      bref: 'Un geste : « Nourri ». Pisca note l’heure, la quantité prévue et le coût du repas.',
+      steps: ['Touche « Nourri » sur la tâche du bac.', 'Si tu as donné une autre quantité, touche la carte « Nourri ✓ » pour la corriger.', 'Tu t’es trompée de bac ? « Annuler » dans le message en bas, pendant quelques secondes.'],
+      tip: 'Le coût du repas vient du prix de ton dernier sac d’aliment.', settings: ['rappels'], see: ['aujourdhui', 'ic'] },
+    { id: 'mort', g: 'Au quotidien', ic: 'dead', t: 'Noter des poissons morts', kw: 'mort mortalite dead',
+      bref: 'Noter les morts tient l’effectif juste, et donc la valeur de ton lot.',
+      steps: ['Bouton + puis « Mort », ou la touche M sur ordinateur.', 'Choisis le bac et le nombre.', 'Enregistre : l’effectif et la valeur du lot se mettent à jour.'],
+      tip: 'Beaucoup de morts d’un coup ? Contrôle l’oxygène de l’eau tout de suite.', see: ['eau'] },
+    { id: 'pesee', g: 'Bacs et lots', ic: 'weigh', t: 'Peser un échantillon', kw: 'pesee poids weigh',
+      bref: 'Une pesée de quelques poissons suffit à resserrer l’estimation du poids de tout le bac.',
+      steps: ['Pêche 10 à 20 poissons au hasard.', 'Pèse-les ensemble, puis compte-les.', 'Saisis le poids total et le nombre : Pisca calcule le poids moyen.'],
+      tip: 'Plus la pesée est récente, plus la fourchette du jumeau est étroite.', see: ['bacs', 'valeur'] },
+    { id: 'eau', g: 'Au quotidien', ic: 'water', t: 'Contrôler l’eau', kw: 'oxygene temperature ph water',
+      bref: 'L’oxygène, la température et le pH disent si tes poissons vont bien.',
+      steps: ['Bouton + puis « Eau ».', 'Saisis la mesure de ton kit ou de ta sonde.', 'Hors seuil, Pisca te dit quoi faire, en priorité.'], see: ['mort'] },
+    { id: 'vente', g: 'Ventes et argent', screen: 'sales', ic: 'sale', t: 'Enregistrer une vente et émettre un reçu', kw: 'vente recu sale receipt client',
+      bref: 'Une vente enregistrée donne un reçu numéroté, à partager par message ou à imprimer.',
+      steps: ['Bouton + puis « Vente ».', 'Choisis le client, le poids et le prix.', 'Indique comment il paie : espèces, Mobile Money ou crédit.', 'Touche « Émettre le reçu ».'],
+      tip: 'Un reçu émis ne s’efface pas : en cas d’erreur, Pisca l’annule et le garde, pour que tes comptes restent justes.', see: ['credit', 'igs'] },
+    { id: 'credit', g: 'Ventes et argent', ic: 'coin', t: 'Suivre une vente à crédit', kw: 'credit dette debt',
+      bref: 'Qui te doit combien, et depuis quand.',
+      steps: ['Une vente « à crédit » s’ajoute à la liste des crédits.', 'À chaque versement, touche le client puis « Encaisser ».', 'Une dette soldée disparaît de la liste et reste dans l’historique.'], see: ['vente'] },
+    { id: 'argent', g: 'Ventes et argent', screen: 'money', ic: 'money', t: 'Lire la météo de trésorerie', kw: 'tresorerie meteo cash flow',
+      bref: 'Le soleil, les nuages et l’orage annoncent les mois où l’argent manquera.',
+      steps: ['Chaque mois montre ce qui reste en caisse une fois les dépenses prévues payées.', 'Un orage, c’est un mois où il faudra puiser dans l’épargne.', 'Touche un mois pour voir ce qui pèse.'], see: ['valeur'] },
+    { id: 'bacs', g: 'Bacs et lots', screen: 'bacs', ic: 'bacs', t: 'Comprendre la fiche d’un bac', kw: 'bac jumeau tank twin',
+      bref: 'Le jumeau du bac montre l’effectif, le poids et l’eau, avec leur marge d’incertitude.',
+      steps: ['La bande claire autour du chiffre est la fourchette : le vrai chiffre est très probablement dedans.', 'Une pesée récente la resserre.', 'Touche le jumeau pour voir l’historique du bac.'], see: ['pesee', 'densite'] },
+    { id: 'reglages', g: 'Réglages', screen: 'settings', ic: 'gear', t: 'Choisir ses couleurs et ses réglages', kw: 'parametres settings couleurs',
+      bref: 'Les couleurs, la police, la taille du texte et les rappels se règlent ici.',
+      steps: ['Paramètres, puis Couleurs : choisis l’une des cinq palettes.', 'L’argent, les alertes, la réussite et l’eau gardent toujours leurs couleurs.'], settings: ['couleurs', 'police', 'animations'], see: ['recherche'] },
+    { id: 'recherche', g: 'Réglages', ic: 'search', t: 'Tout retrouver avec la recherche', kw: 'recherche search chercher',
+      bref: 'Une seule recherche trouve une fonction, un réglage, un bac, un client, une vente ou un article d’aide.',
+      steps: ['Touche la loupe en haut de l’écran, ou Ctrl+K sur ordinateur.', 'Tape quelques lettres : les fautes et les accents sont pardonnés.', 'Un réglage trouvé s’ouvre et s’allume, pour que tu le voies tout de suite.'], see: ['reglages'] },
+  ];
+  const GLOSSARY = [
+    ['IC', 'indice de consommation', 'Les kilos d’aliment qu’il faut pour faire un kilo de poisson. Plus il est bas, mieux c’est.', 'ic'],
+    ['Densité', 'densite', 'Le nombre de poissons par mètre cube d’eau. Trop dense, l’oxygène manque.', 'densite'],
+    ['Valeur sur pied', 'valeur', 'Ce que vaudraient tes poissons si tu les vendais aujourd’hui, au prix moyen.', 'valeur'],
+    ['IGS', 'impot general synthetique', 'L’impôt général synthétique des petites entreprises au Cameroun. Pisca prépare les chiffres, sans remplacer ton déclarant.', 'igs'],
+  ];
+  let article = 'aujourdhui', highlight = null, searchQ = '', lastResults = [];
+  const helpFor = scr => (HELP.find(h => h.screen === scr) || HELP[0]).id;
+  function searchIndex() {
+    const people = [...new Set([...S.sales.map(x => x.who), ...S.credit.map(c => c.who)])];
+    return [
+      ...ENTRIES.map(e => ({ g: 'Actions', label: `Saisir : ${e.label}`, kw: e.kw, ic: e.ic, key: e.key, run: () => openEntry(e.k) })),
+      ...DEST.map(d => ({ g: 'Actions', label: `Aller à ${d.label}`, kw: d.kw, ic: d.ic, run: () => goTo(d.k) })),
+      ...SETTINGS.map(x => ({ g: 'Réglages', label: x.label, kw: x.kw, ic: 'gear', hint: 'Paramètres', run: () => goTo('settings', x.id) })),
+      ...Object.values(S.bacs).map(b => ({ g: 'Données', label: b.name, kw: 'bac tank', ic: 'bacs', hint: `${b.count.est} poissons`, run: () => goTo('bacs') })),
+      ...people.map(n => ({ g: 'Données', label: n, kw: 'client customer', ic: 'sales', hint: 'Client', run: () => goTo('sales') })),
+      ...S.sales.map(x => ({ g: 'Données', label: `Vente à ${x.who}`, kw: `vente sale ${x.how}`, ic: 'sale', hint: `${F(x.amount)} · ${x.when}`, run: () => goTo('sales') })),
+      ...HELP.map(h => ({ g: 'Aide', label: h.t, kw: h.kw, ic: 'help', hint: h.g, run: () => openArticle(h.id) })),
+      ...GLOSSARY.map(([w, kw, , id]) => ({ g: 'Aide', label: `${w} : définition`, kw, ic: 'help', hint: 'Glossaire', run: () => openArticle(`g-${id}`) })),
+    ];
+  }
+  const GROUPS = ['Actions', 'Réglages', 'Données', 'Aide'];
+  function searchResults(q) {
+    const idx = searchIndex();
+    if (!q.trim()) return [...idx.filter(it => it.g === 'Actions').slice(0, ENTRIES.length), ...idx.filter(it => it.g === 'Aide').slice(0, 3)];
+    const scored = idx.map(it => ({ it, sc: matchScore(q, it) })).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc);
+    return GROUPS.flatMap(g => scored.filter(x => x.it.g === g).slice(0, 5).map(x => x.it));
+  }
+  const esc = x => x.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function resultsHTML(q) {
+    lastResults = searchResults(q);
+    if (!lastResults.length) return `<p class="t-body-m mut sres-none">Rien trouvé pour « ${esc(q)} ». Essaie un autre mot, ou <button class="linkbtn" data-nav="help">ouvre l’Aide</button>.</p>`;
+    let html = '', g = null;
+    lastResults.forEach((it, i) => {
+      if (it.g !== g) { g = it.g; html += `<h3 class="sres-g t-label-l">${q.trim() ? g : g === 'Aide' ? 'Aide utile' : 'Saisir ou aller'}</h3>`; }
+      html += `<button class="sres-it" data-si="${i}">${I(it.ic)}<span class="t-body-l">${esc(it.label)}</span>${it.hint ? `<span class="t-body-s mut">${esc(it.hint)}</span>` : ''}${it.key ? `<kbd>${it.key}</kbd>` : ''}</button>`;
+    });
+    return html;
+  }
+  function goTo(to, hl) {
+    closeOverlays(); highlight = hl || null;
+    if (to === screen) { render(); return; }
+    go(to);
+  }
+  function openArticle(id) { article = id; goTo('article'); }
+  function flashHighlight() { // CA-04.2 : le réglage trouvé s'ouvre et s'allume
+    if (!highlight) return;
+    const el = $(`[data-set="${highlight}"]`, root); highlight = null;
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.classList.remove('hl'); void el.offsetWidth; el.classList.add('hl');
+  }
+  function articleHTML() {
+    if (article.startsWith('g-')) {
+      return `<article class="stack art"><button class="chipbtn" data-nav="help">${I('back')}Toute l’aide</button><p class="t-label-l mut">Glossaire</p><h2 class="t-headline-s">Les mots de l’élevage et de la gestion</h2>
+        <dl class="gloss">${GLOSSARY.map(([w, , d, id]) => `<div class="${`g-${id}` === article ? 'hl' : ''}"><dt class="t-title-s">${w}</dt><dd class="t-body-m">${d}</dd></div>`).join('')}</dl></article>`;
+    }
+    const h = HELP.find(x => x.id === article) || HELP[0];
+    const setRow = id => { const x = SETTINGS.find(y => y.id === id); return `<button class="setrow" data-goset="${id}"><span class="t-title-s">${x.label}</span><span class="t-body-m mut">${x.sub}</span></button>`; };
+    const seeRow = id => { const x = HELP.find(y => y.id === id); const gl = GLOSSARY.find(y => y[3] === id);
+      return x ? `<button class="setrow" data-art="${id}"><span class="t-title-s">${x.t}</span>${I('chev')}</button>` : gl ? `<button class="setrow" data-art="g-${id}"><span class="t-title-s">${gl[0]} : définition</span>${I('chev')}</button>` : ''; };
+    return `<article class="stack art" aria-labelledby="artT"><button class="chipbtn" data-nav="help">${I('back')}Toute l’aide</button>
+      <p class="t-label-l mut">${h.g}</p><h2 class="t-headline-s" id="artT">${h.t}</h2>
+      <p class="t-body-l art-bref">${h.bref}</p>
+      <figure class="art-fig" aria-hidden="true">${I(h.ic)}</figure>
+      <section class="stack"><h3 class="t-title-s">Pas à pas</h3><ol class="art-steps t-body-m">${h.steps.map(x => `<li>${x}</li>`).join('')}</ol></section>
+      ${h.tip ? `<aside class="card low"><p class="t-title-s">Bon à savoir</p><p class="t-body-m">${h.tip}</p></aside>` : ''}
+      ${h.settings ? `<section class="stack"><h3 class="t-title-s">Réglages liés</h3>${h.settings.map(setRow).join('')}</section>` : ''}
+      ${h.see ? `<section class="stack"><h3 class="t-title-s">Voir aussi</h3>${h.see.map(seeRow).join('')}</section>` : ''}
+      <div class="art-fb"><span class="t-body-m">Cet article t’a aidée ?</span><button class="chipbtn" data-toast="Merci, c’est noté (maquette)">Oui</button><button class="chipbtn" data-toast="Merci : on l’améliorera (maquette)">Non</button></div></article>`;
+  }
+
+  // Écrans Paramètres, Recherche, Aide et Article, communs aux trois directions.
   const builtinScreens = {
     settings: () => `<div class="stack settings">
-      <section class="card stack" aria-labelledby="hCol"><div class="spread"><h2 id="hCol" class="t-title-m">Couleurs</h2><span class="t-body-s mut">sur cet appareil</span></div>
+      <section class="card stack" data-set="couleurs" aria-labelledby="hCol"><div class="spread"><h2 id="hCol" class="t-title-m">Couleurs</h2><span class="t-body-s mut">sur cet appareil</span></div>
         <div class="swatches" role="radiogroup" aria-labelledby="hCol">${PAL.list.map(swatch).join('')}</div>
         <p class="t-body-m" data-pal-note>${paletteNote()}</p>
         <p class="t-body-s mut">L’argent, les alertes, la réussite et l’eau gardent toujours leurs couleurs, pour que tu les reconnaisses partout.</p></section>
       <section class="card low stack"><h2 class="t-title-m">Autres réglages</h2>
-        ${[['Langue', 'Français'], ['Ma ferme', 'Ferme d’Audrey · Yaoundé'], ['Sauvegarde', 'Dernière : hier 21:40'], ['Abonnement', 'Licence pilote']].map(([a, b]) => `<button class="setrow" data-toast="${a} (maquette)"><span class="t-title-s">${a}</span><span class="t-body-m mut">${b}</span></button>`).join('')}</section></div>`,
+        ${SETTINGS.filter(x => x.id !== 'couleurs').map(x => `<button class="setrow" data-set="${x.id}" data-toast="${x.label} (maquette)"><span class="t-title-s">${x.label}</span><span class="t-body-m mut">${x.sub}</span></button>`).join('')}</section></div>`,
+    search: () => `<div class="stack srch"><label class="sfield">${I('search')}<input id="sq" type="search" placeholder="Une fonction, un réglage, un bac, un client…" value="${esc(searchQ)}" autocomplete="off" aria-label="Recherche" aria-controls="sres"></label>
+      <div id="sres" class="sres" role="region" aria-live="polite" aria-label="Résultats">${resultsHTML(searchQ)}</div></div>`,
+    help: () => `<div class="stack help"><button class="sfield" data-nav="search">${I('search')}<span class="t-body-l mut">Chercher dans l’aide et dans l’app</span></button>
+      ${HELP_GROUPS.map(g => `<section class="card stack"><h2 class="t-title-m">${g}</h2>${HELP.filter(h => h.g === g).map(h => `<button class="setrow" data-art="${h.id}"><span class="t-title-s">${h.t}</span><span class="t-body-s mut">${h.bref}</span></button>`).join('')}</section>`).join('')}
+      <section class="card low stack"><h2 class="t-title-m">Glossaire</h2>${GLOSSARY.map(([w, , , id]) => `<button class="setrow" data-art="g-${id}"><span class="t-title-s">${w}</span>${I('chev')}</button>`).join('')}</section></div>`,
+    article: () => articleHTML(),
   };
 
   function render() {
@@ -315,6 +476,8 @@
     $$('[data-nav]', root).forEach(b => b.setAttribute('aria-current', b.dataset.nav === screen ? 'page' : 'false'));
     cfg.after && cfg.after(root, device, screen);
     applyPalette();
+    if (highlight) requestAnimationFrame(flashHighlight);
+    if (screen === 'search') { const sq = $('#sq', root); if (sq) { sq.focus(); sq.setSelectionRange(sq.value.length, sq.value.length); } }
   }
 
   const overlays = () => `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
@@ -479,15 +642,17 @@
     return null;
   }
   function palRender(q = '') {
-    const qq = q.trim().toLowerCase();
-    const cmd = qq ? parseCommand(qq) : null;
-    palItems = [
-      ...(cmd ? [{ label: cmd.label, ic: ENTRIES.find(e => e.k === cmd.k).ic, run: () => openEntry(cmd.k, cmd.pre), key: '↵' }] : []),
-      ...ENTRIES.map(e => ({ label: `Saisir : ${e.label}`, ic: e.ic, key: e.key, run: () => openEntry(e.k) })),
-      ...DEST.map(d => ({ label: `Aller à ${d.label}`, ic: d.ic, key: '', run: () => { closeOverlays(); go(d.k); } })),
-    ].filter((it, i) => !qq || (cmd && i === 0) || it.label.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(qq.normalize('NFD').replace(/[̀-ͯ]/g, '')));
+    const qq = q.trim();
+    const cmd = qq ? parseCommand(qq.toLowerCase()) : null;
+    const res = searchResults(qq);
+    palItems = [...(cmd ? [{ g: 'Commande', label: cmd.label, ic: ENTRIES.find(e => e.k === cmd.k).ic, run: () => openEntry(cmd.k, cmd.pre), key: '↵' }] : []), ...res];
     palSel = 0;
-    $('.palette ul', root).innerHTML = palItems.map((it, i) => `<li role="option" data-pi="${i}" aria-selected="${i === 0}">${I(it.ic)}<span>${it.label}</span>${it.key ? `<kbd>${it.key}</kbd>` : ''}</li>`).join('') || '<li>Aucune commande</li>';
+    let html = '', g = null;
+    palItems.forEach((it, i) => {
+      if (it.g !== g) { g = it.g; html += `<li role="presentation" class="pg">${g}</li>`; }
+      html += `<li role="option" data-pi="${i}" aria-selected="${i === 0}">${I(it.ic)}<span>${esc(it.label)}</span>${it.hint ? `<small>${esc(it.hint)}</small>` : ''}${it.key ? `<kbd>${it.key}</kbd>` : ''}</li>`;
+    });
+    $('.palette ul', root).innerHTML = html || `<li class="pg">Rien trouvé. Essaie un autre mot.</li>`;
   }
   function openPalette() {
     if (device !== 'desktop') return;
@@ -511,6 +676,10 @@
       if (t.dataset.save) { save(t.dataset.save); return; }
       if (t.hasAttribute('data-close')) { closeOverlays(); return; }
       if (t.hasAttribute('data-undo')) { if (undoFn) undoFn(); undoFn = null; $('.toast', root).classList.remove('on'); return; }
+      if (t.dataset.si) { const it = lastResults[+t.dataset.si]; it && it.run(); return; }
+      if (t.dataset.art) { openArticle(t.dataset.art); return; }
+      if (t.dataset.goset) { goTo('settings', t.dataset.goset); return; }
+      if (t.hasAttribute('data-help')) { openArticle(helpFor(screen)); return; }
       if (t.dataset.toast) { toast(t.dataset.toast); return; }
       if (t.dataset.chip) { $$(`.sheet [data-chip="${t.dataset.chip}"]`, root).forEach(c => c.setAttribute('aria-pressed', c === t)); updateSave(); return; }
       if (t.dataset.pi) { const it = palItems[+t.dataset.pi]; it && it.run(); return; }
@@ -520,13 +689,14 @@
     document.addEventListener('input', e => {
       if (e.target.closest('.sheet')) updateSave();
       if (e.target.closest('.palette')) palRender(e.target.value);
+      if (e.target.id === 'sq') { searchQ = e.target.value; $('#sres', root).innerHTML = resultsHTML(searchQ); }
     });
     document.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
       if (e.key === 'Escape') { closeOverlays(); return; }
       const pal = root && $('.palette.on', root);
       if (pal) {
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); palSel = (palSel + (e.key === 'ArrowDown' ? 1 : -1) + palItems.length) % palItems.length; $$('li', pal).forEach((li, i) => li.setAttribute('aria-selected', i === palSel)); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); palSel = (palSel + (e.key === 'ArrowDown' ? 1 : -1) + palItems.length) % palItems.length; $$('li[data-pi]', pal).forEach((li, i) => li.setAttribute('aria-selected', i === palSel)); $(`li[data-pi="${palSel}"]`, pal).scrollIntoView({ block: 'nearest' }); }
         if (e.key === 'Enter') { e.preventDefault(); const it = palItems[palSel]; it && it.run(); }
         return;
       }
@@ -534,6 +704,7 @@
       if (device === 'desktop' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && root && !$('.sheet.on', root)) {
         const en = ENTRIES.find(x => x.key.toLowerCase() === e.key.toLowerCase()); if (en) { e.preventDefault(); openEntry(en.k); }
       }
+      if (e.key === 'Enter' && document.activeElement.id === 'sq') { e.preventDefault(); const it = lastResults[0]; it && it.run(); return; }
       if (e.key === 'Enter' && root && $('.sheet.on', root) && document.activeElement.tagName === 'INPUT') { e.preventDefault(); save($('.sheet', root).dataset.kind); }
     });
     addEventListener('resize', fit);
@@ -560,5 +731,5 @@
 
   window.Pisca = { start, I, S, F, SF, KG, HH, NOW, ENTRIES, DEST, PRICE,
     ui: { moneyText, rangeFigure, feedButton, taskRow, taskList, ribbon, advisorCards, lotValueCard, stockCard, tankTwin, bacCard, weather, costGauge, cashCard, salesList, creditCard },
-    act: { openEntry, closeOverlays, openPalette, go, toast }, state: () => ({ screen, device }) };
+    act: { openEntry, closeOverlays, openPalette, go, goTo, openArticle, toast }, search: searchResults, state: () => ({ screen, device }) };
 })();

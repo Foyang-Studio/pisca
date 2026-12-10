@@ -68,13 +68,13 @@
 <script>
 const { I, ui, DEST, ENTRIES, HH, NOW } = Pisca;
 
-const titles = { today: 'Aujourd’hui', bacs: 'Bacs', sales: 'Ventes', money: 'Argent', settings: 'Paramètres' };
+const titles = { today: 'Aujourd’hui', bacs: 'Bacs', sales: 'Ventes', money: 'Argent', settings: 'Paramètres', search: 'Recherche', help: 'Aide', article: 'Aide' };
 
 function phone(content, screen) {
   return `<div class="sbar num"><span>${HH(NOW)}</span><span>4G ▮▮▮ 82 %</span></div>
   <header class="appbar"><h1 class="t-headline">${titles[screen]}</h1>
-    <button class="icon-btn" data-toast="Aliment : 21 kg, 5 jours (maquette)" aria-label="Aliment">${I('feed')}</button>
-    <button class="icon-btn" data-toast="Santé et eau (maquette)" aria-label="Santé et eau">${I('health')}</button>
+    <button class="icon-btn" data-nav="search" aria-label="Rechercher">${I('search')}</button>
+    <button class="icon-btn" data-help aria-label="Aide sur cet écran">${I('help')}</button>
     <button class="icon-btn" data-nav="settings" aria-label="Paramètres">${I('gear')}</button></header>
   <main class="scroll" id="sc"><div class="content">${content}</div></main>
   <div class="dock" id="dock">
@@ -93,10 +93,11 @@ function desktop(content, screen) {
       <button class="btn saisir" data-palette>${I('plus')}<span class="lbl">Saisir</span><kbd class="lbl" style="margin-left:auto;font-size:12px;opacity:.8">Ctrl K</kbd></button>
       ${DEST.map(d => `<button class="nav" data-nav="${d.k}">${I(d.ic)}<span class="lbl">${d.label}</span></button>`).join('')}
       <hr>
-      ${[['feed', 'Aliment'], ['health', 'Santé et eau'], ['report', 'Rapports'], ['gear', 'Paramètres']].map(([i, l]) => `<button class="nav sec" ${i === 'gear' ? 'data-nav="settings"' : `data-toast="${l} (maquette)"`}>${I(i)}<span class="lbl">${l}</span></button>`).join('')}
+      ${[['feed', 'Aliment'], ['health', 'Santé et eau'], ['report', 'Rapports'], ['help', 'Aide'], ['gear', 'Paramètres']].map(([i, l]) => `<button class="nav sec" ${i === 'gear' ? 'data-nav="settings"' : i === 'help' ? 'data-nav="help"' : `data-toast="${l} (maquette)"`}>${I(i)}<span class="lbl">${l}</span></button>`).join('')}
     </nav>
     <div class="main"><div class="topbar"><h1 class="t-headline" style="min-width:200px">${titles[screen]}</h1>
       <button class="search" data-palette>${I('search')}<span>Saisir ou chercher… « mort 2 bac B »</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" data-help aria-label="Aide sur cet écran">${I('help')}</button>
       <button class="icon-btn" aria-label="Notifications" data-toast="2 rappels aujourd’hui (maquette)">${I('bell')}</button></div>
       <main class="scroll">${content}</main></div>`;
 }
@@ -131,7 +132,7 @@ function toggleMenu(root, open) {
 Pisca.start({
   name: 'Direction A · Flottante',
   tagline: 'Barre d’outils flottante et menu de saisie · rail large et palette Ctrl+K · signature : le ruban de la journée',
-  hint: 'Essaie : « Nourri » sur le bac B (puis Annuler) · le bouton + → Mort · fais défiler : la barre se rétracte · en Desktop : Ctrl+K puis « mort 2 bac b », ou les touches N M V D P E.',
+  hint: 'Essaie : « Nourri » sur le bac B (puis Annuler) · le bouton + → Mort · la loupe → « coleurs » (faute comprise) · le ? → l’aide de l’écran · en Desktop : Ctrl+K puis « mort 2 bac b », « IGS » ou « Mme Ngo ».',
   shells: { phone, desktop }, screens,
   after(root, device) {
     const sc = root.querySelector('#sc'), dock = root.querySelector('#dock');

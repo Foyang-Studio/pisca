@@ -294,24 +294,24 @@ Schéma **expressif** de Material 3. Paramètres de ressort lus dans androidx (`
 | `slowSpatial` | 0,8 | 200 | Niveau d'eau du jumeau, fourchette qui se resserre |
 | `fastEffects` | 1,0 | 3800 | Couleur d'un état pressé |
 | `defaultEffects` | 1,0 | 1600 | Fondus, chiffre qui change |
-| `slowEffects` | 1,0 | 800 | Signature du splash |
+| `slowEffects` | 1,0 | 800 | Caustiques et halo de l'écran d'ouverture, couleur de l'eau du jumeau |
 
 **Réduction des animations** (réglage système) : les ressorts spatiaux passent au schéma standard sans rebond (0,9), les animations décoratives sont coupées, les fondus restent. Le même interrupteur `animationsEnabled` sert aux tests d'image (une animation infinie fige une capture).
 
 À vérifier au spike M1 : que ces valeurs sont celles de **Material3 1.5.0** sous Compose Multiplatform 1.13 (lues ici sur la branche principale d'androidx, pas sur l'étiquette de version).
 
-### Catalogue des animations signature
+### Chorégraphie, haptique, écran d'ouverture
 
-| # | Déclencheur | Animation | Token |
-|---|---|---|---|
-| M1 | Appui sur « Nourri » | Pilule → carré arrondi pressé → carte « Nourri ✓ » ; retour haptique | `fastSpatial` |
-| M2 | Saisie d'un mort | Le montant de la valeur du lot glisse (« −1 450 F ») puis se pose | `defaultEffects` |
-| M3 | Pesée enregistrée | La bande de fourchette du jumeau se resserre | `slowSpatial` |
-| M4 | Bouton de saisie | Le bouton s'étire en menu ; les entrées arrivent en cascade de 30 ms | `fastSpatial` |
-| M5 | Défilement | La barre d'outils flottante se rétracte en pastille, revient au moindre retour vers le haut | `defaultSpatial` |
-| M6 | Heure qui passe | Le repère « maintenant » du ruban avance, sans animation continue (une fois par minute) | aucune |
+Trois groupes complètent `sys.motion` depuis le lot 1b. Ils sont fixés dans `outils/base.json`, puis exportés dans `tokens.css` (`--ch-*`, `--ease-std-*`, `--dur-std-*`) et dans `directions/commun/motion.js` (`window.PISCA_MOTION`) :
+- `choreography` : cascades, plafonds des célébrations et des comptages, délai des squelettes, boucles d'ambiance, échelle à l'appui et au retour. Voir `mouvement.md` §3 ;
+- `haptics` : les quatre retours haptiques et leurs constantes Android. Voir `mouvement.md` §5 ;
+- `splash` : plafonds, relais et dimensions de l'écran d'ouverture. Voir `identite.md` §5.2 et l'ADR-004.
 
-Une animation hors de ce catalogue n'a rien à faire dans l'app.
+`sys.brand` (`mark`, `onMark`, `gold`, `deepWater`, `water`, `foam`) nomme les couleurs de marque de l'écran d'ouverture. Ce sont des tons des rampes partagées : ils ne dépendent donc ni de la palette ni du thème (`--brand-*` en CSS). L'échelle typographique est aussi exportée en CSS (`--ts-<rôle>` et `--ts-<rôle>-tracking`).
+
+### Catalogue des animations
+
+Le catalogue (M1 à M22), avec le déclencheur, la chorégraphie, les tokens et la version réduite de chaque animation, est dans [`mouvement.md`](mouvement.md) §4. **Une animation hors de ce catalogue n'a rien à faire dans l'app.**
 
 ## 8. Tokens de composants
 

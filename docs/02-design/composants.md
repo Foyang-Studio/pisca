@@ -1,6 +1,6 @@
 # Composants de base
 
-Phase 2, lot 1. Les huit composants qui portent l'identité de Pisca (le huitième, la pastille de couleurs, ajouté le 2026-12-10). Chacun est spécifié par ses **tokens** (`tokens.md`), ses **états**, son **comportement** et son **accessibilité**. Ils sont rendus, en état de marche, dans les trois maquettes de [`directions/`](directions/) ; en M1 ils entrent dans `core:designsystem` avec leurs previews et leurs tests d'image (R9), en clair, en sombre et à 200 % de police.
+Phase 2, lot 1. Les huit composants qui portent l'identité de Pisca (le huitième, la pastille de couleurs, ajouté le 2026-12-10). Le lot 1b y ajoute le cadrage de la recherche unique et de l'aide (§9 à §11). Chacun est spécifié par ses **tokens** (`tokens.md`), ses **états**, son **comportement** et son **accessibilité**. Ils sont rendus, en état de marche, dans les trois maquettes de [`directions/`](directions/) ; en M1 ils entrent dans `core:designsystem` avec leurs previews et leurs tests d'image (R9), en clair, en sombre et à 200 % de police.
 
 Règles communes :
 - aucun littéral de couleur, de dimension ou de durée : tout vient des tokens (R4) ;
@@ -124,6 +124,57 @@ Le réglage **Paramètres → Couleurs** : cinq pastilles en groupe de boutons r
 
 ---
 
+## 9. Recherche unique (`UniversalSearch`)
+
+Cadrage du lot 1b (US-04). Une seule recherche, partout. Sur grand écran, elle **est** la palette de commandes Ctrl+K de la direction A, qui gagne les réglages, les données et l'aide : il n'y a ni deux recherches ni deux index. Maquette : [`directions/a-flottante.html?screen=search`](directions/a-flottante.html?screen=search) au téléphone ; Ctrl+K en Desktop.
+
+| | |
+|---|---|
+| Accès | Téléphone : la loupe de l'en-tête de chaque écran, qui ouvre l'écran Recherche avec le champ déjà actif. Grand écran : Ctrl+K, ou le champ de la barre du haut, qui ouvre la palette par-dessus l'écran courant (CA-04.1) |
+| Index | Quatre groupes, toujours dans cet ordre : **Actions** (les six saisies, les destinations), **Réglages** (chaque réglage, avec son écran), **Données** (bacs, clients, ventes), **Aide** (articles et glossaire). L'index est local, construit depuis Room et les ressources : la recherche marche entièrement hors ligne (CA-04.3) |
+| Tolérance | Insensible à la casse et aux accents (« reglages » trouve « Réglages »). Une faute de frappe est pardonnée à partir de 4 lettres (distance d'édition 1 : « coleurs » trouve « Couleurs »). Chaque entrée porte aussi des mots-clés et leur traduction anglaise : « settings » ou « colors » trouvent leur réglage, même quand l'app est en français |
+| Classement | Début de mot, puis mot contenu, puis mot proche. Au plus 5 résultats par groupe. La commande en langage libre de la direction A (« mort 2 bac B ») passe en tête, dans un groupe « Commande » |
+| Résultat | **Action** : lance la saisie, préremplie si la commande le permet. **Réglage** : ouvre Paramètres, fait défiler jusqu'au réglage et **le met en évidence** (deux pulsations de `tertiaryContainer`, puis la couleur reste ; CA-04.2). **Donnée** : ouvre la fiche. **Aide** : ouvre l'article |
+| Champ vide | Les six saisies (avec leur raccourci clavier sur grand écran) et trois articles d'aide utiles. Pas d'historique de recherche en v1 |
+| Aucun résultat | « Rien trouvé pour « … ». Essaie un autre mot, ou ouvre l'Aide », avec un lien vers la rubrique |
+| Clavier | Ctrl+K ouvre ; ↑ et ↓ parcourent les résultats en sautant les titres de groupe ; Entrée lance ; Échap ferme. Au téléphone, la touche Entrée du clavier lance le premier résultat |
+| TalkBack | Le champ annonce « Recherche ». La liste est une région `aria-live` polie : « 3 résultats, Réglages : Couleurs… ». Chaque titre de groupe est un en-tête |
+| Mouvement | Les résultats se remplacent sans animation pendant la frappe (rien ne doit bouger sous le doigt). La mise en évidence d'un réglage suit `mouvement.md` ; en version réduite, la couleur s'allume sans pulser |
+
+## 10. Entrée d'aide contextuelle (`HelpEntry`)
+
+| | |
+|---|---|
+| Place | Un bouton « ? » dans l'en-tête de **chaque** écran, à côté de la loupe. Sur grand écran, il est aussi dans la barre du haut, et l'Aide a sa place dans le rail (CA-05.1) |
+| Action | Ouvre l'article de l'écran courant, pas le sommaire : sur Ventes, « Enregistrer une vente et émettre un reçu ». Le retour revient à l'écran d'origine |
+| Correspondance | Chaque route de navigation déclare son article (`HelpRegistry.articleFor(route)`). Chaque réglage déclare le sien. C'est cette table que vérifie la garde outillée (§11) |
+| TalkBack | « Aide sur cet écran, bouton » |
+
+## 11. Article d'aide (`HelpArticle`) et rubrique Aide
+
+Rubrique **Aide**, organisée par tâche (CA-05.2) : *Au quotidien* (Aujourd'hui, Nourri, Mort, Eau), *Ventes et argent* (Vente et reçu, Crédit, Météo de trésorerie), *Bacs et lots* (fiche du bac, Pesée), *Réglages* (Couleurs et réglages, Recherche), puis le **Glossaire** (IC, densité, valeur sur pied, IGS). En tête, un champ qui ouvre la recherche unique.
+
+Structure d'un article, toujours la même :
+1. **Groupe** (`labelLarge`, `onSurfaceVariant`), puis le **titre**, un verbe à l'infinitif (« Enregistrer un repas »), en `headlineSmall` ;
+2. **En bref** : une phrase, ce que la fonction fait pour l'éleveuse (`bodyLarge`) ;
+3. **Illustration** : une vignette de l'écran ou du geste. Dans la maquette, c'est l'icône de la fonction sur `primaryContainer` ; dans l'app, une capture Roborazzi de l'écran réel, régénérée à chaque jalon, pour que l'illustration ne mente jamais ;
+4. **Pas à pas** : 2 à 4 étapes numérotées, une action par étape ;
+5. **Bon à savoir** (facultatif) : la règle qui évite une erreur (« Un reçu émis ne s'efface pas… ») ;
+6. **Réglages liés** (facultatif) : des lignes qui ouvrent le réglage mis en évidence (comme la recherche) ;
+7. **Voir aussi** : 1 à 3 articles ou définitions ;
+8. **Retour** : « Cet article t'a aidée ? Oui / Non », gardé en local et compté dans le plan de mesure.
+
+Ton : celui de `identite.md` §7, au tutoiement, avec des phrases courtes et les mots de l'éleveuse. Un article tient sur un écran et demi de téléphone. Les articles sont des **ressources traduisibles** (CA-05.4) : un fichier par article et par langue, `help/<id>.md` dans les ressources Compose, jamais de texte dans le code (R2).
+
+**Garde outillée** (CA-05.3), écrite en M1 avec la première route :
+- un test JVM énumère les routes de navigation (classe scellée `Route`) et les clés de réglage (`SettingKey`). Il échoue si l'une n'a pas d'article dans `HelpRegistry`, ou si l'article n'existe pas dans chaque langue livrée ;
+- un second test échoue si un article cite un réglage ou un article qui n'existe plus ;
+- comme toute garde, on prouve qu'elle mord : une route sans article, injectée volontairement, doit la faire échouer.
+
+La rubrique grandit ainsi à chaque jalon, et la fin de jalon l'exige.
+
+---
+
 ## Non vérifié à ce stade
 
 - Disponibilité dans Material3 1.5.0 (Compose Multiplatform 1.13) de `FloatingToolbar`, `FloatingActionButtonMenu`, `ButtonGroup` et `MaterialShapes` : **à vérifier au spike M1**. S'il en manque, ils s'écrivent dans `core:designsystem` d'après cette spécification.
@@ -131,3 +182,5 @@ Le réglage **Paramètres → Couleurs** : cinq pastilles en groupe de boutons r
 - Cibles de 56 dp avec des mains mouillées : à observer chez Audrey (M2).
 - `PaletteSwatch` : la Dynamique n'est vue qu'en **aperçu simulé** (fond d'écran d'exemple `#6E5A8A`). La lecture des rampes `system_accent1` et `system_neutral1`, puis leur régénération en Kotlin, sont à éprouver sur un vrai Android 12+ en M1. Le fondu global au changement de palette n'est pas mesuré sur un téléphone d'entrée de gamme.
 - La navigation au clavier par flèches dans le groupe de pastilles n'est pas encore jouée dans les maquettes HTML (seulement Tab, puis Entrée).
+- Recherche unique (§9) : le classement et la tolérance aux fautes sont joués dans la maquette sur un index d'une cinquantaine d'entrées. Leur coût sur un vrai index Room (plusieurs milliers de ventes) n'est pas mesuré ; une table FTS4 est l'hypothèse à éprouver en M1.
+- Aide (§11) : les onze articles de la maquette sont des exemples, ni relus par Audrey ni traduits.

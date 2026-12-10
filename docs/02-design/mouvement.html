@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pisca · Charte du mouvement : démonstration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="directions/commun/tokens.css">
+<link rel="stylesheet" href="directions/commun/pisca.css">
+<style>
+  /* Démonstration de mouvement.md. Couleurs, formes, espacements, ressorts et chorégraphie :
+     tokens.css (--c-*, --d-*, --shape-*, --sp-*, --ease-*, --dur-*, --ch-*). Seul l'habillage
+     de la page (.demo-*) a des valeurs propres. */
+  .grid { max-width: 1320px; margin: 0 auto; display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(calc(var(--sp-16) * 5), 1fr)); }
+  .tile { background: var(--c-surface); color: var(--c-on-surface); border-radius: var(--shape-extra-large); padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); min-height: calc(var(--sp-16) * 6); position: relative; overflow: hidden; }
+  .tile h2 { margin: 0; font: var(--ts-title-medium); display: flex; gap: var(--sp-2); align-items: baseline; }
+  .tile h2 small { font: var(--ts-label-medium); color: var(--c-on-surface-variant); }
+  .tile .says { margin: 0; font: var(--ts-body-small); color: var(--c-on-surface-variant); }
+  .stage { flex: 1; position: relative; border-radius: var(--shape-large); background: var(--c-surface-container-low); overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--sp-3); padding: var(--sp-4); }
+  .acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .acts button, .chipbtn { border: 0; min-height: var(--sp-10); padding: 0 var(--sp-4); border-radius: var(--shape-full); background: var(--c-secondary-container); color: var(--c-on-secondary-container); font: var(--ts-label-large); }
+  .acts button.pri { background: var(--c-primary); color: var(--c-on-primary); }
+  .hap { position: absolute; top: var(--sp-3); right: var(--sp-3); font: var(--ts-label-small); letter-spacing: var(--ts-label-small-tracking); background: var(--c-inverse-surface); color: var(--c-inverse-on-surface); border-radius: var(--shape-full); padding: var(--sp-1) var(--sp-2); opacity: 0; pointer-events: none; }
+  .big { font: var(--ts-display-small); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+  .lbl { font: var(--ts-label-medium); color: var(--c-on-surface-variant); }
+  .money { color: var(--d-money-on-container); }
+  .roll { display: inline-flex; overflow: hidden; vertical-align: bottom; }
+  .roll .dg { display: inline-block; position: relative; overflow: hidden; white-space: pre; }
+  .roll .dg > span { display: inline-block; }
+  .roll .dg > .out { position: absolute; left: 0; top: 0; }
+  .delta { position: absolute; font: var(--ts-label-large); padding: var(--sp-1) var(--sp-2); border-radius: var(--shape-full); background: var(--c-error-container); color: var(--c-on-error-container); opacity: 0; }
+
+  /* M7 / M9 : carte → fiche, retour prédictif */
+  .cards { width: 100%; display: grid; gap: var(--sp-2); align-self: stretch; }
+  .bcard { background: var(--c-surface-container-high); border-radius: var(--shape-large); padding: var(--sp-3) var(--sp-4); border: 0; text-align: left; display: grid; gap: var(--sp-1); color: inherit; }
+  .bcard b { font: var(--ts-title-small); } .bcard span { font: var(--ts-body-small); color: var(--c-on-surface-variant); }
+  .detail { position: absolute; inset: 0; background: var(--c-surface-container-high); border-radius: var(--shape-large); padding: var(--sp-4); display: none; flex-direction: column; gap: var(--sp-3); transform-origin: center; }
+  .detail.on { display: flex; }
+  .detail header { display: flex; align-items: center; gap: var(--sp-2); }
+  .detail header b { font: var(--ts-title-large); flex: 1; }
+  .detail .row { background: var(--c-surface-container-highest); border-radius: var(--shape-medium); padding: var(--sp-3); font: var(--ts-body-medium); }
+  .detail .tank { height: var(--sp-16); border-radius: var(--shape-medium); background: linear-gradient(var(--c-surface-container-highest) 30%, var(--d-water-band) 30%); }
+  .backrow { display: flex; align-items: center; gap: var(--sp-2); font: var(--ts-label-medium); color: var(--c-on-surface-variant); }
+  .backrow input { flex: 1; accent-color: var(--c-primary); }
+
+  /* M1 : Nourri */
+  .feed { border: 0; height: var(--comp-feed-button-height); min-width: var(--comp-feed-button-min-width); padding: 0 var(--sp-6); border-radius: var(--comp-feed-button-shape); background: var(--c-primary); color: var(--c-on-primary); font: var(--ts-title-medium); display: inline-flex; align-items: center; gap: var(--sp-2); overflow: hidden; white-space: nowrap; }
+  .feed.done { background: var(--d-success-container); color: var(--d-success-on-container); border-radius: var(--comp-feed-button-done-shape); }
+  .feed small { font: var(--ts-label-medium); opacity: 0.85; }
+
+  /* M14 : jauge de coût */
+  .gauge { width: 100%; height: var(--comp-cost-gauge-height); border-radius: var(--comp-cost-gauge-shape); background: var(--c-surface-container-highest); overflow: hidden; }
+  .gauge i { display: block; height: 100%; width: 40%; background: var(--d-money-color); border-radius: inherit; }
+  .gauge.warn i { background: var(--d-attention-color); }
+  .coin { position: absolute; width: var(--sp-4); height: var(--sp-4); background: var(--brand-gold); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); opacity: 0; }
+
+  /* M3 : pesée, fourchette */
+  .band { position: relative; width: 100%; height: var(--sp-10); border-radius: var(--shape-medium); background: var(--c-surface-container-highest); }
+  .band i { position: absolute; top: 0; bottom: 0; left: 10%; right: 10%; background: var(--d-water-band); border-radius: inherit; }
+  .band b { position: absolute; top: 0; bottom: 0; width: var(--comp-cost-gauge-marker); left: 50%; translate: -50% 0; background: var(--d-water-color); }
+  .scale { width: 100%; display: flex; justify-content: space-between; font: var(--ts-label-small); color: var(--c-on-surface-variant); font-variant-numeric: tabular-nums; }
+
+  /* M15 : eau */
+  .water { width: 100%; height: calc(var(--sp-12) * 2); border-radius: var(--shape-large); background: var(--d-water-band); position: relative; overflow: hidden; display: grid; place-items: center; }
+  .water.warn { background: var(--d-attention-container); }
+  .water .val { font: var(--ts-headline-small); font-variant-numeric: tabular-nums; color: var(--c-on-surface); }
+  .ripple { position: absolute; border-radius: var(--shape-full); border: var(--comp-day-ribbon-now-marker) solid var(--d-water-color); width: var(--sp-6); height: var(--sp-6); left: 50%; top: 50%; translate: -50% -50%; opacity: 0; }
+
+  /* M17 : chargement */
+  .list { width: 100%; display: grid; gap: var(--sp-2); }
+  .sk { height: var(--sp-12); border-radius: var(--shape-medium); background: linear-gradient(90deg, var(--c-surface-container-high) 0 40%, var(--c-surface-container-highest) 50%, var(--c-surface-container-high) 60% 100%); background-size: 300% 100%; animation: shimmer var(--ch-shimmer-ms) linear infinite; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  .reduce .sk { animation: none; }
+  .li { height: var(--sp-12); border-radius: var(--shape-medium); background: var(--c-surface-container-high); padding: 0 var(--sp-3); display: flex; align-items: center; font: var(--ts-body-medium); }
+
+  /* M18 / M19 : eau vivante */
+  svg.live { width: 100%; height: auto; display: block; }
+  .live .surf { fill: var(--d-water-band); } .live .deep { fill: var(--d-water-color); opacity: 0.25; }
+  .live .fish { fill: var(--d-water-deep); } .live .bub { fill: none; stroke: var(--d-water-color); }
+  .empty-t { text-align: center; } .empty-t b { display: block; font: var(--ts-title-medium); } .empty-t span { font: var(--ts-body-small); color: var(--c-on-surface-variant); }
+
+  /* M16 : célébrations */
+  .lot { width: 100%; background: var(--c-surface-container-high); border-radius: var(--shape-large); padding: var(--sp-4); position: relative; }
+  .lot b { font: var(--ts-title-medium); display: block; } .lot span { font: var(--ts-body-small); color: var(--c-on-surface-variant); }
+  .stamp { position: absolute; right: var(--sp-3); top: var(--sp-3); font: var(--ts-label-large); text-transform: uppercase; color: var(--d-success-on-container); background: var(--d-success-container); border-radius: var(--shape-small); padding: var(--sp-1) var(--sp-2); opacity: 0; }
+  .debt { width: 100%; display: grid; gap: var(--sp-1); }
+  .debt .gauge i { background: var(--d-attention-color); width: 70%; }
+  .debt.ok .gauge i { background: var(--d-success-color); }
+  .check { width: var(--comp-palette-swatch-check); height: var(--comp-palette-swatch-check); flex: none; }
+  .check path { fill: none; stroke: var(--d-success-color); stroke-width: var(--comp-cost-gauge-marker); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; }
+
+  /* M21 : palette */
+  .sws { display: flex; gap: var(--sp-3); flex-wrap: wrap; justify-content: center; }
+  .sws button { width: var(--comp-palette-swatch-size); height: var(--comp-palette-swatch-size); border-radius: var(--comp-palette-swatch-shape); border: var(--comp-palette-swatch-ring) solid transparent; padding: 0; background: conic-gradient(var(--c-primary) 0 50%, var(--c-secondary-container) 0 75%, var(--c-tertiary) 0); }
+  .sws button[aria-pressed="true"] { border-color: var(--c-on-surface); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+  .demo-sw { display: inline-flex; align-items: center; gap: 8px; color: #eef3f2; font-weight: 600; font-size: 14px; background: #1a2321; border-radius: 999px; padding: 6px 14px; min-height: 40px; }
+</style>
+</head>
+<body class="demo">
+  <div class="demo-bar">
+    <div>
+      <h1>Pisca · Charte du mouvement</h1>
+      <p>Chaque animation de <a href="mouvement.md">mouvement.md</a> §4, jouable. Les ressorts et la chorégraphie viennent des tokens. <a href="identite/splash.html">Écran d'ouverture</a></p>
+    </div>
+    <div class="acts" id="ctl"></div>
+  </div>
+  <main class="grid" id="root" data-theme="light">
+
+    <section class="tile" id="t-nav">
+      <h2>Carte → fiche, retour <small>M7 · M9</small></h2>
+      <p class="says">D'où vient la fiche, et où l'on retourne. Glissez le curseur pour simuler le geste « retour ».</p>
+      <div class="stage">
+        <div class="cards">
+          <button class="bcard" data-bac="1"><b>Bac 1 · Tilapia</b><span>1 240 poissons · 182 g</span></button>
+          <button class="bcard" data-bac="2"><b>Bac 2 · Clarias</b><span>860 poissons · 410 g</span></button>
+          <button class="bcard" data-bac="3"><b>Bac 3 · Tilapia</b><span>2 010 alevins · 12 g</span></button>
+        </div>
+        <div class="detail" id="detail">
+          <header><b id="d-title">Bac 1</b><button class="chipbtn" id="d-back">Retour</button></header>
+          <div class="tank"></div>
+          <div class="row">Prochain repas : 12 h · 1,8 kg</div>
+          <div class="row">Dernière pesée : il y a 6 jours</div>
+          <div class="row">Eau : O₂ 6,1 mg/L · 28 °C</div>
+        </div>
+      </div>
+      <label class="backrow">Geste retour <input type="range" id="back" min="0" max="100" value="0" disabled></label>
+    </section>
+
+    <section class="tile" id="t-feed">
+      <span class="hap"></span>
+      <h2>Nourri <small>M1</small></h2>
+      <p class="says">C'est enregistré, et voici ce que ça coûte. L'état pressé paraît dans l'image qui suit le toucher.</p>
+      <div class="stage"><button class="feed" id="feed">Nourri · Bac 1</button><span class="lbl" id="feed-next">Repas de 12 h à donner</span></div>
+      <div class="acts"><button id="feed-undo">Annuler</button></div>
+    </section>
+
+    <section class="tile" id="t-dead">
+      <span class="hap"></span>
+      <h2>Mort, chiffres qui roulent <small>M11 · M2 · M13</small></h2>
+      <p class="says">L'effectif et la valeur du lot ont baissé : seuls les chiffres qui changent bougent.</p>
+      <div class="stage">
+        <span class="lbl">Effectif du bac 1</span><span class="big" id="n-eff"></span>
+        <span class="lbl">Valeur du lot</span><span class="big money" id="n-val"></span>
+        <span class="delta" id="dead-delta"></span>
+      </div>
+      <div class="acts"><button class="pri" id="dead-go">Mort · 2</button><button id="dead-undo">Annuler</button></div>
+    </section>
+
+    <section class="tile" id="t-sale">
+      <span class="hap"></span>
+      <h2>Vente, dépense <small>M12 · M14</small></h2>
+      <p class="says">L'argent est entré ; la jauge de coût a bougé.</p>
+      <div class="stage">
+        <span class="lbl">Encaissé aujourd'hui</span><span class="big money" id="n-cash"></span>
+        <span class="coin" id="coin"></span>
+        <span class="lbl" id="cost-l">Coût de l'aliment ce mois</span><div class="gauge" id="gauge"><i></i></div>
+      </div>
+      <div class="acts"><button class="pri" id="sale-go">Vente · 24 000 F</button><button id="cost-go">Dépense · 35 000 F</button></div>
+    </section>
+
+    <section class="tile" id="t-weigh">
+      <span class="hap"></span>
+      <h2>Pesée, eau <small>M3 · M15</small></h2>
+      <p class="says">L'estimation est plus sûre ; l'état de l'eau se lit d'un coup d'œil.</p>
+      <div class="stage">
+        <span class="lbl">Poids moyen estimé</span><span class="big" id="n-w"></span>
+        <div class="band" id="band"><i></i><b></b></div>
+        <div class="scale"><span>150 g</span><span>200 g</span></div>
+        <div class="water" id="water"><span class="val" id="water-v">O₂ 6,1 mg/L</span><span class="ripple" id="ripple"></span></div>
+      </div>
+      <div class="acts"><button class="pri" id="weigh-go">Pesée · 182 g</button><button id="water-ok">O₂ 6,4</button><button id="water-low">O₂ 2,8</button></div>
+    </section>
+
+    <section class="tile" id="t-load">
+      <h2>Chargement, état vide <small>M17 · M18</small></h2>
+      <p class="says">Rien avant 300 ms : une donnée locale arrive presque toujours avant. L'état vide vit deux boucles, puis se fige.</p>
+      <div class="stage" id="load-stage"><div class="list" id="list"></div></div>
+      <div class="acts"><button id="load-fast">Charger · 120 ms</button><button id="load-slow">Charger · 1,2 s</button><button id="load-empty">État vide</button></div>
+    </section>
+
+    <section class="tile" id="t-party">
+      <span class="hap"></span>
+      <h2>Célébrations sobres <small>M16</small></h2>
+      <p class="says">Lot vendu, dette soldée : une fois, sans bloquer la saisie.</p>
+      <div class="stage">
+        <div class="lot" id="lot"><b>Lot T-12 · Tilapia</b><span>Vendu à Mme Ngo · 412 kg</span><span class="stamp" id="stamp">Vendu</span></div>
+        <div class="debt" id="debt"><span class="lbl">Dette de M. Abena · <span id="debt-v">21 000 F restants</span></span><div style="display:flex;gap:var(--sp-2);align-items:center"><div class="gauge" style="flex:1"><i id="debt-i"></i></div><svg class="check" viewBox="0 0 28 28" aria-hidden="true"><path id="check" d="M6 14l5 5 11-11"/></svg></div></div>
+      </div>
+      <div class="acts"><button class="pri" id="lot-go">Solder le lot</button><button id="debt-go">Dernier versement</button></div>
+    </section>
+
+    <section class="tile" id="t-twin">
+      <h2>Le jumeau du bac vivant <small>M19 · M20</small></h2>
+      <p class="says">L'eau respire, les poissons nagent, puis l'ambiance s'arrête après deux boucles. Le niveau suit les saisies.</p>
+      <div class="stage" style="padding:0"><svg class="live" id="twin" viewBox="0 0 320 200" role="img" aria-label="Bac 1, 1 240 poissons"></svg></div>
+      <div class="acts"><button id="twin-go">Réveiller</button><button id="twin-up">Pesée : plus lourd</button></div>
+    </section>
+
+    <section class="tile" id="t-pal">
+      <h2>Changement de palette <small>M21</small></h2>
+      <p class="says">La nouvelle palette se répand en cercle depuis la pastille touchée. Les couleurs de domaine ne bougent pas.</p>
+      <div class="stage"><div class="sws" id="sws"></div><span class="lbl">Argent, réussite, attention et eau restent les mêmes.</span><span class="big money" style="font-size:inherit">96 000 F</span></div>
+    </section>
+  </main>
+<script src="directions/commun/palettes.js"></script>
+<script src="directions/commun/motion.js"></script>
+<script src="mouvement.js"></script>
+</body>
+</html>
