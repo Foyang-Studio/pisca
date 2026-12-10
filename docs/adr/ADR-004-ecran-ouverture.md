@@ -1,6 +1,6 @@
 # ADR-004 — Écran d'ouverture : splash système puis ouverture Compose, sur l'horloge du processus
 
-- **Statut** : proposé le 2026-12-10. Le concept retenu attend l'arbitrage du fondateur ; la recommandation est A « Goutte ».
+- **Statut** : **accepté le 2026-12-10** : le fondateur retient le concept **A « Goutte »**. Les concepts B et C restent dans la maquette pour mémoire.
 - **Exigences** : US-00 (CA-00.1 à 00.5), ENF-3.1, ENF-3.6.
 - **Spécification** : `docs/02-design/identite.md` §5.
 - **Maquette** : `docs/02-design/identite/splash.html`.

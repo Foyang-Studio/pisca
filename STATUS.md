@@ -45,7 +45,7 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 ## Blocages / décisions attendues du fondateur
 - **Action** : transmettre `docs/01-spec/recueil-audrey.md` à Audrey (appel de 20 min ou réponses vocales WhatsApp) et rapporter ses réponses **avant le 2026-12-16**. Sans elles, les valeurs par défaut restent celles de la recherche (aliment à 1 300 F/kg, 26 °C, délai fournisseur de 2-3 jours).
 - **Action, plus tard** : archiver ou supprimer la copie GitLab `foyangtech/android-projects/pisca` (elle n'est plus la référence).
-- **Décision, ADR-004** : choix du concept d'écran d'ouverture (3 concepts jouables dans `docs/02-design/identite/splash.html`, PR #3) ; Dev recommande A « Goutte ».
+- Aucune décision ouverte.
 
 ## Décisions tranchées
 - 2026-12-09 — Hébergement du code et CI : **GitHub privé `Foyang-Studio/pisca`** (le fondateur est revenu sur GitLab le jour même) ; GitHub Actions sur runners hébergés, plus le PC du fondateur pour les tests sur émulateur → ADR-003.
@@ -55,6 +55,7 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - 2026-12-09 — Licence d'Audrey : **licence Ferme offerte sans limite de durée**, en échange de son accord pour publier un cas chiffré.
 - 2026-12-10 — Couleurs : **5 palettes au choix, dont 1 dynamique** (Material You) ; les couleurs de domaine ne changent jamais.
 - 2026-12-10 — Typographie premium : **3 à 4 accords de polices au choix** et taille du texte réglable (rubrique Apparence).
+- 2026-12-10 — Écran d'ouverture : **concept A « Goutte »** (ADR-004 accepté).
 - 2026-12-10 — Dépôt **public** jusqu'à la fin du développement (confirmé par le fondateur), repassage en privé ensuite. `main` protégée : ni force-push ni suppression, historique linéaire, check « Packs et tokens » requis sur les PR ; admins non bloqués (fusion locale pour garder l'auteur Foyang Studio). Analyse des secrets et protection au push activées.
 - 2026-12-10 — Alimentation : Audrey nourrit **à satiété toutes les 4 h de 7 h à 19 h** → mode « À satiété » (PRD US-20b) : l'app enregistre la quantité réellement donnée, et la ration calculée devient une référence. ADR-012 accepté (option 1) par délégation du fondateur.
 - 2026-12-10 — Polices : **tous les accords embarqués**, aucun module téléchargé (hors ligne d'abord) ; budget d'environ 700 Ko après réduction ; au-delà de 1 Mo mesuré en M1, un accord est retiré (Net en premier). Décision de la Coordination, révisable.
