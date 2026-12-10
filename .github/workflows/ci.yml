@@ -1,0 +1,72 @@
+# Intégration continue de Pisca (docs/03-architecture/ci.md, ADR-003).
+# Les jobs Gradle ne tournent que lorsque le projet Gradle existe (spike de M1) ;
+# d'ici là, seuls les packs et les tokens sont vérifiés.
+name: ci
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  packs:
+    name: Packs et tokens
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Installer jsonschema
+        run: python3 -m pip install --user jsonschema
+      - name: Vérifier les packs (schémas et cohérence, ADR-007)
+        run: python3 docs/01-spec/packs/outils/verifier.py --strict
+      - name: Vérifier les tokens et les contrastes (phase 2)
+        run: |
+          if [ -f docs/02-design/outils/tokens.py ]; then
+            python3 docs/02-design/outils/tokens.py
+            git diff --exit-code -- docs/02-design || { echo "Les fichiers générés ne sont pas à jour : relancer tokens.py"; exit 1; }
+          else
+            echo "Pas encore de tokens sur cette branche"
+          fi
+
+  build-test:
+    name: Build et tests (Android, JVM)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - id: gradle
+        name: Projet Gradle présent ?
+        run: echo "present=$([ -f gradlew ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.gradle.outputs.present == 'true'
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - if: steps.gradle.outputs.present == 'true'
+        uses: gradle/actions/setup-gradle@v6.4.1
+      - if: steps.gradle.outputs.present == 'true'
+        name: Vérifications
+        run: ./gradlew --no-configuration-cache checkVersionsAgainstAdr check verifyRoborazziDebug koverVerify lint
+      - if: steps.gradle.outputs.present == 'true'
+        name: Restauration (ENF-2.6)
+        run: ./gradlew :core:data:jvmTest --tests '*RestoreRoundTrip*'
+      - if: steps.gradle.outputs.present == 'true'
+        name: Taille de l'APK (Q6)
+        run: ./gradlew :androidApp:assembleRelease :androidApp:reportApkSize
+      - if: always() && steps.gradle.outputs.present == 'true'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: rapports
+          path: |
+            **/build/reports/**
+            **/build/outputs/roborazzi/**
+          retention-days: 7
+      - if: steps.gradle.outputs.present != 'true'
+        run: echo "Pas encore de projet Gradle (avant le spike de M1)"

@@ -1,0 +1,98 @@
+# Tests — stratégie
+
+**Principe.**
+- Ce qui calcule se teste sur la JVM, vite et exhaustivement.
+- Ce qui s'affiche se teste par l'image.
+- Ce qui touche la plateforme se teste peu, sur un émulateur.
+- **Au moins un test traverse toute la chaîne sans doublure.**
+
+## 1. Pyramide
+
+| Niveau | Où | Outils | Volume visé | Exemples |
+|---|---|---|---|---|
+| **Moteurs** | `core:domain`, JVM | kotlin-test, tests de propriétés | 100 % des lignes et branches | Ration (tables, raccord ADR-012), jumeau et fourchettes (ADR-006 §5), coût, prix plancher, trésorerie, IGS, conseiller |
+| **Golden tests** | `core:domain`, JVM | kotlin-test, lecteur de `golden-tests.md` | Un test par ligne du catalogue | G1 à G9, avec les packs réels |
+| **Cas d'usage et dépôts** | `core:domain`, `core:data`, JVM | kotlin-test, Room en mémoire (`sqlite-bundled` sur la JVM), Turbine pour les `Flow` | ≥ 80 % | « Nourri » écrit l'événement, met à jour le stock et l'outbox dans une transaction |
+| **ViewModels** | `feature:*`, JVM | Turbine, `FixedClock` | Chaque état (chargement, vide, erreur, hors ligne, succès) | Aujourd'hui sans bac, avec trois lots |
+| **Images** | `core:designsystem`, `feature:*`, JVM | Roborazzi (Compose Desktop et Robolectric) | Chaque composant et chaque écran : clair, sombre, 5 palettes, 4 accords, `fontScale` 1,0 et 2,0 | R9 : chaque preview a son test d'image |
+| **UI** | `feature:*`, JVM ou émulateur | Compose UI Test | Parcours critiques | Saisie d'une vente en 4 champs ; recherche « coleurs » |
+| **Instrumentation** | `androidApp`, émulateur (runner du PC) | AndroidX Test | Les cas qu'aucune JVM ne simule | Mort du processus pendant « Nourri » ; action « Nourri » depuis la notification ; restauration de la base |
+| **Performance** | `androidApp`, appareil | Macrobenchmark | Parcours P1-P9 (`mouvement.md` §6) | Démarrage à froid ; défilement de l'historique |
+
+## 2. Tests qui ne se négocient pas
+
+### 2.1 Le test de chaîne sans doublure (dès M1)
+- **Départ :** il part d'une **base vide**, sans aucune doublure, avec les dépôts, les cas d'usage et les packs réels.
+- **Parcours :** il crée une ferme, un bac et un lot, puis enregistre un repas, une mort et une pesée. À partir de M3, il enregistre aussi une vente et son reçu.
+- **Vérification :** à chaque étape, il vérifie **ce que l'étape suivante lit**. Il ne vérifie pas ce qu'il vient d'écrire.
+- **Croissance :** il s'allonge à chaque jalon.
+- **Exécution :** sur la JVM, avec Room en mémoire.
+
+Ce test attrape le défaut des doublures qui sèment au milieu de la chaîne : des chemins de lecture prouvés, et des chemins d'écriture jamais exercés.
+
+### 2.2 La garde « chaque écran, fonction et réglage a son article d'aide » (CA-05.3)
+- **Entrées :**
+  - les clés de navigation (`Route`) des écrans ;
+  - les entrées du registre de recherche de type action et réglage ;
+  - l'index des articles (`HelpArticle`).
+- **Règle :** tout écran, action ou réglage qui n'est cité par aucun article fait échouer le test, avec la liste des manques.
+- **Preuve qu'elle mord :** en M1, on ajoute une `Route` sans article, on constate l'échec, puis on la retire. Le journal de M1 garde la sortie du test.
+- **Second test :** chaque article cite au moins un écran, et ses chaînes existent dans les ressources françaises.
+
+### 2.3 Restauration testée en CI (ENF-2.6, CA-41.1)
+1. Base de démonstration.
+2. Sauvegarde, en clair puis chiffrée (ADR-014).
+3. Base vide.
+4. Restauration.
+5. Comparaison des projections et des captures de quatre écrans.
+
+S'y ajoutent :
+- un fichier d'une version future, refusé sans rien modifier ;
+- un fichier corrompu, refusé sans rien modifier ;
+- une vieille sauvegarde, avec laquelle le compteur de reçus ne recule pas (ADR-010).
+
+### 2.4 Gardes de règles (elles cassent le build)
+
+| Règle | Garde | Preuve qu'elle mord (M1) |
+|---|---|---|
+| R1 : pas de `Double` pour un montant | Konsist (`modules.md` §3) | Ajouter `val price: Double` dans un modèle |
+| R2 : pas de chaîne visible en dur | Lint personnalisé sur `Text("…")` hors previews et tests | Ajouter `Text("Bonjour")` |
+| R3 : pas de feature vers feature | Plugin de convention + Konsist | Ajouter `implementation(project(":feature:bacs"))` dans `feature:sales` |
+| R4 : pas de couleur, dimension ou durée littérale hors tokens | detekt (règle maison sur `Color(0x…)`, `.dp` littéral hors `core:designsystem`, `tween(` avec une durée littérale) | Ajouter `Color(0xFF00FF00)` dans un écran |
+| R6 : pas de `runBlocking`, `GlobalScope`, `Thread.sleep` | detekt (`ForbiddenMethodCall`) | Ajouter `Thread.sleep(10)` |
+| R7 : horloge injectée | Konsist : aucun appel à `Clock.System` ni à `System.currentTimeMillis` hors de `core:platform` | Ajouter `Clock.System.now()` dans un cas d'usage |
+| R9 : chaque preview a son test d'image | Test : chaque fonction `@Preview` est appelée par un test Roborazzi (registre généré) | Ajouter une preview sans test |
+| ENF-8.1 : liste noire de molécules | Test : aucune chaîne des ressources ni des packs ne contient un terme de `health.blacklist` | Ajouter un terme interdit dans une chaîne |
+| CA-51.2 : formules interdites | Même test avec `receipt.forbiddenClaims` | Ajouter « homologué DGI » dans une chaîne |
+| Événements en ajout seul (ADR-006) | Konsist : aucun `@Delete` ni `DELETE FROM` sur une table d'événements | Ajouter un `@Delete` |
+
+Pour chacune, **une seule ligne de contrôle doit casser le build**. Une garde jamais éprouvée est une garantie fictive. Les assertions passent par `kotlin.test`, jamais par `assert()`, qui est neutralisé sans `-ea`.
+
+## 3. Golden tests branchés sur les packs
+
+- **Lecteur :** un lecteur (`core:testing`) charge les packs réels de `core:packs`, jamais des copies de test. Un golden qui échoue après une modification de pack dit **quelle valeur du pack** a changé.
+- **Tolérance :** 0 F sur les montants (règle d'arrondi, ADR-006 §4). Pour les autres grandeurs, la tolérance est écrite dans le catalogue.
+- **Changement :** un golden ne se modifie jamais pour faire passer un test. Il change avec une décision écrite : un ADR, ou une ligne de `golden-tests.md` qui cite la décision. Exemple : G1.5 et G1.9 avec l'ADR-012.
+
+## 4. Mouvement et performance (ENF-3.6, ENF-3.1)
+
+- **`StartupTimingMetric`** sur le démarrage à froid et tiède, avec écran d'ouverture (Q1 de `qualite.md`).
+- **`FrameTimingMetric`** sur :
+  - l'écran d'ouverture, version longue et version courte ;
+  - les transitions entre destinations ;
+  - le retour prédictif ;
+  - la saisie « Nourri » ;
+  - le défilement de l'historique et la recherche.
+
+  Ce sont les parcours P1 à P9 de `mouvement.md` §6.
+- **Version réduite :** les mêmes parcours se jouent aussi avec « Réduire les animations ». Les images ne doivent pas y être plus lentes.
+- **Exécution :** sur l'appareil de référence, avant chaque porte, par le runner du PC (job `perf` de `ci.md`, manuel). Les résultats sont consignés dans le journal du jalon. Il n'y a pas de seuil automatique en CI, faute d'appareil stable dans le cloud.
+
+## 5. Ce qui n'est pas testé automatiquement (et comment on le couvre)
+
+| Sujet | Couverture |
+|---|---|
+| Lisibilité des reçus et des écrans au soleil | Essai avec Audrey à la porte de M2 et M3 |
+| Haptique réelle | Essai manuel sur l'appareil de référence |
+| Partage WhatsApp de bout en bout | Essai manuel à la porte de M3 (l'envoi est fait par l'utilisatrice) |
+| Justesse biologique des rations | Comparaison avec la consommation réelle sur 2 semaines (porte de M4, CA-61.4) |

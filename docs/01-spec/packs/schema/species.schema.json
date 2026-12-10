@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pisca.foyang.studio/schema/packs/species.schema.json",
+  "title": "Pisca — SpeciesPack (schéma 2)",
+  "allOf": [
+    {
+      "$ref": "commun.schema.json#/$defs/envelope"
+    }
+  ],
+  "properties": {
+    "packType": {
+      "const": "SpeciesPack"
+    },
+    "feedingTable": {
+      "type": "object",
+      "required": [
+        "source",
+        "status",
+        "rows"
+      ],
+      "properties": {
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "fromG",
+              "toG",
+              "pctMin",
+              "pctMax"
+            ],
+            "properties": {
+              "fromG": {
+                "type": "number",
+                "minimum": 0
+              },
+              "toG": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "pctMin": {
+                "type": "number",
+                "minimum": 0
+              },
+              "pctMax": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "names",
+    "ration",
+    "feedingTable",
+    "meals",
+    "pellets",
+    "growth",
+    "fcr",
+    "density",
+    "mortality",
+    "water",
+    "health",
+    "stocking",
+    "harvest"
+  ]
+}

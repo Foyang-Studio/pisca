@@ -1,0 +1,38 @@
+# Paquet Windows (MSI) : sur étiquette de version et à la demande (ADR-003 : minutes Windows les plus chères).
+name: package-msi
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  msi:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - id: gradle
+        shell: bash
+        run: echo "present=$([ -f gradlew ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.gradle.outputs.present == 'true'
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - if: steps.gradle.outputs.present == 'true'
+        uses: gradle/actions/setup-gradle@v6.4.1
+      - if: steps.gradle.outputs.present == 'true'
+        run: ./gradlew :desktopApp:packageReleaseMsi
+      - if: steps.gradle.outputs.present == 'true'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: pisca-msi
+          path: desktopApp/build/compose/binaries/main-release/msi/*.msi
+          retention-days: 14
+      - if: steps.gradle.outputs.present != 'true'
+        shell: bash
+        run: echo "Pas encore de projet Gradle (avant le spike de M1)"

@@ -1,0 +1,101 @@
+# ADR-006 — Modèle de données : événements, argent, arrondi, fourchettes
+
+- **Statut** : proposé le 2026-12-10
+- **Décideur** : ingénieur principal
+- **Exigences** : ENF-2 (intégrité), ENF-6.3, PRD §4 (cas limites) et §5 (ce qui répond à l'erreur), CA-12.1 (fourchette du jumeau), `golden-tests.md` (règle d'arrondi)
+
+## Contexte
+
+Pisca tient une comptabilité : ventes, reçus, caisses, dettes. Elle tient aussi un élevage, dont chaque geste (repas, mort, pesée) modifie des chiffres estimés. Trois contraintes en découlent :
+- **une erreur se corrige sans effacer** ;
+- **un montant est exact** ;
+- **une estimation dit son incertitude**.
+
+## Décision
+
+### 1. Deux sortes de données
+
+| Sorte | Exemples | Écriture | Correction |
+|---|---|---|---|
+| **Événements**, en ajout seul | Repas, mort, pesée, comptage, relevé d'eau, vente, paiement, avoir, dépense, achat et mouvement d'aliment, transfert entre caisses, événements d'ouverture (reprise) | `INSERT` seulement | **Événement inverse** qui cite l'original (`reversesId`). L'original n'est jamais modifié |
+| **Entités de référence**, modifiables | Ferme, bac, lot (en-tête), client, produit d'aliment, caisse, réglages | `INSERT` ou `UPDATE` champ par champ | Modification libre. Suppression **logique** (`deletedAt`) si rien n'y renvoie, archivage sinon |
+
+**L'annulation dans les 10 secondes** (« Annuler » après « Nourri ») écrit elle aussi un événement inverse, mais l'historique masque la paire. Il n'y a donc jamais de `DELETE` physique sur un événement. Le seul `DELETE` est la purge d'une ferme demandée par l'utilisatrice (ENF-7.6).
+
+**Projections.** Effectif, stock, soldes de caisse et reste dû par client sont des tables dérivées. Elles sont mises à jour **dans la même transaction** que l'événement, et l'outbox aussi (ENF-2.2). Elles peuvent toujours être reconstruites depuis les événements, et un test le prouve : reconstruire puis comparer.
+
+### 2. Colonnes communes
+
+| Colonne | Type | Règle |
+|---|---|---|
+| `id` | UUIDv7 (texte de 36 caractères en base) | Généré sur l'appareil (`Uuid.generateV7()`, ADR-001) ; ordonné dans le temps |
+| `farmId` | UUIDv7 | Toujours renseigné ; isolation entre fermes (CA-81.2) |
+| `occurredAt` | instant UTC + `zoneId` de la ferme | L'heure **du geste**, saisie ou par défaut maintenant. L'horloge est injectée (R7) |
+| `recordedAt` | instant UTC | L'heure de l'écriture. Un recul de l'horloge du téléphone ne réordonne pas l'historique, qui est trié par `id` (UUIDv7) |
+| `deviceId` | UUIDv7 | Par installation ; sert à la numérotation (ADR-010) et à la synchronisation |
+| `source` | `saisie`, `reprise`, `notification`, `sms`, `sync`, `restauration` | CA-10.4 ; `reprise` marque les événements d'ouverture |
+| `reversesId` | UUIDv7, nullable | Renseigné sur un événement inverse |
+| `packVersion` | texte | Version du pack ayant servi à un calcul figé (ration conseillée, prix plancher) |
+| `deletedAt` | instant, nullable | Entités seulement |
+
+Un **journal d'audit** (`audit_log`) trace les actions sensibles : réouverture d'un lot, modification d'un réglage fiscal, restauration, surcharge d'un pack, activation de licence. Il est en ajout seul, inclus dans la sauvegarde, et visible en M6 (domaine M).
+
+### 3. Argent
+
+- **Type.** `Money(minor: Long, currency: CurrencyCode)`. `minor` est un nombre d'unités mineures ; pour le XAF (0 décimale), c'est le franc. L'ISO 4217 et le nombre de décimales viennent du pack pays (`locale.currency.code` et `locale.currency.minorUnits`).
+- **Interdits** (R1, outillé, voir `modules.md` §3) :
+  - un `Double` ou un `Float` pour un montant ;
+  - une opération entre deux devises sans conversion explicite. Il n'y a pas de conversion en M1-M5 : une ferme a une seule devise.
+- **En base :** deux colonnes, `amountMinor INTEGER` et `currency TEXT`.
+- **Calculs intermédiaires.** Ils sont **exacts** : rationnels `(numérateur Long, dénominateur Long)` dans `core:domain`, avec contrôle de dépassement (`Math.multiplyExact`). L'amortissement de 226 000 / 6, les taux en pour cent et la part d'IGS restent des fractions jusqu'au montant final.
+
+### 4. Règle d'arrondi (reprise du lot 2, `golden-tests.md`)
+
+- **Un seul arrondi, à l'unité mineure, sur chaque montant affiché ou enregistré.** Les intermédiaires restent exacts.
+- **Sens :** le demi s'arrondit en s'éloignant de zéro (`HALF_UP` sur la valeur absolue). Le pack pays pourra fixer une autre règle par devise (clé `locale.currency.rounding`, à créer quand une devise l'exigera) ; le XAF garde `HALF_UP`.
+- **Poste affiché seul.** S'il entre dans un total, il est arrondi pour l'affichage, mais c'est sa valeur exacte qui entre dans le total. Exemple : l'amortissement « 37 667 F » sur un total de 46 041 F (G8.4).
+- **Tolérance des golden tests : 0 unité mineure.**
+- **Hors argent :**
+  - poids en grammes (`Long`), biomasse affichée à 0,1 kg près ;
+  - rations affichées à 0,1 kg et à la demi-boîte (CA-03.2), arrondies à la demi-boîte la plus proche, le demi vers le haut ;
+  - nombre de sacs : arrondi supérieur (G6.3).
+
+  Ces arrondis sont **d'affichage** : l'événement enregistre la valeur conseillée exacte en grammes.
+
+### 5. Fourchettes d'estimation (CA-12.1, CA-12.2)
+
+Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit d'où elle vient : `count`, `weighing`, `curve` ou `default`. L'interface affiche la fourchette, et TalkBack lit « entre 230 et 241 ».
+
+**Effectif N du jumeau :**
+- `central = N0 − morts déclarés − vendus − écarts de comptage` ;
+- **après un comptage total**, la fourchette est nulle (`min = max = central`) ;
+- **ensuite**, elle s'élargit du côté bas seulement, avec les morts non vues : `min = central − ⌈central × u × j⌉`, où `j` est le nombre de jours depuis le dernier comptage, et `u` le taux journalier de mortalité non déclarée [pack : `mortality.undeclaredDailyRate`, HYPOTHÈSE à créer, éditable ; valeur initiale reprise de `mortality.defaultDailyRate`, 0,0005]. `max = central`, puisqu'on ne gagne pas de poissons ;
+- **une vente supérieure à l'effectif estimé** (PRD §4) recale `central` et ajoute la vente excédentaire à l'incertitude.
+
+**Poids moyen W :**
+- dernière pesée prolongée par le taux de croissance spécifique de la courbe, recalée sur cette pesée ;
+- la fourchette vient de deux sources :
+  - la dispersion de l'échantillon pesé : ± 1,96 × écart-type / √n quand on a les poids individuels ; sinon ± 10 % [pack : `weighing.defaultSpreadPct`, HYPOTHÈSE] ;
+  - une dérive de ± 1 % par jour depuis la pesée [pack : `growth.driftPctPerDay`, HYPOTHÈSE].
+- **sans aucune pesée**, la courbe du pack s'applique avec ± 25 % (CA-10.3, « estimé, pèse 10 poissons »).
+
+**Biomasse et valeur sur pied :** produit des bornes, `min × min` et `max × max`. Le central est le produit des centraux.
+
+Les trois clés de pack nommées ci-dessus sont à **ajouter au SpeciesPack** (version mineure) au premier jalon qui implémente le jumeau (M2).
+
+## Options écartées
+
+- **CRUD avec historique en colonnes** (`updatedAt`, `previousValue`). Un reçu modifié ne se prouve pas, et une correction efface la trace. Contraire à ENF-2.1.
+- **Event sourcing pur, sans projections stockées.** Il faut tout recalculer à chaque ouverture. Le démarrage à froid de 1,5 s (ENF-3.1) n'est pas tenable à 10 000 événements par lot.
+- **`BigDecimal` pour les montants.** Il n'existe pas en `commonMain`, et Wasm n'en a pas. Les rationnels sur `Long` suffisent pour des montants en francs, et on détecte le dépassement.
+- **Intervalle de confiance statistique complet pour N.** Il suppose une loi de mortalité qu'on ne connaît pas ; la borne simple ci-dessus est vérifiable et se resserre à chaque comptage.
+
+## Conséquences
+
+- **Tests :**
+  - chaque type d'événement a son inverse, testé ;
+  - le test de chaîne sans doublure (`tests.md`) part d'une base vide et relit ce que l'étape suivante lit ;
+  - la reconstruction des projections est testée.
+- **Garde :** Konsist interdit `@Delete` et `DELETE FROM` sur les tables d'événements, en dehors de `FarmPurge`.
+- **Sauvegarde :** les événements et les entités sont exportés ; les projections sont reconstruites à la restauration. Le fichier est donc plus petit, et la restauration prouve la reconstruction.
+- **Ouvert :** la répartition mensuelle de la provision d'IGS (G8.4) est fixée avec le moteur fiscal en M3. Ce n'est pas une question de modèle de données.

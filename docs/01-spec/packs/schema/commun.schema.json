@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pisca.foyang.studio/schema/packs/commun.schema.json",
+  "title": "Pisca — éléments communs des packs (schéma 2)",
+  "description": "Enveloppe, sources et objet valeur. ADR-007. Les règles qui traversent tout le document (chaque objet valeur, références entre packs) sont vérifiées par outils/verifier.py.",
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$" },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "source": {
+      "type": "object",
+      "required": ["title", "sourceGrade"],
+      "properties": {
+        "title": { "type": "string", "minLength": 3 },
+        "url": { "type": "string", "pattern": "^(https?://|docs/)", "description": "Adresse publique, ou chemin d'un document interne du dépôt (grade secondary)" },
+        "consulted": { "$ref": "#/$defs/date" },
+        "sourceGrade": { "enum": ["official", "primary", "secondary"] }
+      },
+      "additionalProperties": false
+    },
+    "envelope": {
+      "type": "object",
+      "required": ["packType", "id", "version", "schemaVersion", "updated", "status", "sources"],
+      "properties": {
+        "packType": { "enum": ["SpeciesPack", "CountryPack", "RulePack"] },
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$|^[A-Z]{2}$" },
+        "version": { "$ref": "#/$defs/semver" },
+        "schemaVersion": { "type": "integer", "minimum": 2, "maximum": 2 },
+        "updated": { "$ref": "#/$defs/date" },
+        "status": { "enum": ["complete", "provisional"] },
+        "statusNote": { "type": "string" },
+        "sources": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+          "additionalProperties": { "$ref": "#/$defs/source" }
+        }
+      }
+    },
+    "valueObject": {
+      "type": "object",
+      "required": ["value", "status"],
+      "properties": {
+        "status": { "enum": ["SOURCED", "CALCULATED", "HYPOTHESIS", "TO_CONFIRM", "INVARIANT"] },
+        "confidence": { "enum": ["low", "medium", "high"] },
+        "editable": { "type": "boolean" },
+        "source": { "type": "string" },
+        "unit": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "HYPOTHESIS" } } },
+          "then": { "required": ["confidence", "editable", "source"], "properties": { "editable": { "const": true } } } },
+        { "if": { "properties": { "status": { "const": "INVARIANT" } } },
+          "then": { "required": ["editable", "note"], "properties": { "editable": { "const": false } } } }
+      ]
+    }
+  }
+}

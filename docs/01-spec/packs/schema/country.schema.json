@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pisca.foyang.studio/schema/packs/country.schema.json",
+  "title": "Pisca — CountryPack (schéma 2)",
+  "allOf": [
+    {
+      "$ref": "commun.schema.json#/$defs/envelope"
+    }
+  ],
+  "properties": {
+    "packType": {
+      "const": "CountryPack"
+    },
+    "locale": {
+      "type": "object",
+      "required": [
+        "country",
+        "currency",
+        "defaultLanguage",
+        "timeZone"
+      ],
+      "properties": {
+        "currency": {
+          "type": "object",
+          "required": [
+            "code",
+            "minorUnits",
+            "symbol"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "minorUnits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            }
+          }
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "required": [
+        "numbering",
+        "forbiddenClaims"
+      ],
+      "properties": {
+        "numbering": {
+          "type": "object",
+          "required": [
+            "sequentialNoGaps",
+            "pattern",
+            "cancellation"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "locale",
+    "tax",
+    "receipt",
+    "payments",
+    "market",
+    "expenseCategories"
+  ]
+}
