@@ -73,6 +73,7 @@ Aucun repli de version : Kotlin, AGP, Gradle, Compose, Room, KSP, Koin et Naviga
   - `compose.desktop.currentOs` est remplacé par des dépendances explicites.
 - **detekt en KMP.** La tâche `detekt` ne voit aucune source : il faut brancher les tâches par jeu de sources principal, **sans** les tâches `detektBaseline…`, qui écrivent des fichiers de référence.
 - **Outils web.** Node.js, Yarn et Binaryen doivent être déclarés dans `settings.gradle.kts`, car le build refuse les dépôts ajoutés par les projets.
+- **Les images de référence Roborazzi se font sur Linux.** Le même texte se rend à un ou deux pixels près différemment sous Windows et sous Linux (police et anticrénelage) : la première CI a échoué sur ce seul point. **La CI (Ubuntu) fait foi.** Les images de référence sont celles qu'elle produit (`*_actual.png` de l'artefact `rapports`). Sous Windows, `compareRoborazziJvm` montre l'écart sans échouer ; `verifyRoborazziJvm` n'a de sens qu'en CI.
 - **`gradlew` en LF.** Il est forcé par `.gitattributes`, sinon il ne s'exécute pas sur le runner Ubuntu. Il est aussi marqué exécutable dans l'index.
 - **Réseau lent sur le poste**, environ 120 Ko/s. Le wrapper reçoit `networkTimeout=120000` et `retries=3`, et le premier build a duré 12 min.
 
