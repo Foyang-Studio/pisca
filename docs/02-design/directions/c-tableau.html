@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pisca · Direction C · Tableau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="commun/tokens.css">
+<link rel="stylesheet" href="commun/pisca.css">
+<style>
+  /* ── Direction C : Aujourd'hui est un tableau de tuiles ; chaque tuile ouvre son domaine. Aucune barre permanente. ── */
+  .appbar { display: flex; align-items: center; gap: 4px; padding: 4px 8px; min-height: 64px; flex: none; }
+  .appbar h1 { flex: 1; }
+  .content { padding: 0 16px 112px; display: flex; flex-direction: column; gap: 12px; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; border-radius: var(--shape-extra-large); background: var(--c-surface-container-high); padding: 16px; display: flex; flex-direction: column; gap: 6px; min-height: 128px; position: relative;
+    transition: border-radius var(--dur-fast-spatial) var(--ease-fast-spatial); }
+  .tile:active { border-radius: var(--shape-large); }
+  .tile.wide { grid-column: 1 / -1; }
+  .tile .go { position: absolute; right: 12px; top: 12px; color: var(--c-on-surface-variant); }
+  .tile.hero { background: var(--c-primary-container); color: var(--c-on-primary-container); }
+  .tile.hero .mut { color: var(--c-on-primary-container); }
+  .mini-weather { display: flex; gap: 3px; } .mini-weather span { width: 10px; height: 18px; border-radius: 3px; background: var(--c-outline-variant); }
+  .mini-weather span.sun { background: var(--d-money-color); } .mini-weather span.storm { background: var(--c-error); } .mini-weather span.now { outline: 2px solid var(--c-on-surface); outline-offset: 1px; }
+  .saisir { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; height: 64px; padding: 0 28px 0 22px; border: 0; border-radius: var(--shape-full); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: inline-flex; align-items: center; gap: 10px; font: 600 17px/24px "Figtree", sans-serif; box-shadow: var(--shadow); }
+  .drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 300px; z-index: 32; background: var(--c-surface-container-low); border-radius: 0 var(--shape-extra-large) var(--shape-extra-large) 0; padding: 24px 12px; transform: translateX(-105%); transition: transform var(--dur-default-spatial) var(--ease-default-spatial); display: flex; flex-direction: column; gap: 2px; }
+  .drawer.on { transform: none; }
+  .drawer button { border: 0; background: none; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 16px; border-radius: var(--shape-full); font: 600 15px/20px "Figtree", sans-serif; color: var(--c-on-surface-variant); text-align: left; }
+  .drawer button[aria-current="page"] { background: var(--c-secondary-container); color: var(--c-on-secondary-container); }
+  .entrygrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .entrygrid button { border: 0; border-radius: var(--shape-extra-large); background: var(--c-surface-container-highest); min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: 600 15px/20px "Figtree", sans-serif; color: var(--c-on-surface); }
+  .entrygrid .ic { width: 32px; height: 32px; color: var(--c-primary); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-default-spatial); }
+  /* Desktop : liste (tuiles) + détail */
+  .lst { width: 400px; flex: none; display: flex; flex-direction: column; background: var(--c-surface-container-low); }
+  .lst .tiles { grid-template-columns: 1fr; padding: 0 16px 16px; }
+  .lst .tile { min-height: 0; }
+  .lst .tile[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--c-primary); }
+  .det { flex: 1; display: flex; flex-direction: column; }
+  .det .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 8px 28px 28px; align-items: start; }
+</style>
+</head>
+<body>
+<noscript>Cette maquette a besoin de JavaScript.</noscript>
+<script src="commun/palettes.js"></script>
+<script src="commun/pisca.js"></script>
+<script>
+const { I, ui, DEST, ENTRIES, HH, NOW, S, F, KG } = Pisca;
+const titles = { today: 'Aujourd’hui', bacs: 'Bacs', sales: 'Ventes', money: 'Argent', settings: 'Paramètres', tasks: 'La journée' };
+
+function tiles(desktop) {
+  const next = S.tasks.find(t => t.kind === 'feed' && !t.done);
+  const done = S.tasks.filter(t => t.done).length;
+  const cur = Pisca.state().screen;
+  const tile = (nav, cls, inner, label) => `<button class="tile ${cls}" data-nav="${nav}" aria-label="${label}" ${desktop && cur === nav ? 'aria-current="page"' : ''}>${desktop ? '' : `<span class="go">${I('chev', 's')}</span>`}${inner}</button>`;
+  return `<div class="tiles">
+    <section class="tile hero wide" aria-label="Prochain repas"><div class="t-label-s mut">${next ? `Prochain repas · ${HH(next.at)}` : 'Repas'}</div>
+      ${next ? `<div class="spread"><div><div class="t-title-l">Bac ${next.bac} · ${KG(S.bacs[next.bac].meal)}</div><div class="t-body-m mut">${S.bacs[next.bac].boxes} boîtes de granulé 6 mm</div></div>${ui.feedButton(next)}</div>` : '<div class="t-title-l">Tous les repas sont faits</div>'}</section>
+    ${tile('tasks', '', `<div class="t-label-s mut">La journée</div><div class="money-large num">${done}/${S.tasks.length}</div><div class="t-body-s mut">tâches faites · prochaine à 12:00</div>`, 'La journée, voir les tâches')}
+    ${tile('bacs', '', `<div class="t-label-s mut">Bacs</div><div class="money-large num">≈ <span data-text="cntAll">${S.bacs.A.count.est + S.bacs.B.count.est}</span></div><div class="t-body-s mut">poissons · 1 pesée en retard</div>`, 'Bacs, voir le détail')}
+    ${tile('money', 'wide', `<div class="t-label-s mut"><span class="money-mark"></span>Ton lot vaut</div>${ui.moneyText('lot', Object.values(S.bacs).reduce((s, b) => s + b.count.est * b.w.est / 1000, 0) * Pisca.PRICE, 'money-large')}
+      <div class="spread"><span class="t-body-s mut">trésorerie, 12 mois</span><span class="mini-weather" aria-hidden="true">${S.months.map(([, , w], i) => `<span class="${w} ${i === 11 ? 'now' : ''}"></span>`).join('')}</span></div>`, 'Argent, voir le détail')}
+    ${tile('sales', '', `<div class="t-label-s mut">On te doit</div><div class="money-medium num">${F(S.credit.reduce((s, c) => s + c.amount, 0))}</div><div class="t-body-s mut">2 clients</div>`, 'Ventes et crédits, voir le détail')}
+    ${tile('advice', '', `<div class="t-label-s" style="color:var(--c-tertiary)">${I('clock', 's')} À faire</div><div class="t-title-s">Commande ton aliment avant jeudi</div><div class="t-body-s mut"><span data-text="days">${Math.floor(S.stock / 4)}</span> jours de stock</div>`, 'Conseil : commande ton aliment')}
+  </div>`;
+}
+
+const domain = {
+  tasks: d => `${ui.ribbon()}${ui.taskList()}`,
+  bacs: d => d === 'phone' ? `${ui.bacCard('A', { weight: true })}${ui.bacCard('B', { weight: true })}` : `<div class="grid2">${ui.bacCard('A', { weight: true })}${ui.bacCard('B', { weight: true })}</div>`,
+  money: d => d === 'phone' ? `${ui.lotValueCard(true)}<section class="card"><div class="t-title-s" style="margin-bottom:8px">Météo de ta trésorerie</div>${ui.weather()}</section>${ui.cashCard()}${ui.costGauge()}`
+    : `<div class="grid2"><section class="card" style="grid-column:1/-1"><div class="t-title-s" style="margin-bottom:8px">Météo de ta trésorerie, 12 mois</div>${ui.weather()}</section>${ui.lotValueCard(true)}${ui.costGauge()}${ui.cashCard()}</div>`,
+  sales: d => d === 'phone' ? `${ui.creditCard()}${ui.salesList()}` : `<div class="grid2">${ui.creditCard()}${ui.salesList()}</div>`,
+  advice: d => d === 'phone' ? `${ui.advisorCards(2)}${ui.stockCard()}` : `<div class="grid2"><div class="stack">${ui.advisorCards(2)}</div>${ui.stockCard()}</div>`,
+};
+Object.assign(titles, { advice: 'Conseils' });
+
+const screens = { today: d => d === 'phone' ? `<p class="t-body-m mut" style="margin:0 4px">Bonjour Audrey · mercredi 10 décembre</p>${tiles(false)}` : (d === 'desktop' ? domain.tasks(d) : '') };
+Object.keys(domain).forEach(k => screens[k] = d => d === 'phone' ? domain[k](d) : domain[k](d));
+
+function phone(content, screen) {
+  const home = screen === 'today';
+  return `<div class="sbar num"><span>${HH(NOW)}</span><span>4G ▮▮▮ 82 %</span></div>
+  <header class="appbar">${home ? `<button class="icon-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">${I('menu')}</button>` : `<button class="icon-btn" data-back aria-label="Retour à Aujourd’hui">${I('back')}</button>`}
+    <h1 class="t-headline">${titles[screen]}</h1><button class="icon-btn" aria-label="Notifications" data-toast="2 rappels aujourd’hui (maquette)">${I('bell')}</button></header>
+  <main class="scroll"><div class="content">${content}</div></main>
+  <button class="saisir" id="saisir">${I('plus')}Saisir</button>
+  <nav class="drawer" id="drawer" aria-label="Menu"><div class="row" style="padding:0 12px 16px"><img src="../identite/icones/b-monogramme.svg" alt="" style="width:40px;height:40px;border-radius:12px"><span class="sora" style="font-weight:700;font-size:22px;color:var(--c-primary)">pisca</span></div>
+    ${[['today', 'today', 'Aujourd’hui'], ['tasks', 'clock', 'La journée'], ['bacs', 'bacs', 'Bacs'], ['sales', 'sales', 'Ventes'], ['money', 'money', 'Argent'], ['advice', 'bulb', 'Conseils']].map(([k, i, l]) => `<button data-nav="${k}">${I(i)}${l}</button>`).join('')}
+    <hr style="border:0;border-top:1px solid var(--c-outline-variant);width:100%">${[['feed', 'Aliment'], ['health', 'Santé et eau'], ['report', 'Rapports'], ['gear', 'Paramètres']].map(([i, l]) => `<button ${i === 'gear' ? 'data-nav="settings"' : `data-toast="${l} (maquette)"`}>${I(i)}${l}</button>`).join('')}</nav>`;
+}
+
+function desktop(content, screen) {
+  const sel = screen === 'today' ? 'tasks' : screen;
+  return `<aside class="lst"><div class="row" style="padding:20px 24px 12px"><img src="../identite/icones/b-monogramme.svg" alt="" style="width:40px;height:40px;border-radius:12px"><span class="sora" style="font-weight:700;font-size:22px;color:var(--c-primary);flex:1">pisca</span><button class="icon-btn" data-palette aria-label="Saisir ou chercher (Ctrl K)">${I('search')}</button></div>
+      <div class="scroll">${tiles(true)}</div>
+      <div style="padding:12px 16px 20px"><button class="btn big" data-palette style="width:100%;background:var(--c-tertiary-container);color:var(--c-on-tertiary-container)">${I('plus')}Saisir<kbd style="font-size:12px;opacity:.7;margin-left:8px">Ctrl K</kbd></button></div></aside>
+    <section class="det"><div class="row" style="padding:20px 28px 8px"><h1 class="t-headline" style="flex:1">${titles[sel]}</h1></div><main class="scroll">${content || domain[sel]('desktop')}</main></section>`;
+}
+
+function openGrid(root) {
+  const sh = root.querySelector('.sheet'); sh.dataset.kind = '';
+  sh.innerHTML = `<div class="grab"></div><div class="spread" style="margin-bottom:12px"><h2 id="sheetTitle" class="t-title-l">Saisir</h2><button class="icon-btn" data-close aria-label="Fermer">${I('close')}</button></div><div class="entrygrid">${ENTRIES.map(e => `<button data-entry="${e.k}">${I(e.ic)}${e.label}</button>`).join('')}</div>`;
+  root.querySelector('.scrim').classList.add('on'); sh.classList.add('on');
+}
+
+// Transition de conteneur (tuile → domaine) avec l'API View Transitions quand le navigateur l'a.
+Pisca.start({
+  name: 'Direction C · Tableau',
+  tagline: 'Aucune barre permanente : Aujourd’hui est un tableau, chaque tuile ouvre son domaine · liste-détail et Ctrl+K sur desktop · signature : la météo de trésorerie',
+  hint: 'Essaie : touche une tuile (Bacs, Argent), puis Retour · le menu ≡ en haut à gauche · « Saisir » en bas · en Desktop : clique les tuiles de gauche, Ctrl+K.',
+  shells: { phone, desktop }, screens,
+  onClick(t, root) {
+    if (t.id === 'saisir') openGrid(root);
+    if (t.id === 'menuBtn') { const d = root.querySelector('#drawer'); const on = !d.classList.contains('on'); d.classList.toggle('on', on); root.querySelector('.scrim').classList.toggle('on', on); t.setAttribute('aria-expanded', on); if (on) d.querySelector('button').focus(); }
+  },
+  onClose(root) { const d = root.querySelector('#drawer'); d && d.classList.remove('on'); },
+});
+</script>
+</body>
+</html>

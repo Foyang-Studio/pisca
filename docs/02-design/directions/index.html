@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pisca · directions de navigation et de signature</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;600&display=swap">
+<link rel="stylesheet" href="commun/tokens.css">
+<style>
+  body { margin: 0; font: 16px/1.5 "Figtree", system-ui, sans-serif; background: var(--c-surface); color: var(--c-on-surface); }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 48px; }
+  h1 { font: 700 32px/1.2 "Sora", sans-serif; margin: 0 0 8px; }
+  p { color: var(--c-on-surface-variant); max-width: 70ch; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 24px; }
+  a.card { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; background: var(--c-surface-container-high); border-radius: 28px; padding: 24px; min-height: 220px; }
+  a.card:hover { background: var(--c-surface-container-highest); }
+  a.card:focus-visible { outline: 3px solid var(--c-tertiary); outline-offset: 2px; }
+  .k { font: 600 12px/16px "Figtree", sans-serif; letter-spacing: .5px; text-transform: uppercase; color: var(--c-on-surface-variant); }
+  h2 { font: 600 22px/28px "Sora", sans-serif; margin: 0; }
+  .reco { color: var(--d-success-on-container); background: var(--d-success-container); border-radius: 999px; padding: 2px 10px; font-weight: 600; font-size: 12px; align-self: flex-start; }
+  ul { margin: 4px 0 0; padding-left: 18px; color: var(--c-on-surface-variant); }
+</style>
+</head>
+<body data-theme="light">
+<main>
+  <h1>Trois directions pour Pisca</h1>
+  <p>Maquettes interactives, téléphone et desktop, clair et sombre, sur les vrais tokens (<code>commun/tokens.css</code> est généré depuis <code>tokens.json</code>). Données d'exemple ; il est toujours 08:20. Les trois partagent les mêmes composants : seules changent la navigation et la signature visuelle. La critique comparée est dans <a href="critique.md">critique.md</a>.</p>
+  <div class="cards">
+    <a class="card" href="a-flottante.html"><span class="k">Direction A</span><h2>Flottante</h2><span class="reco">Recommandée</span>
+      <ul><li>Barre d'outils flottante (4 destinations) qui se rétracte</li><li>Bouton + qui se déploie en menu de 6 saisies</li><li>Desktop : rail large repliable, palette Ctrl+K</li><li>Signature : le ruban de la journée</li></ul></a>
+    <a class="card" href="b-barre-courte.html"><span class="k">Direction B</span><h2>Barre courte et jumeau</h2>
+      <ul><li>Barre basse courte, pilule animée, libellés sous les icônes</li><li>Bouton « Saisir » → grille de 6 tuiles</li><li>Desktop : rail étroit</li><li>Signature : le jumeau vivant du bac</li></ul></a>
+    <a class="card" href="c-tableau.html"><span class="k">Direction C</span><h2>Tableau</h2>
+      <ul><li>Aucune barre permanente : chaque tuile ouvre son domaine</li><li>« Saisir » centré en bas, menu ≡ pour le reste</li><li>Desktop : liste-détail, Ctrl+K</li><li>Signature : la météo de trésorerie</li></ul></a>
+  </div>
+  <p style="margin-top:24px">Si les polices ne s'affichent pas (hors ligne), les maquettes retombent sur la police système, dont les chiffres tabulaires ne sont pas garantis.</p>
+</main>
+</body>
+</html>

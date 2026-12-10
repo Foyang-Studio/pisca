@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pisca · Direction A · Flottante</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="commun/tokens.css">
+<link rel="stylesheet" href="commun/pisca.css">
+<style>
+  /* ── Direction A : barre d'outils flottante + bouton de saisie qui se déploie en menu ── */
+  .appbar { display: flex; align-items: center; gap: 4px; padding: 4px 8px 4px 20px; min-height: 64px; flex: none; }
+  .appbar h1 { flex: 1; }
+  .content { padding: 0 16px 120px; display: flex; flex-direction: column; gap: 12px; }
+  .dock { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; z-index: 20; pointer-events: none; }
+  .ftb { pointer-events: auto; display: flex; align-items: center; gap: 2px; height: 64px; padding: 8px; border-radius: var(--shape-full); background: var(--c-surface-container-highest); box-shadow: var(--shadow);
+    transition: transform var(--dur-default-spatial) var(--ease-default-spatial), padding var(--dur-default-spatial) var(--ease-default-spatial); }
+  .ftb button { border: 0; background: none; height: 48px; min-width: 48px; border-radius: var(--shape-full); display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--c-on-surface-variant); font: 600 14px/20px "Figtree", sans-serif;
+    transition: background-color var(--dur-default-effects) var(--ease-default-effects), padding var(--dur-fast-spatial) var(--ease-fast-spatial); }
+  .ftb, .ftb button { flex: none; }
+  .ftb button span { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width var(--dur-fast-spatial) var(--ease-fast-spatial); }
+  .ftb button[aria-current="page"] { background: var(--c-secondary-container); color: var(--c-on-secondary-container); padding: 0 20px; }
+  .dock.collapsed .ftb { transform: translateY(calc(100% + 24px)); }
+  .fabm { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .fab { width: 80px; height: 80px; border: 0; border-radius: var(--shape-extra-large); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: grid; place-items: center; box-shadow: var(--shadow);
+    transition: border-radius var(--dur-fast-spatial) var(--ease-fast-spatial), background-color var(--dur-default-effects) var(--ease-default-effects), transform var(--dur-fast-spatial) var(--ease-fast-spatial); }
+  .fab .ic { width: 32px; height: 32px; transition: transform var(--dur-fast-spatial) var(--ease-fast-spatial); }
+  .fabm.open .fab { border-radius: var(--shape-full); background: var(--c-tertiary); color: var(--c-on-tertiary); width: 56px; height: 56px; margin: 12px; }
+  .fabm.open .fab .ic { transform: rotate(45deg); }
+  .fabm { pointer-events: none; } .fab { pointer-events: auto; }
+  .dock.menu-open { z-index: 35; } .device.phone:has(.dock.menu-open) .toast { opacity: 0; pointer-events: none; }
+  /* Fermé, le menu ne doit ni intercepter les appuis ni rester dans l'ordre de focus. */
+  .menu { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; visibility: hidden; transition: visibility 0s linear var(--dur-fast-effects); }
+  .fabm.open .menu { visibility: visible; transition-delay: 0s; }
+  .menu button { border: 0; height: 56px; padding: 0 24px 0 18px; border-radius: var(--shape-full); background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); display: inline-flex; align-items: center; gap: 12px; font: 600 16px/24px "Figtree", sans-serif; box-shadow: var(--shadow);
+    opacity: 0; transform: translateY(16px) scale(.9); pointer-events: none; transition: opacity var(--dur-fast-effects) var(--ease-fast-effects), transform var(--dur-fast-spatial) var(--ease-fast-spatial); }
+  .fabm.open .menu button { opacity: 1; transform: none; pointer-events: auto; }
+  .menu kbd { display: none; }
+  .device.phone .scrim.menu-on { opacity: 1; pointer-events: auto; }
+  .greet { padding: 0 4px; }
+  .greet p { margin: 0; }
+  /* Desktop : rail large repliable + palette */
+  .rail { width: 264px; flex: none; display: flex; flex-direction: column; gap: 4px; padding: 16px 12px; background: var(--c-surface-container-low); transition: width var(--dur-default-spatial) var(--ease-default-spatial); overflow: hidden; }
+  .rail.narrow { width: 88px; }
+  .rail .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 12px; min-height: 56px; }
+  .rail .brand img { width: 40px; height: 40px; border-radius: 12px; }
+  .rail .nav { border: 0; background: none; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 18px; border-radius: var(--shape-full); color: var(--c-on-surface-variant); font: 600 14px/20px "Figtree", sans-serif; white-space: nowrap; }
+  .rail .nav[aria-current="page"] { background: var(--c-secondary-container); color: var(--c-on-secondary-container); }
+  .rail .nav.sec { min-height: 48px; font-weight: 500; }
+  .rail hr { border: 0; border-top: 1px solid var(--c-outline-variant); margin: 8px 12px; }
+  .rail .saisir { margin: 4px 0 12px; height: 56px; border-radius: var(--shape-large); justify-content: flex-start; padding: 0 18px; background: var(--c-tertiary-container); color: var(--c-on-tertiary-container); gap: 14px; }
+  .rail.narrow .lbl { display: none; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 16px 24px 8px; }
+  .search { flex: 1; max-width: 560px; height: 48px; border-radius: var(--shape-full); border: 0; background: var(--c-surface-container-high); display: flex; align-items: center; gap: 12px; padding: 0 16px; color: var(--c-on-surface-variant); font: 400 16px/24px "Figtree", sans-serif; }
+  .search kbd { margin-left: auto; font: 600 12px/16px "Figtree", sans-serif; border: 1px solid var(--c-outline); border-radius: 6px; padding: 2px 6px; }
+  .grid3 { display: grid; grid-template-columns: 1.25fr 1fr .9fr; gap: 16px; padding: 8px 24px 24px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 8px 24px 24px; align-items: start; }
+  .span2 { grid-column: span 2; } .span3 { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<noscript>Cette maquette a besoin de JavaScript.</noscript>
+<script src="commun/palettes.js"></script>
+<script src="commun/pisca.js"></script>
+<script>
+const { I, ui, DEST, ENTRIES, HH, NOW } = Pisca;
+
+const titles = { today: 'Aujourd’hui', bacs: 'Bacs', sales: 'Ventes', money: 'Argent', settings: 'Paramètres' };
+
+function phone(content, screen) {
+  return `<div class="sbar num"><span>${HH(NOW)}</span><span>4G ▮▮▮ 82 %</span></div>
+  <header class="appbar"><h1 class="t-headline">${titles[screen]}</h1>
+    <button class="icon-btn" data-toast="Aliment : 21 kg, 5 jours (maquette)" aria-label="Aliment">${I('feed')}</button>
+    <button class="icon-btn" data-toast="Santé et eau (maquette)" aria-label="Santé et eau">${I('health')}</button>
+    <button class="icon-btn" data-nav="settings" aria-label="Paramètres">${I('gear')}</button></header>
+  <main class="scroll" id="sc"><div class="content">${content}</div></main>
+  <div class="dock" id="dock">
+    <nav class="ftb" aria-label="Navigation principale">${DEST.map(d => `<button data-nav="${d.k}" aria-label="${d.label}">${I(d.ic)}<span>${d.label}</span></button>`).join('')}</nav>
+    <div class="fabm" id="fabm">
+      <div class="menu" role="menu" aria-label="Saisie rapide">${ENTRIES.map(e => `<button role="menuitem" data-entry="${e.k}">${I(e.ic)}${e.label}</button>`).join('')}</div>
+      <button class="fab" id="fab" aria-expanded="false" aria-label="Saisie rapide">${I('plus')}</button>
+    </div>
+  </div>`;
+}
+
+function desktop(content, screen) {
+  return `<nav class="rail" id="rail" aria-label="Navigation principale">
+      <div class="brand"><img src="../identite/icones/b-monogramme.svg" alt=""><span class="lbl sora" style="font-weight:700;font-size:22px;color:var(--c-primary)">pisca</span>
+        <button class="icon-btn lbl" id="railToggle" aria-label="Replier le rail" style="margin-left:auto">${I('panel')}</button></div>
+      <button class="btn saisir" data-palette>${I('plus')}<span class="lbl">Saisir</span><kbd class="lbl" style="margin-left:auto;font-size:12px;opacity:.8">Ctrl K</kbd></button>
+      ${DEST.map(d => `<button class="nav" data-nav="${d.k}">${I(d.ic)}<span class="lbl">${d.label}</span></button>`).join('')}
+      <hr>
+      ${[['feed', 'Aliment'], ['health', 'Santé et eau'], ['report', 'Rapports'], ['gear', 'Paramètres']].map(([i, l]) => `<button class="nav sec" ${i === 'gear' ? 'data-nav="settings"' : `data-toast="${l} (maquette)"`}>${I(i)}<span class="lbl">${l}</span></button>`).join('')}
+    </nav>
+    <div class="main"><div class="topbar"><h1 class="t-headline" style="min-width:200px">${titles[screen]}</h1>
+      <button class="search" data-palette>${I('search')}<span>Saisir ou chercher… « mort 2 bac B »</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" aria-label="Notifications" data-toast="2 rappels aujourd’hui (maquette)">${I('bell')}</button></div>
+      <main class="scroll">${content}</main></div>`;
+}
+
+const greet = () => `<div class="greet"><p class="t-body-m mut">Bonjour Audrey · mercredi 10 décembre</p></div>`;
+
+const screens = {
+  today: d => d === 'phone'
+    ? `${greet()}${ui.ribbon()}${ui.taskList(t => !t.done || t.id === 't1')}${ui.lotValueCard(true)}${ui.advisorCards(2)}${ui.stockCard()}`
+    : `<div class="grid3"><div class="span3">${ui.ribbon()}</div><div class="stack"><section class="card low"><div class="t-title-s" style="margin:0 0 8px 8px">La journée</div>${ui.taskList()}</section></div>
+       <div class="stack">${ui.lotValueCard(true)}${ui.advisorCards(2)}</div><div class="stack">${ui.stockCard()}${ui.cashCard()}${ui.costGauge()}</div></div>`,
+  bacs: d => d === 'phone' ? `${ui.bacCard('A', { weight: true })}${ui.bacCard('B', { weight: true })}`
+    : `<div class="grid2">${ui.bacCard('A', { weight: true })}${ui.bacCard('B', { weight: true })}</div>`,
+  sales: d => d === 'phone' ? `${ui.creditCard()}${ui.salesList()}` : `<div class="grid2">${ui.salesList()}${ui.creditCard()}</div>`,
+  money: d => d === 'phone'
+    ? `${ui.cashCard()}<section class="card"><div class="t-title-s" style="margin-bottom:8px">Météo de ta trésorerie</div>${ui.weather()}</section>${ui.costGauge()}`
+    : `<div class="grid2"><section class="card span2"><div class="spread" style="margin-bottom:8px"><span class="t-title-s">Météo de ta trésorerie, 12 mois</span><span class="t-body-s mut">avril et mai : l’aliment du pic de croissance</span></div>${ui.weather()}</section>${ui.cashCard()}${ui.costGauge()}${ui.creditCard()}${ui.lotValueCard(false)}</div>`,
+};
+
+function toggleMenu(root, open) {
+  const m = root.querySelector('#fabm'); if (!m) return;
+  const on = open ?? !m.classList.contains('open');
+  m.classList.toggle('open', on);
+  root.querySelector('#dock').classList.toggle('menu-open', on);
+  root.querySelector('#fab').setAttribute('aria-expanded', on);
+  root.querySelector('#fab').setAttribute('aria-label', on ? 'Fermer la saisie' : 'Saisie rapide');
+  root.querySelector('.scrim').classList.toggle('menu-on', on);
+  m.querySelectorAll('.menu button').forEach((b, i, all) => b.style.transitionDelay = on ? `${(all.length - 1 - i) * 30}ms` : '0ms');
+  if (on) setTimeout(() => m.querySelector('.menu button:last-child').focus(), 50);
+}
+
+Pisca.start({
+  name: 'Direction A · Flottante',
+  tagline: 'Barre d’outils flottante et menu de saisie · rail large et palette Ctrl+K · signature : le ruban de la journée',
+  hint: 'Essaie : « Nourri » sur le bac B (puis Annuler) · le bouton + → Mort · fais défiler : la barre se rétracte · en Desktop : Ctrl+K puis « mort 2 bac b », ou les touches N M V D P E.',
+  shells: { phone, desktop }, screens,
+  after(root, device) {
+    const sc = root.querySelector('#sc'), dock = root.querySelector('#dock');
+    if (sc && dock) { let last = 0; sc.addEventListener('scroll', () => { const y = sc.scrollTop; dock.classList.toggle('collapsed', y > last && y > 40); last = y; }, { passive: true }); }
+  },
+  onClick(t, root) {
+    if (t.id === 'fab') toggleMenu(root);
+    if (t.id === 'railToggle') root.querySelector('#rail').classList.toggle('narrow');
+    if (t.classList.contains('scrim')) toggleMenu(root, false);
+  },
+  onClose(root) { toggleMenu(root, false); },
+});
+</script>
+</body>
+</html>

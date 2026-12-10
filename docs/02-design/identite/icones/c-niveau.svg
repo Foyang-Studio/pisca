@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <title>Pisca, concept C « Le niveau »</title>
+  <rect id="background" width="108" height="108" fill="#0D1514"/>
+  <g id="foreground" transform="translate(54 54) scale(0.86) translate(-54 -54)">
+    <path fill="none" stroke="#DAE5E3" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M30 40v26a10 10 0 0 0 10 10h28a10 10 0 0 0 10-10V40"/>
+    <path fill="#208883" d="M35 54c5-3.5 9.5-3.5 14.5 0s9.5 3.5 14.5 0 9-3 9-3v15a5 5 0 0 1-5 5H40a5 5 0 0 1-5-5z"/>
+    <path fill="none" stroke="#89D7D6" stroke-width="3" stroke-linecap="round" d="M35 47c5-3.5 9.5-3.5 14.5 0s9.5 3.5 14.5 0 9-3 9-3"/>
+    <circle cx="66" cy="32" r="6.5" fill="#F4BD48"/>
+  </g>
+</svg>
