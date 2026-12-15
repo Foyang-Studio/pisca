@@ -131,7 +131,6 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-12.2 : poids moyen issu de la dernière pesée, prolongé par la courbe (interpolation par taux de croissance spécifique, A §0.4) **recalée** sur les pesées. Fourchette affichée.
 - CA-12.3 : biomasse, valeur sur pied (biomasse × prix habituel de vente), jour du cycle, date prévue au poids cible.
 - CA-12.4 : courbe prévue (terrain par défaut, ou optimale) contre les pesées réelles, avec l'écart en %.
-- CA-12.5 : tout graphique de Pisca (`composants.md` §13) a une phrase-titre qui dit sa conclusion, un **résumé lu par TalkBack** (tendance, minimum, maximum, dernier point) et un bouton **« Voir en tableau »** qui montre les mêmes données ; vérifié à la porte de remise de chaque jalon qui livre un graphique (M2, M4, M5).
 - CA-12.5 : densité en kg/m³, comparée au maximum du pack.
 
 **US-13** — En tant qu'éleveuse, je clôture un lot pour obtenir son bilan.

@@ -15,7 +15,7 @@ Le socle de versions est celui de l'ADR-001 ; il n'est pas répété ici, car le
                         |
    feature:today · feature:bacs · feature:sales · feature:money · feature:entry · feature:settings · feature:help · feature:onboarding (M7)
                         |   chaque feature dépend de : core:ui, core:designsystem, core:domain, core:model, core:platform
-                        |   + core:charts pour feature:bacs, feature:money et l'écran Risques / Toutes mes fermes (M2)
+                        |   + core:charts (créé en M2) pour feature:bacs et feature:money (trésorerie, stock d'aliment), puis les écrans Risques et Toutes mes fermes (M5, module nommé avec eux)
                         v
    core:charts ──> core:ui ──> core:designsystem   core:platform (interfaces : PDF, partage, notifications, fichiers, haptique)
       |                                            ^
