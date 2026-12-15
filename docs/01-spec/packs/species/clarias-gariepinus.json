@@ -1147,7 +1147,7 @@
         "formol",
         "formaldéhyde"
       ],
-      "note": "Sourcé (FAO AC378E) mais manipulation dangereuse : non proposé en MVP, renvoi vers un vétérinaire"
+      "note": "Sourcé (FAO AC378E) mais manipulation dangereuse : non proposé dans cette version, renvoi vers un vétérinaire"
     },
     "signs": {
       "source": "fao_ac378e",

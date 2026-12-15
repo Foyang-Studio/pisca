@@ -58,7 +58,7 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - 2026-12-10 — Couleurs : **5 palettes au choix, dont 1 dynamique** (Material You) ; les couleurs de domaine ne changent jamais.
 - 2026-12-10 — Typographie premium : **3 à 4 accords de polices au choix** et taille du texte réglable (rubrique Apparence).
 - 2026-12-10 — Écran d'ouverture : **concept A « Goutte »** (ADR-004 accepté).
-- 2026-12-15 — **Plusieurs fermes (tout en M2), import CSV et PDF connus, dossier comptable, sauvegarde automatique Android, module Risques (M5)** → PRD E11 à E13, US-43, US-44, ADR-015 (PR #7).
+- 2026-12-15 — **Plusieurs fermes, import CSV et PDF connus, dossier comptable, sauvegarde automatique Android (M2), module Risques (M5)** ; jalons de chaque fonction fixés par l'ordre B (`jalons.md`) → PRD E11 à E13, US-43, US-44, ADR-015 (PR #7).
 - 2026-12-15 — **Propositions de complétude P1 à P15 validées** (`completude.md`, PRD E14).
 - 2026-12-15 — **Pisca est une application de production, pas un MVP** : chaque version remise à Audrey, dès M2, est complète pour ce qu'elle contient (ENF-0). Les jalons ajoutent des modules au même niveau.
 - 2026-12-15 — **Calendrier : ordre B** (M2 plus court). Avec ENF-0 : 38 / 50 / 71,25 semaines ; Audrey reçoit sa première version de production vers le 2027-03-01 en probable ; fin de M7 vers le 2027-12-12, hors attentes d'usage → `jalons.md` (PR #8).

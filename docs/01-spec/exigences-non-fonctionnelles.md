@@ -4,12 +4,20 @@ Chaque exigence est vérifiable. Les cibles chiffrées détaillées (méthode de
 
 ## ENF-0 Niveau production (décision du fondateur du 2026-12-15)
 
-Pisca est conçu comme une **application de production, pas comme un MVP**. Toute version remise à une utilisatrice, à partir de M2, remplit **toutes** les conditions suivantes, vérifiées à la porte du jalon :
-- **0.1 Fonctions finies.** Chaque fonction livrée est complète pour son récit : tous ses critères d'acceptation, tous ses états (chargement, vide, erreur, hors ligne, succès), ses retours en arrière (corriger, annuler, supprimer), son aide (US-05) et sa recherche (US-04). Aucune fonction partielle, aucun écran ni bouton « bientôt disponible », aucune donnée fictive (R8). Une fonction pas prête **n'apparaît pas**.
+Pisca est conçu comme une **application de production, pas comme un MVP**. Toute version remise à une utilisatrice, à partir de M2, remplit les conditions suivantes, **sur chaque cible remise** (APK Android, et application desktop quand elle est remise).
+
+**Deux contrôles distincts par jalon :**
+- la **porte de remise** se passe **avant** de remettre la version : tout ce qui se vérifie sans usage réel (ENF-0.1 à 0.7, tests, mesures sur l'appareil de référence avec des données de test réalistes) ;
+- la **clôture du jalon** se prononce **après** une période d'usage réel par Audrey : les mesures qui demandent ses données (consommation réelle, données d'une semaine ou d'un mois, objectifs O1 à O4). Un défaut trouvé pendant cette période se corrige par une version corrective.
+
+**Versions correctives** (entre deux jalons) : elles passent une porte allégée : ENF-0.3 (migration et sauvegarde), ENF-0.4 (build), test de chaîne, CI verte, et aucune fonction nouvelle visible.
+
+Les conditions :
+- **0.1 Fonctions finies.** Chaque fonction livrée est complète pour son récit : tous ses critères d'acceptation, tous ses états (chargement, vide, erreur, hors ligne, succès), ses retours en arrière (corriger et annuler, par événement inverse quand la donnée est un événement en ajout seul, ADR-006 ; supprimer seulement ce qu'aucun document émis ne cite), son aide (US-05) et sa recherche (US-04). Aucune fonction partielle, aucun écran ni bouton « bientôt disponible », aucune donnée fictive (R8). Une fonction pas prête **n'apparaît pas**.
 - **0.2 Finition.** Design system, mouvement (US-06), accessibilité (ENF-5) et textes relus (FR, et EN quand la langue est livrée) au niveau final, pas « à polir plus tard ».
-- **0.3 Mises à jour sans perte.** Chaque version migre la base de **toutes** les versions déjà remises (test de migration en CI, depuis chaque schéma publié) ; une mise à jour ne perd, ne double ni ne fausse aucune donnée. Sauvegarde automatique avant chaque migration.
-- **0.4 Build de production.** Build `release` signé avec la clé définitive et l'identifiant définitif (dès le premier APK remis), minifié, sans code de débogage ni menu caché ; numéro de version et notes de version en français.
-- **0.5 Exploitation.** Journal de plantage local exportable (US-40), procédure de retour à la version précédente écrite et testée, canal de support d'Audrey défini.
+- **0.3 Mises à jour sans perte** (à partir de la deuxième version remise, M3 ; en M2, le schéma remis est figé et l'app refuse proprement une base plus récente qu'elle). Chaque version migre la base de **toutes** les versions déjà remises (test de migration en CI, depuis chaque schéma publié) ; une mise à jour ne perd, ne double ni ne fausse aucune donnée. **Avant chaque migration, une copie de la base** est gardée dans le stockage interne de l'app (survit à la mise à jour ; lieu et retour arrière : ADR-015 §5).
+- **0.4 Build de production.** Build `release` signé avec la clé définitive et l'identifiant définitif (dès la première version remise ; sur desktop, installeur signé quand il est remis), minifié, sans code de débogage ni menu caché ; numéro de version et notes de version en français.
+- **0.5 Exploitation.** Journal de plantage local exportable (US-40), procédure de retour à la version précédente écrite, et jouée une fois à partir de M3 (ADR-015 §5), canal de support d'Audrey défini.
 - **0.6 Budgets tenus.** ENF-3 (performance, taille, démarrage) mesurés sur l'appareil de référence ; un budget dépassé bloque la remise, il n'est pas arrondi.
 - **0.7 Honnêteté.** Le journal du jalon liste ce qui n'est pas vérifié ; rien de non vérifié n'est présenté comme fait à l'utilisatrice.
 
