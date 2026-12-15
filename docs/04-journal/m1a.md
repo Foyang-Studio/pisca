@@ -24,7 +24,7 @@ Build locale (Windows), le 2026-12-15, sans la comparaison d'images (qui se fait
 BUILD SUCCESSFUL
 ```
 
-APK `release` universel : 6 697 195 octets avec les 16 instances statiques (5 931 160 sans polices, comme au spike ; 6 170 144 avec les six polices variables de la première version). detekt : 0 remarque sur chaque jeu de sources.
+APK `release` universel : **6 408 436 octets** avec les 16 instances statiques, mesuré sur un build propre (`clean` puis `assembleRelease` sur `main` à 0a98de7), le même chiffre que la CI. Le premier chiffre écrit ici, 6 697 195, venait d'un build incrémental où restaient les anciennes polices variables (remarque de la Revue sur la PR #12). Pour comparaison : 5 931 160 sans polices, comme au spike ; 6 170 144 avec les six polices variables de la première version ; ces deux chiffres viennent de builds incrémentaux et n'ont pas été remesurés. detekt : 0 remarque sur chaque jeu de sources.
 
 ## 2. Écarts et décisions
 
@@ -170,4 +170,4 @@ Ce que les gardes élargies ont trouvé dans le code existant :
 - **Axes figés.** La taille optique d'Inter est figée à 14 : `moneyHero` (48 sp) en Net n'a pas le dessin optique d'affichage. Fraunces est figée à 36. Écart visuel non jugé sur appareil.
 - **Android 7 (API 24 et 25).** Aucun émulateur de cette version sur la machine : seules des images système 30 à 36 sont installées, et en télécharger une demande un accord. Les instances statiques ne dépendent plus des réglages de variation, mais le rendu sur Android 7 n'est pas vu.
 - **Échelle non linéaire d'Android 14 sur un appareil.** Le thème laisse passer la densité de la plateforme, et `ThemeTextScaleTest` le prouve avec une densité non linéaire simulée. La courbe réelle d'Android 14 n'est pas vue sur un émulateur.
-- **Poids dans l'APK par ABI.** Mesuré sur l'APK universel seulement : 5 931 160 octets sans polices, 6 697 195 avec les instances statiques (+766 Ko ; +527 Ko par rapport aux polices variables). Pas d'App Bundle ni de découpage par ABI dans ce lot.
+- **Poids dans l'APK par ABI.** Mesuré sur l'APK universel seulement : 5 931 160 octets sans polices, 6 408 436 avec les instances statiques, sur build propre (+477 Ko ; +238 Ko par rapport aux polices variables, mesurées sur un build incrémental). Pas d'App Bundle ni de découpage par ABI dans ce lot.
