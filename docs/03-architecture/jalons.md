@@ -4,6 +4,8 @@ Le périmètre vient du PRD §2 (colonnes Must et Should), et les cibles de `qua
 
 **Chaque jalon est livrable, démontrable et indépendant.** Il se clôt par la porte commune (§1) et par son journal, qui contient toujours une section « Non vérifié à ce stade ».
 
+> **Avertissement du 2026-12-15 :** les durées ci-dessous ne comptent pas les ajouts du 2026-12-15 (plusieurs fermes, import, dossier comptable, sauvegarde automatique, Risques ; `completude.md`). Le calendrier est réestimé avant le début de M2 ([DEC] fondateur).
+
 Dates : M1 démarre le 2026-12-24 au plus tôt (`00-plan-phases-1-3.md`). **Les durées sont celles de `PROJECT_BRIEF.md`**, le calendrier de référence : 12,5 semaines pour M1 à M7. Audrey utilise l'app en production à la fin de M2, environ 3,5 semaines après le début de M1, et dispose du MVP complet à la fin de M4.
 
 **Risque de calendrier, décision du fondateur (`[DEC]`).** Pour ce périmètre (PRD §2 et demandes du 2026-12-10 : aide complète, recherche, mouvement, Apparence, mode « À satiété »), Dev estime **environ 26 semaines** à 15-25 h par semaine, soit environ le double. Le détail est au §4. Ce lot ne tranche pas : il garde le calendrier du brief et signale l'écart. La vitesse réelle de M1 dira lequel des deux tient, et le fondateur choisira alors entre réduire le périmètre (ce qui est Should glisse d'abord) et décaler les dates.

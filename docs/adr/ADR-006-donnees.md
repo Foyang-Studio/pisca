@@ -29,12 +29,13 @@ Pisca tient une comptabilité : ventes, reçus, caisses, dettes. Elle tient auss
 | Colonne | Type | Règle |
 |---|---|---|
 | `id` | UUIDv7 (texte de 36 caractères en base) | Généré sur l'appareil (`Uuid.generateV7()`, ADR-001) ; ordonné dans le temps |
-| `farmId` | UUIDv7 | Toujours renseigné ; isolation entre fermes (CA-81.2) |
+| `farmId` | UUIDv7 | Toujours renseigné ; isolation entre fermes (CA-81.2, CA-100.3). **Seule exception : la table `party`** (contacts partagés entre fermes) ; tout ce qui est propre à une ferme vit dans `party_farm` (ADR-015 §1) |
 | `occurredAt` | instant UTC + `zoneId` de la ferme | L'heure **du geste**, saisie ou par défaut maintenant. L'horloge est injectée (R7) |
 | `recordedAt` | instant UTC | L'heure de l'écriture, telle que l'horloge de l'appareil la donne |
 | `seq` | entier, croissant, propre à l'appareil | **Ordre de l'historique.** Il est tiré d'un compteur persistant (table `local_sequence`), incrémenté dans la transaction de l'écriture, et ne recule jamais. Un UUIDv7 prend son horodatage sur l'horloge de l'appareil : après un recul d'horloge, les nouveaux identifiants se classeraient avant les anciens (Revue de la PR #4). L'historique se trie donc par `seq` sur un appareil, puis, en M6, par `(occurredAt, deviceId, seq)` entre appareils |
-| `deviceId` | UUIDv7 | Par installation ; sert à la numérotation (ADR-010) et à la synchronisation |
-| `source` | `saisie`, `reprise`, `notification`, `sms`, `sync`, `restauration` | CA-10.4 ; `reprise` marque les événements d'ouverture |
+| `deviceId` | UUIDv7 | Par installation ; sert à la numérotation (ADR-010) et à la synchronisation. **Régénéré** quand l'app détecte une restauration sur un autre appareil (ADR-015 §4) |
+| `source` | `saisie`, `reprise`, `notification`, `sms`, `sync`, `restauration`, `import` | CA-10.4 ; `reprise` marque les événements d'ouverture ; `import` (ADR-015 §2) s'accompagne de `importBatchId` |
+| `importBatchId` | UUIDv7, facultatif | Renseigné quand `source = import` ; permet d'annuler un import d'un bloc (CA-110.5) |
 | `reversesId` | UUIDv7, nullable | Renseigné sur un événement inverse |
 | `packVersion` | texte | Version du pack ayant servi à un calcul figé (ration conseillée, prix plancher) |
 | `deletedAt` | instant, nullable | Entités seulement |
