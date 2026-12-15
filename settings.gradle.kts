@@ -43,6 +43,7 @@ include(
     ":core:domain",
     ":core:data",
     ":core:designsystem",
+    ":core:testing",
     ":feature:today",
     ":composeApp",
     ":androidApp",
