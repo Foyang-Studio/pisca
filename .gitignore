@@ -21,3 +21,6 @@ keystore.properties
 # État vivant des sessions (cockpit)
 .team/
 .claude/worktrees/
+
+# Cache de Python (tokens.py importe tokens_kotlin.py)
+__pycache__/

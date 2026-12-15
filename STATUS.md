@@ -65,6 +65,7 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - 2026-12-10 — Dépôt **public** jusqu'à la fin du développement (confirmé par le fondateur), repassage en privé ensuite. `main` protégée : ni force-push ni suppression, historique linéaire, check « Packs et tokens » requis sur les PR ; admins non bloqués (fusion locale pour garder l'auteur Foyang Studio). Analyse des secrets et protection au push activées.
 - 2026-12-10 — Alimentation : Audrey nourrit **à satiété toutes les 4 h de 7 h à 19 h** → mode « À satiété » (PRD US-20b) : l'app enregistre la quantité réellement donnée, et la ration calculée devient une référence. ADR-012 accepté (option 1) par délégation du fondateur.
 - 2026-12-10 — Polices : **tous les accords embarqués**, aucun module téléchargé (hors ligne d'abord) ; budget d'environ 700 Ko après réduction ; au-delà de 1 Mo mesuré en M1, un accord est retiré (Net en premier). Décision de la Coordination, révisable.
+- 2026-12-15 — Polices : **instances statiques seules** (Android 7 compris, aucune graisse perdue), les 4 accords gardés, plafond porté à **1,1 Mo** (1 064 232 octets mesurés). Décision du fondateur ; remplace le seuil de 1 Mo du 2026-12-10.
 - 2026-12-10 — Splash spectaculaire signé (éditeur, version, nom de la ferme) ; aide et recherche complètes ; animations partout ; **onboarding conçu en dernier** (M7).
 - 2026-12-09 — Prototype : **source d'inspiration, pas plafond**. Pisca doit dépasser le prototype en design (navigation actuelle, Material 3 Expressive) et en fonctions → `docs/01-spec/innovations.md`.
 
