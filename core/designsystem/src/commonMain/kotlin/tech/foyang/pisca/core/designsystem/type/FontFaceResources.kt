@@ -3,42 +3,18 @@ package tech.foyang.pisca.core.designsystem.type
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import org.jetbrains.compose.resources.Font
-import org.jetbrains.compose.resources.FontResource
-import tech.foyang.pisca.core.designsystem.resources.Res
-import tech.foyang.pisca.core.designsystem.resources.atkinson_hyperlegible_next
-import tech.foyang.pisca.core.designsystem.resources.figtree
-import tech.foyang.pisca.core.designsystem.resources.fraunces
-import tech.foyang.pisca.core.designsystem.resources.inter
-import tech.foyang.pisca.core.designsystem.resources.manrope
-import tech.foyang.pisca.core.designsystem.resources.sora
 import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
-import tech.foyang.pisca.core.designsystem.tokens.fontWeights
+import tech.foyang.pisca.core.designsystem.tokens.embeddedFonts
 
-private val FontFace.resource: FontResource
-    get() =
-        when (this) {
-            FontFace.Sora -> Res.font.sora
-            FontFace.Figtree -> Res.font.figtree
-            FontFace.AtkinsonHyperlegibleNext -> Res.font.atkinson_hyperlegible_next
-            FontFace.Manrope -> Res.font.manrope
-            FontFace.Inter -> Res.font.inter
-            FontFace.Fraunces -> Res.font.fraunces
-        }
-
-/** Une police variable déclinée en une instance par graisse de l'échelle, sur l'axe « wght ». */
+/**
+ * Une famille faite de ses instances statiques, une par graisse. Pas de police variable : Android 7
+ * (API 24 et 25) ignore les réglages de variation, et tout le texte y sortirait à une seule graisse.
+ */
 @Composable
 private fun FontFace.family(): FontFamily {
-    val fonts =
-        fontWeights.map { weight ->
-            Font(
-                resource = resource,
-                weight = FontWeight(weight),
-                variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-            )
-        }
+    val fonts = embeddedFonts.getValue(this).map { (weight, resource) -> Font(resource, FontWeight(weight)) }
     return remember(fonts) { FontFamily(fonts) }
 }
 

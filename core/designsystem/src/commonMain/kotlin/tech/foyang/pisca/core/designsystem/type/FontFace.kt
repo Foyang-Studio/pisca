@@ -1,18 +1,20 @@
 package tech.foyang.pisca.core.designsystem.type
 
 /**
- * Les six familles embarquées, sous SIL OFL 1.1 (identite.md §6.1). Chaque fichier est un sous-ensemble
- * de la police variable du dépôt google/fonts, produit par docs/02-design/outils/polices.py.
+ * Les six familles embarquées, sous SIL OFL 1.1 (identite.md §6.1). Chaque famille est livrée en
+ * instances statiques, une par graisse que l'échelle lui demande (tokens/EmbeddedFonts.kt), produites
+ * par docs/02-design/outils/polices.py depuis la police variable du dépôt google/fonts.
  *
- * @property file nom du fichier dans composeResources/font, lu par les tests (chiffres tabulaires, budget).
+ * @property stem début du nom de ses fichiers dans composeResources/font : `<stem>_<graisse>.ttf` et
+ *   `OFL-<stem>.txt`, lus par les tests (chiffres tabulaires, licence, poids total).
  */
 internal enum class FontFace(
-    val file: String,
+    val stem: String,
 ) {
-    Sora("sora.ttf"),
-    Figtree("figtree.ttf"),
-    AtkinsonHyperlegibleNext("atkinson_hyperlegible_next.ttf"),
-    Manrope("manrope.ttf"),
-    Inter("inter.ttf"),
-    Fraunces("fraunces.ttf"),
+    Sora("sora"),
+    Figtree("figtree"),
+    AtkinsonHyperlegibleNext("atkinson_hyperlegible_next"),
+    Manrope("manrope"),
+    Inter("inter"),
+    Fraunces("fraunces"),
 }

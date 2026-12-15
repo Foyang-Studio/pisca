@@ -1,7 +1,7 @@
 """Réduit les six polices des accords typographiques aux caractères utiles (identite.md §6.1).
 
 Entrée : un dossier par famille, contenant le fichier variable et l'OFL.txt du dépôt google/fonts.
-Sortie : core/designsystem/src/commonMain/composeResources/font/<nom>.ttf et OFL-<nom>.txt.
+Sortie : core/designsystem/src/commonMain/composeResources/font/<nom>_<graisse>.ttf et OFL-<nom>.txt.
 
     python -I docs/02-design/outils/polices.py <dossier-sora> <dossier-figtree> ... --racine <dépôt>
 
@@ -11,8 +11,11 @@ Demande fontTools (pip install fonttools). Le script ne télécharge rien : les 
 Ce qui est gardé :
 - toutes les fonctions OpenType, dont « tnum », vérifiée ensuite par un test ;
 - toutes les entrées de la table « name », dont le copyright et la licence (OFL §2).
-Les axes : la graisse est gardée sur l'intervalle des graisses de tokens.json ; les autres axes
-sont figés (AXES_FIGES).
+Les axes : tous sont figés. Chaque famille donne une instance statique par graisse que l'échelle lui
+demande (graisses_par_face, dans tokens_kotlin.py, qui écrit aussi la table Kotlin qui les charge).
+Statiques, et non variables : Android 7 (API 24 et 25) ignore les réglages de variation et rendrait
+tout le texte à la graisse par défaut du fichier (décision du fondateur du 2026-12-15, journal M1a).
+Les autres axes sont figés selon AXES_FIGES.
 Ce qui est retiré : les instructions de hinting (Android n'en a pas besoin aux densités visées)
 et les glyphes hors de la liste ci-dessous.
 """
@@ -22,20 +25,15 @@ import hashlib
 import json
 import pathlib
 import sys
+import tempfile
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
-# Fichier source (préfixe) → nom de la ressource Compose (identifiant Kotlin valide).
-FAMILLES = {
-    'Sora': 'sora',
-    'Figtree': 'figtree',
-    'AtkinsonHyperlegibleNext': 'atkinson_hyperlegible_next',
-    'Manrope': 'manrope',
-    'Inter': 'inter',
-    'Fraunces': 'fraunces',
-}
+# Le générateur de tokens est à côté ; python -I ne met pas ce dossier dans le chemin.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from tokens_kotlin import graisses_par_face, radical  # noqa: E402
 
 # Axes autres que la graisse, figés (axe → valeur). L'app ne règle que la graisse ; figer le reste
 # divise le fichier. Taille optique : celle du texte pour Inter (sa valeur par défaut, 14), celle des
@@ -84,19 +82,10 @@ def unicodes():
     return sorted({c for a, b in PLAGES for c in range(a, b + 1)} | set(UNITES))
 
 
-def graisses(racine: pathlib.Path):
-    """Les graisses de l'échelle (tokens.json) : l'axe « wght » est réduit à leur intervalle."""
-    s = json.loads((racine / 'docs/02-design/tokens.json').read_text(encoding='utf-8'))['sys']
-    poids = {v['weight'] for g in ('typescale', 'numeric') for k, v in s[g].items() if not k.startswith('$')}
-    return min(poids), max(poids)
-
-
-def figer(cible: pathlib.Path, nom: str, wght):
-    police = TTFont(str(cible), recalcTimestamp=False)  # garde la date de la source : sortie reproductible
-    axe = next(a for a in police['fvar'].axes if a.axisTag == 'wght')
-    defaut = min(max(axe.defaultValue, wght[0]), wght[1])  # Fraunces a 900 par défaut : ramené dans l'intervalle
-    limites = {'wght': instancer.AxisTriple(wght[0], defaut, wght[1]), **AXES_FIGES.get(nom, {})}
-    instancer.instantiateVariableFont(police, limites, inplace=True, updateFontNames=False)
+def instancier(reduite: pathlib.Path, cible: pathlib.Path, nom: str, graisse: int):
+    police = TTFont(str(reduite), recalcTimestamp=False)  # garde la date de la source : sortie reproductible
+    instancer.instantiateVariableFont(police, {'wght': graisse, **AXES_FIGES.get(nom, {})}, inplace=True,
+                                      updateFontNames=False)
     police.save(str(cible))
 
 
@@ -138,29 +127,40 @@ def main():
     p.add_argument('--racine', type=pathlib.Path, required=True)
     args = p.parse_args()
     sortie = args.racine / 'core/designsystem/src/commonMain/composeResources/font'
+    faces = {radical(f): g for f, g in graisses_par_face(json.loads((args.racine / 'docs/02-design/tokens.json')
+                                                                    .read_text(encoding='utf-8'))).items()}
     total = 0
     empreintes = []
-    wght = graisses(args.racine)
-    print('| Famille | Version | Source (octets) | Réduite (octets) | Axes | tnum | ɛ ɔ ŋ ə (et capitales) |')
+    print('| Famille | Version | Source (octets) | Graisses | Réduite (octets) | tnum | ɛ ɔ ŋ ə (et capitales) |')
     print('|---|---|---|---|---|---|---|')
-    for dossier in args.sources:
-        ttf = [t for t in dossier.glob('*.ttf') if 'Italic' not in t.name]
-        if len(ttf) != 1:
-            sys.exit(f'{dossier} : un seul fichier droit attendu, trouvé {[t.name for t in ttf]}')
-        source = ttf[0]
-        nom = FAMILLES[source.name.split('[')[0]]
-        cible = sortie / f'{nom}.ttf'
-        reduire(source, cible)
-        figer(cible, nom, wght)
-        (sortie / f'OFL-{nom}.txt').write_bytes((dossier / 'OFL.txt').read_bytes())
-        avant, apres = decrire(source), decrire(cible)
-        total += apres['octets']
-        empreintes.append(f"| {nom}.ttf | `{apres['sha256']}` | {', '.join(apres['absents']) or 'aucun'} |")
-        print(f"| {nom} | {apres['version']} | {avant['octets']} | {apres['octets']} | {' '.join(apres['axes'])} "
-              f"| {'oui' if apres['tnum'] else 'non'} | {apres['cameroun'] or 'aucune'} |")
-    print(f'\nTotal réduit : {total} octets ; graisses gardées : {wght[0]} à {wght[1]}\n')
-    print('| Fichier embarqué | SHA-256 | Caractères demandés mais absents |')
-    print('|---|---|---|')
+    with tempfile.TemporaryDirectory() as travail:
+        for dossier in args.sources:
+            ttf = [t for t in dossier.glob('*.ttf') if 'Italic' not in t.name]
+            if len(ttf) != 1:
+                sys.exit(f'{dossier} : un seul fichier droit attendu, trouvé {[t.name for t in ttf]}')
+            source = ttf[0]
+            nom = radical(''.join(' ' + c if c.isupper() else c for c in source.name.split('[')[0]).strip())
+            if nom not in faces:
+                sys.exit(f'{source.name} : famille absente des accords de tokens.json')
+            for ancien in [*sortie.glob(f'{nom}.ttf'), *sortie.glob(f'{nom}_*.ttf')]:
+                ancien.unlink()
+            reduite = pathlib.Path(travail) / f'{nom}.ttf'
+            reduire(source, reduite)
+            octets = 0
+            for graisse in faces[nom]:
+                cible = sortie / f'{nom}_{graisse}.ttf'
+                instancier(reduite, cible, nom, graisse)
+                d = decrire(cible)
+                octets += d['octets']
+                empreintes.append(f"| {cible.name} | {d['octets']} | `{d['sha256']}` | {', '.join(d['absents']) or 'aucun'} |")
+            (sortie / f'OFL-{nom}.txt').write_bytes((dossier / 'OFL.txt').read_bytes())
+            avant = decrire(source)
+            total += octets
+            print(f"| {nom} | {d['version']} | {avant['octets']} | {' '.join(map(str, faces[nom]))} | {octets} "
+                  f"| {'oui' if d['tnum'] else 'non'} | {d['cameroun'] or 'aucune'} |")
+    print(f'\nTotal embarqué : {total} octets\n')
+    print('| Fichier embarqué | Octets | SHA-256 | Caractères demandés mais absents |')
+    print('|---|---|---|---|')
     print('\n'.join(empreintes))
 
 

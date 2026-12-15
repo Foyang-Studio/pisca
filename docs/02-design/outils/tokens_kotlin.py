@@ -211,17 +211,65 @@ def typographie(tokens):
     corps += ''.join(f'    val {k}: TypeToken =\n        {type_token(v)}\n' for k, v in s['typescale'].items())
     corps += '}\n\n/** Chiffres, nommés par importance. Tous en chiffres tabulaires. */\ninternal object NumericTokens {\n'
     corps += ''.join(f'    val {k}: TypeToken =\n        {type_token(v)}\n' for k, v in s['numeric'].items() if not k.startswith('$'))
-    poids = sorted({v['weight'] for groupe in ('typescale', 'numeric') for k, v in s[groupe].items() if not k.startswith('$')})
-    corps += '}\n\n/** Les graisses que l\'échelle utilise : une instance de chaque police variable par graisse. */\n'
-    corps += 'internal val fontWeights: List<Int> = listOf(' + ', '.join(str(w) for w in poids) + ')\n'
     ts = s['textScale']
-    corps += '\n/** Taille du texte dans l\'app, multipliée par la taille système. */\ninternal object TextScaleTokens {\n'
+    corps += '}\n\n/** Taille du texte dans l\'app, multipliée par la taille système. */\ninternal object TextScaleTokens {\n'
     corps += f'    const val DEFAULT: Float = {num(ts["default"])}\n'
     corps += f'    const val MAX_COMBINED: Float = {num(ts["maxCombined"])}\n'
     corps += '    val steps: List<Float> = listOf(' + ', '.join(num(v) for v in ts['steps']) + ')\n'
     corps += '}\n'
     imports = ['tech.foyang.pisca.core.designsystem.type.FontRole', 'tech.foyang.pisca.core.designsystem.type.TypeToken']
     return fichier('commonMain', 'TypeTokens', imports, corps)
+
+
+def radical(famille):
+    """Nom de fichier d'une famille : « Atkinson Hyperlegible Next » → atkinson_hyperlegible_next."""
+    return famille.lower().replace(' ', '_')
+
+
+def graisses_par_face(tokens):
+    """{famille: [graisses]} : ce que chaque police porte, selon la règle de TypeToken.toTextStyle.
+
+    Un style « text » prend la face du texte ; un style « display » à chiffres tabulaires prend la face
+    des chiffres de l'accord ; les autres styles « display » prennent la face d'affichage. Lu aussi par
+    polices.py : les fichiers embarqués et le code qui les charge viennent de la même liste.
+    """
+    s = tokens['sys']
+    tp = s['typePairings']
+    par_face = {}
+    for n in tp['order']:
+        a = tp[n]
+        face_num = a['display'] if a['num'] == 'display' else a['text']
+        for groupe in ('typescale', 'numeric'):
+            for k, v in s[groupe].items():
+                if k.startswith('$'):
+                    continue
+                if v['font'] == 'text':
+                    face = a['text']
+                elif 'tnum' in v.get('features', []):
+                    face = face_num
+                else:
+                    face = a['display']
+                par_face.setdefault(face, set()).add(v['weight'])
+    return {f: sorted(w) for f, w in par_face.items()}
+
+
+def polices(tokens):
+    faces = graisses_par_face(tokens)
+    corps = '/**\n * Les polices embarquées : une instance statique par famille et par graisse que l\'échelle lui demande\n'
+    corps += ' * (fichiers produits par docs/02-design/outils/polices.py). Statiques, et non variables, pour qu\'Android 7\n'
+    corps += ' * (API 24 et 25), qui ignore les réglages de variation, rende les mêmes graisses que les autres plateformes.\n */\n'
+    corps += 'internal val embeddedFonts: Map<FontFace, Map<Int, FontResource>> =\n    mapOf(\n'
+    imports = ['org.jetbrains.compose.resources.FontResource', 'tech.foyang.pisca.core.designsystem.resources.Res',
+               'tech.foyang.pisca.core.designsystem.type.FontFace']
+    for famille in sorted(faces, key=lambda f: list(faces).index(f)):
+        corps += f'        FontFace.{"".join(m[:1].upper() + m[1:] for m in famille.split())} to\n            mapOf(\n'
+        for w in faces[famille]:
+            res = f'{radical(famille)}_{w}'
+            corps += f'                {w} to Res.font.{res},\n'
+            imports.append(f'tech.foyang.pisca.core.designsystem.resources.{res}')
+        corps += '            ),\n'
+    corps += '    )\n'
+    return fichier('commonMain', 'EmbeddedFonts', imports, corps)
 
 
 def accords(tokens):
@@ -347,6 +395,6 @@ def export_kotlin(tokens, shared, pal_ramps, light, dark, template, keys, tones,
     return [
         palettes(tokens), schemas(tokens), domaine(tokens),
         dynamique(tokens, shared, light, dark, template, keys, tones, preview_seed),
-        dimensions(tokens), formes(tokens), typographie(tokens), accords(tokens), mouvement(tokens), composants(tokens),
+        dimensions(tokens), formes(tokens), typographie(tokens), accords(tokens), polices(tokens), mouvement(tokens), composants(tokens),
         fixtures(pal_ramps, dyn_samples, checks, list(light), domain_names),
     ]

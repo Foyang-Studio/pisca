@@ -24,7 +24,7 @@ Build locale (Windows), le 2026-12-15, sans la comparaison d'images (qui se fait
 BUILD SUCCESSFUL
 ```
 
-APK `release` universel : 6 170 144 octets avec les six polices (5 931 160 avant, comme au spike). detekt : 0 remarque sur chaque jeu de sources.
+APK `release` universel : 6 697 195 octets avec les 16 instances statiques (5 931 160 sans polices, comme au spike ; 6 170 144 avec les six polices variables de la première version). detekt : 0 remarque sur chaque jeu de sources.
 
 ## 2. Écarts et décisions
 
@@ -35,7 +35,11 @@ APK `release` universel : 6 170 144 octets avec les six polices (5 931 160 avant
   Le graphe de `modules.md` se remplit donc lot par lot. **Accordé par la coordination le 2026-12-15** : `core:testing` en M1b, `core:ui` en M1c, chacun avec son premier consommateur.
 - **Gardes en Konsist, et non en Lint ou detekt.** detekt reste non bloquant (ADR-001 §3.3). Une règle Lint ne verrait que la variante Android et demanderait `lint-api`, absent de l'ADR-001. Konsist lit toutes les sources et casse `check`. `tests.md` §2.4 est mis à jour en ce sens.
 - **Téléchargements.** Accord du fondateur relayé par la coordination le 2026-12-15 (« Oui, les deux »), puis confirmé directement : artefact `images-de-reference`, six polices, fontTools. Chaque téléchargement dans un dossier vide hors du dépôt ; scripts lancés avec `python -I`.
-- **Typographie : Inter réduite autrement que prévu.** `identite.md` §6.1 prévoyait, si Inter dépassait 300 Ko après sous-ensemble, des instances statiques 400 et 600. Mesuré : 369 Ko avec ses deux axes. Deux instances statiques auraient pesé 277 Ko et perdu les graisses 500 et 700 de l'échelle. Retenu : axe de taille optique figé (14, sa valeur par défaut), axe de graisse gardé de 400 à 700 : **219 Ko**, toutes les graisses. Le même traitement s'applique aux six familles (graisse réduite à l'intervalle des graisses de `tokens.json`) ; Fraunces a sa taille optique figée à 36, celle des titres, et SOFT et WONK à leur valeur par défaut, lue dans la table `fvar` de Fraunces 1.000 : SOFT 0 (de 0 à 100) et WONK 1 (de 0 à 1). `polices.py` les écrit explicitement, `'SOFT': 0, 'WONK': 1`.
+- **Polices en instances statiques, seuil porté à 1,1 Mo (revue de la PR #12, B2).** La première version embarquait six polices variables (595 Ko) et réglait chaque graisse par `FontVariation.Settings`. Or Compose n'applique ces réglages qu'à partir de l'API 26 : sous Android 7.0 et 7.1 (`minSdk` 24), `AndroidAssetFont.doLoad` charge le fichier par `Typeface.createFromAsset`, sans eux. Tout le texte y serait sorti à la graisse par défaut du fichier : 400 pour cinq polices, 700 pour Fraunces. Vérifié dans le bytecode de `ui-text-android` 1.13.0, la version que résout l'app (`SDK_INT < 26` → `createFromAsset`), et non plus seulement dans les sources 1.11.4 lues par la Revue.
+
+  Options mesurées sur les sous-ensembles et envoyées à la coordination : variables + statiques pour l'API 24 et 25, 1 659 748 octets ; statiques seuls, 1 064 324 ; statiques avec Inter en 400 et 600 seulement, 787 432 ; Net retiré sous Android 7, 1 106 192 au total.
+
+  **Décision du fondateur du 2026-12-15 (« Limite à 1,1 Mo »), qui remplace celle du 2026-12-10 (1 Mo, `identite.md` §6.1) : instances statiques seules, sur toutes les plateformes, et seuil porté à 1,1 Mo.** Une instance par famille et par graisse que l'échelle lui demande, soit 16 fichiers et **1 064 232 octets** ; les fichiers variables sont retirés. La liste vient de `tokens.json`, par `graisses_par_face` (`tokens_kotlin.py`). `polices.py` produit les fichiers à partir de cette liste, et `tokens.py` écrit `tokens/EmbeddedFonts.kt`, qui les charge. Un même chemin de rendu, d'Android 7 au web. L'écart d'abord retenu pour Inter (variable, 219 Ko) n'a plus d'objet. Les axes autres que la graisse restent figés : taille optique 14 pour Inter, 36 pour Fraunces ; SOFT 0 et WONK 1 pour Fraunces, leurs valeurs par défaut, lues dans la table `fvar` de Fraunces 1.000 (SOFT de 0 à 100, WONK de 0 à 1).
 - **Images de référence.** 18 images (10 de la galerie, 8 de la typographie), enregistrées sous Ubuntu par `roborazzi-record` (run 49595913788, sur le commit 19cb5bc), téléchargées, relues une à une, puis versionnées. L'ancienne image `theme.png` du spike est retirée : la galerie la remplace. Sous Windows, `verifyRoborazziJvm` échoue comme prévu (`ci.md` §2) : de 0,7 à 1,8 % de pixels différents, tous sur le texte, et 2 à 4 px de hauteur en plus sur les images typographiques (métriques du texte, polices de repli des lettres camerounaises). La comparaison qui fait foi est celle de la CI, sous Ubuntu.
 - **Taille du texte : plafond éprouvé, densité de la plateforme gardée (revue de la PR #12, B1 et C2).** Le thème remplaçait la densité par `Density(density, fontScale × taille de l'app)`. Deux défauts :
   - Le plafond de 200 % n'avait aucun test qui morde (B1). Les images « 200 » fixent la taille système à 2,0 et celle de l'app à 1,0 : le produit vaut 2,0, plafond ou pas.
@@ -53,17 +57,17 @@ APK `release` universel : 6 170 144 octets avec les six polices (5 931 160 avant
 
 Sources : dépôt `github.com/google/fonts`, commit `99c71a05dd6b9e1224bd42d3ecef52ad91f72f65`, dossiers `ofl/<famille>/`, fichiers droits seulement (pas d'italique). Licence : SIL Open Font License 1.1 pour les six, `OFL.txt` copié à côté de chaque police (`composeResources/font/OFL-<nom>.txt`). Outil : fontTools 4.69.1 (PyPI).
 
-| Famille | Version (table name) | Dépôt amont (METADATA.pb) | Source (octets) | Embarquée (octets) | tnum | ɛ ɔ ŋ ə et capitales |
-|---|---|---|---|---|---|---|
-| Sora | 2.000 | sora-xor/sora-font | 111 400 | 80 848 | oui | ŋ Ŋ |
-| Figtree | 2.002 | googlefonts/figtree | 62 712 | 53 648 | oui | ŋ Ŋ |
-| Atkinson Hyperlegible Next | 2.001 | googlefonts/atkinson-hyperlegible-next | 114 552 | 69 748 | oui | aucune |
-| Manrope | 4.505 | googlefonts/manrope | 164 700 | 86 060 | oui | ŋ ə Ŋ |
-| Inter | 4.001 | googlefonts/inter | 876 576 | 218 856 | oui | toutes |
-| Fraunces | 1.000 | undercasetype/Fraunces | 360 440 | 86 264 | **non** (titres seulement) | ŋ ə Ŋ Ə |
-| **Total** | | | 1 690 380 | **595 424** | | |
+| Famille | Version (table name) | Dépôt amont (METADATA.pb) | Source (octets) | Graisses embarquées | Embarquée (octets) | tnum | ɛ ɔ ŋ ə et capitales |
+|---|---|---|---|---|---|---|---|
+| Sora | 2.000 | sora-xor/sora-font | 111 400 | 600, 700 | 102 264 | oui | ŋ Ŋ |
+| Figtree | 2.002 | googlefonts/figtree | 62 712 | 400, 500, 600, 700 | 138 032 | oui | ŋ Ŋ |
+| Atkinson Hyperlegible Next | 2.001 | googlefonts/atkinson-hyperlegible-next | 114 552 | 400, 500, 600, 700 | 167 300 | oui | aucune |
+| Manrope | 4.505 | googlefonts/manrope | 164 700 | 600 | 52 768 | oui | ŋ ə Ŋ |
+| Inter | 4.001 | googlefonts/inter | 876 576 | 400, 500, 600, 700 | 553 520 | oui | toutes |
+| Fraunces | 1.000 | undercasetype/Fraunces | 360 440 | 600 | 50 348 | **non** (titres seulement) | ŋ ə Ŋ Ə |
+| **Total** | | | 1 690 380 | 16 fichiers | **1 064 232** | | |
 
-Budget de `identite.md` §6.1 : 700 Ko visés, Net retiré au-delà de 1 Mo. **Mesuré : 595 Ko, les quatre accords restent.** Le test `EmbeddedFontsTest` casse la build au-delà de 1 000 000 octets.
+Seuil : 1,1 Mo, décision du fondateur du 2026-12-15 (voir §2). **Mesuré : 1 064 232 octets, les quatre accords restent.** Le test `EmbeddedFontsTest` casse la build au-delà de 1 100 000 octets, et si les fichiers présents ne sont pas exactement ceux que charge `EmbeddedFonts.kt`.
 
 Caractères **demandés** au sous-ensemble : ASCII, Latin-1, Latin étendu A, Ɛ ɛ Ɔ ɔ Ə ə, diacritiques combinants (tons), espaces fines, tirets, guillemets, symboles monétaires, ≈ ≤ ≥ −. Une police ne garde que ceux qu'elle dessine ; les autres viennent de la police du système. Toutes les fonctions OpenType sont gardées, le hinting est retiré.
 
@@ -73,7 +77,26 @@ Ce qui manque, lu dans les fichiers embarqués :
 - **« ≈ »** : absent de Sora et de Figtree.
 - **Les diacritiques combinants des tons** (grave, aigu, circonflexe, caron, macron) : absents de Manrope. Un ton écrit en Net sur un titre vient de la police du système.
 
-`polices.py` imprime ce tableau à chaque passage, avec l'empreinte de chaque fichier (voir plus bas).
+`polices.py` imprime ces tableaux à chaque passage. Sa sortie est reproductible : il garde la date de la source dans la table `head`, et deux passages donnent les mêmes octets (vérifié). Les fichiers embarqués ne se rejouent pas en CI, puisque les sources sont hors du dépôt ; leurs empreintes permettent de voir un fichier changé à la main :
+
+| Fichier embarqué | Octets | SHA-256 | Caractères demandés mais absents |
+|---|---|---|---|
+| sora_600.ttf | 51 156 | `eed5b5bebf63d1e691ace0770052a69e75fd6e047f580df7a3c4f378376ad734` | U+202F (espace des milliers), ≈ |
+| sora_700.ttf | 51 108 | `edc3aeea47b63402512ac0575601bf85b3c14699c68f2c9343311faf80518086` | U+202F (espace des milliers), ≈ |
+| figtree_400.ttf | 34 496 | `7cdc4f823e32807969ca29bda5bad7e496125833065fa1267e789f1ece4542fe` | U+202F (espace des milliers), ≈ |
+| figtree_500.ttf | 34 504 | `277f4d0ccd57cb3b2e18587031f472f785287133ca157872623a7bea421fe2bd` | U+202F (espace des milliers), ≈ |
+| figtree_600.ttf | 34 516 | `b0b702685cbd596a00c7f27380f3aaf1d495131692a1320839e94ea48a5bbbd1` | U+202F (espace des milliers), ≈ |
+| figtree_700.ttf | 34 516 | `330e79407128f1b90473586fcd95b4acc36235b92124bce1b9565337c0c9d956` | U+202F (espace des milliers), ≈ |
+| atkinson_hyperlegible_next_400.ttf | 41 884 | `c8d3eee38e2dd98be059a9211c14c91f151a0739bd2424a4eb2b711b2a687765` | U+202F (espace des milliers) |
+| atkinson_hyperlegible_next_500.ttf | 41 840 | `71b891ca91b7b4e34a1804d72cc739a9ff3bfb4e14ec845f8aff0160fe9b5ba5` | U+202F (espace des milliers) |
+| atkinson_hyperlegible_next_600.ttf | 41 772 | `150dfe8bf93492a3416ee0b3cfb07bfc24e2b2e504d6bf4dc8a36b4aa201e517` | U+202F (espace des milliers) |
+| atkinson_hyperlegible_next_700.ttf | 41 804 | `7697d2e5c19b454f2c765ac7c34423d0655bda345c2ffe972a26ab79ba88e1cf` | U+202F (espace des milliers) |
+| manrope_600.ttf | 52 768 | `6814fd72f253ba0e42661f080d1402f808affd150aab05523cf54eca2e5c913a` | U+202F (espace des milliers), ton grave, ton aigu, ton circonflexe, ton caron, ton macron |
+| inter_400.ttf | 138 072 | `41f3ce95658b534a04b177e65212d56e8477517b83bbefecf40abc8e2b283556` | aucun |
+| inter_500.ttf | 138 228 | `ad6808d867f6d9ad24f2a9a7d1d54e9e6602f65f6c74c65656be4ad40d7487f9` | aucun |
+| inter_600.ttf | 138 556 | `c0e2d8a8cd73341d7dc9ca4ad00ebeaa843ec7e9b2110d413fc894c1d1c7531a` | aucun |
+| inter_700.ttf | 138 664 | `f41bb1dd3455bd968c9b17e3ed9185b18727fc96f87686ede112ba20cee7e472` | aucun |
+| fraunces_600.ttf | 50 348 | `cde75c6489b7e71c313a5c6f6c9542072f49d0e9a69030ca1babf6a6e59bb84c` | U+202F (espace des milliers) |
 
 Épreuve des tests de polices (violation, puis retrait) :
 
@@ -82,6 +105,15 @@ Ce qui manque, lu dans les fichiers embarqués :
 | Chaleureux confie ses chiffres à Fraunces | `Chaleureux : fraunces.ttf sans « tnum »` FAILED |
 | `OFL-figtree.txt` retiré | `licence absente : OFL-figtree.txt` FAILED |
 | Un fichier `orpheline.ttf` de 500 000 octets ajouté | `polices : [..., orpheline.ttf, ...]` FAILED |
+
+Rejouée après le passage aux instances statiques :
+
+| Violation | Résultat |
+|---|---|
+| 40 000 octets ajoutés à `inter_700.ttf` (total 1 104 232) | `polices : 1104232 octets, au-delà du seuil de 1100000` FAILED |
+| `manrope_700.ttf` ajouté, que le code ne charge pas | `polices : [...], attendu [...]` FAILED |
+| `sora_700.ttf` retiré | la compilation échoue : `Res.font.sora_700` n'existe plus |
+| Chaleureux confie ses chiffres à Fraunces | `Chaleureux : fraunces_600.ttf sans « tnum »` FAILED |
 
 ## 3. Les gardes mordent (violation volontaire, puis retrait)
 
@@ -136,5 +168,6 @@ Ce que les gardes élargies ont trouvé dans le code existant :
 - **Taille du texte à 200 %** : vérifiée sur la galerie typographique seulement. Les composants et les écrans auront leurs images à 200 % avec eux (M1c et après).
 - **Lettres camerounaises absentes d'une police** : elles tombent sur la police du système. Vu dans les images de la JVM, pas sur Android (Roboto ou Noto attendus).
 - **Axes figés.** La taille optique d'Inter est figée à 14 : `moneyHero` (48 sp) en Net n'a pas le dessin optique d'affichage. Fraunces est figée à 36. Écart visuel non jugé sur appareil.
-- **Police variable sur Android.** `FontVariation.Settings` est passé à chaque instance ; le rendu des graisses intermédiaires n'est vu que sur la JVM.
-- **Poids dans l'APK par ABI.** Mesuré sur l'APK universel seulement : 5 931 160 octets avant les polices, 6 170 144 après (+239 Ko, les polices se compressent). Pas d'App Bundle ni de découpage par ABI dans ce lot.
+- **Android 7 (API 24 et 25).** Aucun émulateur de cette version sur la machine : seules des images système 30 à 36 sont installées, et en télécharger une demande un accord. Les instances statiques ne dépendent plus des réglages de variation, mais le rendu sur Android 7 n'est pas vu.
+- **Échelle non linéaire d'Android 14 sur un appareil.** Le thème laisse passer la densité de la plateforme, et `ThemeTextScaleTest` le prouve avec une densité non linéaire simulée. La courbe réelle d'Android 14 n'est pas vue sur un émulateur.
+- **Poids dans l'APK par ABI.** Mesuré sur l'APK universel seulement : 5 931 160 octets sans polices, 6 697 195 avec les instances statiques (+766 Ko ; +527 Ko par rapport aux polices variables). Pas d'App Bundle ni de découpage par ABI dans ce lot.
