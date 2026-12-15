@@ -47,8 +47,8 @@ Statuts :
 
 ## 4. Effet sur le calendrier
 
-**M2 ne reste pas intact.** Il reçoit D1 (plusieurs fermes, complet), D4 (sauvegarde automatique et détection de restauration), les tests d'isolation entre fermes et, si le fondateur la valide, P10 (verrouillage). M1 grossit aussi : `ActiveFarm`, `party` et `party_farm`, garde et test d'isolation, colonne de portée de l'outbox.
+**M2 ne reste pas intact.** Il reçoit D1 (plusieurs fermes, complet), D4 (sauvegarde automatique et détection de restauration), les tests d'isolation entre fermes et P10 (verrouillage, validé le 2026-12-15). M1 grossit aussi : `ActiveFarm`, `party` et `party_farm`, garde et test d'isolation, colonne de portée de l'outbox.
 
-L'estimation de Dev (environ 26 semaines pour M1 à M7, contre 12,5 dans le brief) ne comptait **aucun** de ces ajouts : E11, E12, E13, US-43, US-44 et les Must proposés ici. Le total dépasse donc 26 semaines, sans chiffre fiable à ce jour (avis de la Revue, PR #7).
+L'estimation de Dev (environ 26 semaines pour M1 à M7, contre 12,5 dans le brief) ne comptait **aucun** de ces ajouts : E11, E12, E13, US-43, US-44 et les propositions P1 à P15 validées le 2026-12-15. Le total dépasse donc 26 semaines, sans chiffre fiable à ce jour (avis de la Revue, PR #7).
 
 **Décision de méthode :** le calendrier est réestimé **avant de démarrer M2**, jalon par jalon, par Dev, relu par la Revue, puis soumis au fondateur. `jalons.md` porte d'ici là un avertissement en tête. L'objectif reste qu'Audrey utilise l'app sur sa ferme dès la fin de M2 : si M2 devient trop lourd, la vue consolidée (US-101) est la première candidate à glisser en M3, sur décision du fondateur.
