@@ -31,7 +31,7 @@ APK `release` universel : 5 931 160 octets (5,93 Mo, comme au spike). detekt : 0
   - `core:testing` (`FixedClock`, bases en mémoire) arrive en M1b, avec le test à deux fermes ;
   - `core:ui` (états communs, formateurs) arrive en M1c.
 
-  Le graphe de `modules.md` se remplit donc lot par lot.
+  Le graphe de `modules.md` se remplit donc lot par lot. **Accordé par la coordination le 2026-12-15** : `core:testing` en M1b, `core:ui` en M1c, chacun avec son premier consommateur.
 - **Gardes en Konsist, et non en Lint ou detekt.** detekt reste non bloquant (ADR-001 §3.3). Une règle Lint ne verrait que la variante Android et demanderait `lint-api`, absent de l'ADR-001. Konsist lit toutes les sources et casse `check`. `tests.md` §2.4 est mis à jour en ce sens.
 - **Typographie (étape 5) : en attente.** Le téléchargement des polices et l'installation de fonttools attendent l'accord du fondateur. D'ici là, le thème garde Sora (déjà dans le dépôt depuis le spike) pour les titres et les chiffres, et la police du système pour le texte courant.
 - **Images de référence : en attente.** Elles se font sous Ubuntu (`ci.md` §2). Le workflow `roborazzi-record` les produit ; le téléchargement de l'artefact attend un accord. L'ancienne image `theme.png` du spike est retirée : la galerie la remplace.
