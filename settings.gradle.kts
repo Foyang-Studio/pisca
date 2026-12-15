@@ -42,6 +42,7 @@ include(
     ":core:model",
     ":core:domain",
     ":core:data",
+    ":core:packs",
     ":core:designsystem",
     ":core:testing",
     ":feature:today",
