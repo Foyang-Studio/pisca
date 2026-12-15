@@ -59,7 +59,7 @@ Toutes les versions sont des versions stables, relevées le 2026-12-09. « MC »
 | Concurrence | kotlinx-coroutines | **1.11.0** | 2026-05-08 | oui | — |
 | Fichiers et flux | kotlinx-io | **0.9.3** | 2026-11-13 | oui | Sauvegarde, export CSV |
 | Identifiants | `kotlin.uuid.Uuid.generateV7()` (stdlib) | 2.5.0 | — | oui | UUIDv7 sans dépendance. Annotation d'opt-in éventuelle **à vérifier au spike** ; repli : un générateur de 20 lignes, testé |
-| Graphiques | Vico `compose-m3` | **3.4.0** | 2026-11-28 | oui | Courbe de croissance, trésorerie |
+| Graphiques | Vico `compose-m3` | **3.4.0** | 2026-11-28 | oui | Courbe de croissance, trésorerie, risques, vue consolidée. Vérifié le 2026-12-15 sur Maven Central : l'artefact `compose-m3` 3.x est **multiplateforme** (variantes `-android`, `-desktop`, `-wasm-js`, `-js`, iOS) ; il dépend de Material 3 1.9.0 et de Kotlin 2.4.21. Utilisé seulement dans `core:charts` (M2). **Non vérifié :** compilation avec CMP 1.13 et Kotlin 2.5.0, à la première intégration |
 | Notifications locales | Alarmee | **2.8.0** | 2026-12-03 | oui | Rappels de repas, de pesée et d'achat |
 | Permissions | Calf | **0.14.0** | 2026-09-13 | oui | Permission de notification (Android 13+). moko-permissions n'a pas de cible Wasm |
 | Fichiers (choix, enregistrement, partage) | FileKit | **0.17.1** | 2026-11-17 | oui | Sauvegarde, restauration, export |

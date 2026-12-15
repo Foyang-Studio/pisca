@@ -12,7 +12,7 @@ Le jalon suivant commence dès la porte de remise passée ; il n'attend pas la c
 > - **Ordre B retenu** : M2 plus court, et un jalon M4b « Comptabilité et import ». L'ordre A est gardé en annexe, pour la trace.
 > - **Pisca est une application de production, pas un MVP (ENF-0).** Chaque version remise à Audrey, dès M2, est complète pour ce qu'elle contient. Une fonction qui n'est pas prête n'apparaît pas.
 >
-> **Estimation : 38,25 à 72,25 semaines de travail, environ 50,5 probables**, plus une demi-semaine de fêtes et les attentes du §4.5. ENF-0 y compte pour environ 5 semaines (§4.2). Ce document remplace le calendrier de `PROJECT_BRIEF.md` (12,5 semaines) et l'estimation précédente de Dev (environ 26 semaines). Aucune fonction validée n'est retirée.
+> **Estimation : 39,25 à 75 semaines de travail, environ 52,25 probables** (dont 1 / 1,75 / 2,75 pour les graphiques, ajoutés le 2026-12-15 ; dates du §4.3 à recalculer au recalibrage de la fin de M1), plus une demi-semaine de fêtes et les attentes du §4.5. ENF-0 y compte pour environ 5 semaines (§4.2). Ce document remplace le calendrier de `PROJECT_BRIEF.md` (12,5 semaines) et l'estimation précédente de Dev (environ 26 semaines). Aucune fonction validée n'est retirée.
 >
 > **Tant que la vitesse de M1 n'est pas mesurée, la valeur probable est plutôt une borne basse, et la haute n'est pas un plafond.** L'estimation a déjà doublé une fois (12,5 → 26 semaines), puis pris 74 % avec les ajouts du 2026-12-15 (26 → 45), et ENF-0 la porte à 50,5. La disponibilité de 15 à 25 h par semaine porte à elle seule un écart de ± 25 % : 50,5 semaines font environ 760 à 1 260 heures. Les ajouts sont chiffrés par comparaison, sans découpage en tâches.
 
@@ -83,13 +83,14 @@ Ce qui la fait varier : le design system complet (5 palettes, 4 accords typograp
 
 ### M2 — Le vrai élevage d'Audrey
 
-**Estimation : 4,75 / 6 / 8,5 semaines.** Les fonctions pèsent 4,25 / 5 / 7 ; ENF-0 ajoute 0,5 / 1 / 1,5, parce que M2 est la première version remise.
+**Estimation : 5,25 / 6,75 / 9,75 semaines** (graphiques ajoutés le 2026-12-15 : +0,5 / +0,75 / +1,25). Les fonctions pèsent 4,75 / 5,75 / 8,25 ; ENF-0 ajoute 0,5 / 1 / 1,5, parce que M2 est la première version remise.
 
 | Poste | Basse | Probable | Haute |
 |---|---|---|---|
 | Base (estimation précédente), sans les raccourcis (I2, en M3) | 3,25 | 3,75 | 4,75 |
 | Plusieurs fermes, partie données : sauvegarde de toutes les fermes ou d'une seule, recherche limitée à la ferme active, isolation des DAO de M2 | 0,5 | 0,5 | 0,75 |
 | Sauvegarde automatique Android et détection de restauration (US-44) | 0,5 | 0,75 | 1,5 |
+| Graphiques : module `core:charts`, intégration de Vico (première compilation avec CMP 1.13), thème tiré des tokens, résumé TalkBack et vue en tableau, états ; premier graphique `GrowthChart` de la fiche bac (`composants.md` §13) | 0,5 | 0,75 | 1,25 |
 | ENF-0, première version remise : build `release` signé et minifié, contrôlé en CI (`ci.md` §4.1) ; parcours de remise sur build minifié ; schéma publié figé ; refus propre d'une base plus récente que l'app, avant l'ouverture par Room (R-16) | 0,25 | 0,5 | 0,75 |
 | ENF-0 : tous les états et la finition finale des écrans de M2 | 0,25 | 0,5 | 0,75 |
 
@@ -176,7 +177,7 @@ Ce qui la fait varier :
 
 ### M4 — Aliment et pilotage : le quotidien d'Audrey complet
 
-**Estimation : 4,25 / 5,5 / 7,5 semaines.**
+**Estimation : 4,5 / 6 / 8,25 semaines** (graphiques ajoutés le 2026-12-15 : +0,25 / +0,5 / +0,75).
 
 | Poste | Basse | Probable | Haute |
 |---|---|---|---|
@@ -184,6 +185,7 @@ Ce qui la fait varier :
 | Employés et paie (P2, partie paie) | 0,5 | 0,75 | 1 |
 | Prêts et tontines dans la trésorerie (P5) | 0,5 | 0,75 | 1 |
 | Budget de cycle comparé au réel (P6) | 0,5 | 0,5 | 0,75 |
+| Graphiques `CashflowChart` (trésorerie sur 12 mois) et `FeedStockChart` (stock et autonomie) | 0,25 | 0,5 | 0,75 |
 | ENF-0 : migration du jalon, états et finition, contrôles de remise | 0,25 | 0,5 | 0,75 |
 
 Ce qui la fait varier :
@@ -233,7 +235,7 @@ Ce qui la fait varier :
 
 ### M5 — Conseiller, eau, santé, risques, toutes les fermes
 
-**Estimation : 7,75 / 10,75 / 15,25 semaines, dont 5,25 / 7 / 10 pour les Must.**
+**Estimation : 8 / 11,25 / 16 semaines, dont 5,5 / 7,5 / 10,75 pour les Must** (graphiques ajoutés le 2026-12-15 : +0,25 / +0,5 / +0,75).
 
 | Poste | Priorité | Basse | Probable | Haute |
 |---|---|---|---|---|
@@ -241,6 +243,7 @@ Ce qui la fait varier :
 | Module Risques : carte, impacts chiffrés, tests de résistance, recalcul à chaque événement (E13) | Must | 1,5 | 2 | 3 |
 | Inventaire du matériel critique : pompe, groupe, bâches, avec leur coût de remplacement (partie de P4 dont le module Risques a besoin) ; créer, corriger, retirer, aide, recherche, tests | Must | 0,25 | 0,5 | 0,75 |
 | Vue consolidée « Toutes mes fermes » (US-101), entière | Must | 0,75 | 1 | 1,5 |
+| Graphiques `StressTestChart` (risques) et `FarmsChart` (toutes les fermes) | Must | 0,25 | 0,5 | 0,75 |
 | ENF-0 : migration du jalon, états et finition, contrôles de remise | Must | 0,25 | 0,5 | 0,75 |
 | Entretien, rappels, coût des pannes, renouvellement (reste de P4) | Should | 0 | 0,25 | 0,5 |
 | Transformation, fumé et braisé (P7) | Should | 0,5 | 0,75 | 1 |
@@ -416,6 +419,8 @@ Ce sont des dates de **porte de remise**. Les dates sont calculées sur le cumul
 | M6 | 6,75 | 2027-09-25 | 2027-11-10 | 2027-08-23 | 2028-03-29 |
 | M7 | 5 | 2027-11-11 | **2027-12-15** | 2027-09-20 | 2028-05-15 |
 | **Total** | **50,5** | | | 38,25 sem. | 72,25 sem. |
+
+**Graphiques ajoutés le 2026-12-15** (+1 / +1,75 / +2,75 semaines : M2, M4, M5) : nouveau total **39,25 / 52,25 / 75 semaines**. Les dates du tableau ci-dessus ne les comptent pas encore. En probable, elles reculent d'environ 5 jours à partir de M2 (remise de M2 vers le 2027-03-06), de 9 jours à partir de M4 (2027-06-13), et de 12 jours à partir de M5 (fin de M7 vers le 2027-12-27). Le tableau entier sera recalculé au recalibrage de la fin de M1 (§6), qui part aussi du vrai départ de M1 (2026-12-15, et non 2026-12-24).
 
 **Jours fériés du Cameroun pendant les jalons.** Ils comptent pour les portes faites avec Audrey (reprise chronométrée, partage WhatsApp, semaine de données réelles). La liste est **à confirmer par le fondateur**, et les fêtes musulmanes dépendent de l'observation de la lune :
 - 11 février (Fête de la jeunesse) : pendant M2 ;
