@@ -79,7 +79,7 @@ Toutes les versions sont des versions stables, relevées le 2026-12-09. « MC »
 | Roborazzi | 1.81.0 | 2026-12-02 | Bloquant sur JVM (captures du design system) |
 | Kover | 0.9.11 | 2026-09-29 | Bloquant : 100 % sur les moteurs, 80 % sur domaine et données. Sa compatibilité avec Kotlin 2.5 et AGP 9.4 est **à vérifier au spike** ; sinon, non bloquant jusqu'à une version alignée |
 | Spotless + ktlint | 8.12.0 + 1.8.0 | 2026-11-21 / 2025-12-15 | Bloquant si le parseur de ktlint 1.8 accepte la syntaxe 2.5 ; sinon, non bloquant |
-| detekt | 2.0.0-alpha.7 | 2026-11-29 | **Préversion acceptée, non bloquante.** La 1.23.8 stable est compilée contre un Kotlin trop ancien. On passera à la 2.0 stable dès sa sortie |
+| detekt | 2.0.0-alpha.7 | 2026-11-29 | **Préversion acceptée. Bloquante depuis le 2026-12-16** (avenant : `ignoreFailures = false`, journal `m1-qualite.md`) : une remarque casse `check`. La 1.23.8 stable est compilée contre un Kotlin trop ancien. On passera à la 2.0 stable dès sa sortie |
 | Android Lint | avec AGP 9.4.1 | — | Bloquant |
 | Compose Hot Reload | 1.3.0 | 2026-11-20 | Confort de développement sur le desktop |
 | GitHub Actions | `actions/checkout` v7.0.1, `actions/setup-java` v6.3.0, `gradle/actions/setup-gradle` v6.4.1 | 2026-07-20 / 2026-11-14 / 2026-10-28 | **Voir l'ADR-003** : GitHub Actions (après un passage par GitLab, ADR-002) |
