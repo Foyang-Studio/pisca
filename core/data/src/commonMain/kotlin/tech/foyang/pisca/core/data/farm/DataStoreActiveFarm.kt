@@ -36,7 +36,7 @@ public class DataStoreActiveFarm(
 
     /** @throws IllegalArgumentException si la ferme n'existe pas : la ferme n'est jamais implicite. */
     override suspend fun select(farmId: FarmId) {
-        require(farms.farm(farmId) != null) { "Ferme inconnue : ${farmId.value}" }
+        requireNotNull(farms.farm(farmId)) { "Ferme inconnue : ${farmId.value}" }
         store.edit { it[KEY] = farmId.value }
     }
 

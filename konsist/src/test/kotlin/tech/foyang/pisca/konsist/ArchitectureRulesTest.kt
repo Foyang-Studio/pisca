@@ -62,6 +62,22 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `R12 - au plus une classe ou interface publique de premier niveau par fichier, hors sealed et leurs sous-types`() {
+        val offenders =
+            production.files.mapNotNull { file ->
+                val classes = file.classes(includeNested = false).filter { it.hasPublicOrDefaultModifier }
+                val interfaces = file.interfaces(includeNested = false).filter { it.hasPublicOrDefaultModifier }
+                val sealed = (classes.filter { it.hasSealedModifier }.map { it.name } + interfaces.filter { it.hasSealedModifier }.map { it.name }).toSet()
+                val concepts =
+                    classes.filterNot { it.hasSealedModifier || it.parents().any { p -> p.name in sealed } }.map { it.name } +
+                        interfaces.filterNot { it.hasSealedModifier }.map { it.name } +
+                        sealed
+                if (concepts.size > 1) "${file.path} : ${concepts.joinToString()}" else null
+            }
+        kotlin.test.assertTrue(offenders.isEmpty(), "Un fichier par concept (R12) :\n" + offenders.joinToString("\n"))
+    }
+
+    @Test
     fun `chaque Route est associée à un écran dans l'assemblage`() {
         val routes = production.objects().filter { it.parentInterfaces().any { p -> p.name == "Route" } }.map { it.name }
         val app = production.files.single { it.name == "App" && it.path.replace(BACKSLASH, "/").contains("/composeApp/") }

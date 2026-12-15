@@ -34,7 +34,7 @@ public class PackLoader(
         val errors = PackValidator.validate(json)
         if (errors.isNotEmpty()) throw InvalidPackException(path, errors)
         return Pack(
-            type = PackType.of(json.string("packType"))!!,
+            type = checkNotNull(PackType.of(json.string("packType"))) { "packType déjà validé par PackValidator" },
             id = json.string("id"),
             version = json.string("version"),
             schemaVersion = (json.getValue("schemaVersion") as JsonPrimitive).int,

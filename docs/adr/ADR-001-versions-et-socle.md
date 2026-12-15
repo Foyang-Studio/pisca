@@ -79,7 +79,7 @@ Toutes les versions sont des versions stables, relevées le 2026-12-09. « MC »
 | Roborazzi | 1.81.0 | 2026-12-02 | Bloquant sur JVM (captures du design system) |
 | Kover | 0.9.11 | 2026-09-29 | Bloquant : 100 % sur les moteurs, 80 % sur domaine et données. Sa compatibilité avec Kotlin 2.5 et AGP 9.4 est **à vérifier au spike** ; sinon, non bloquant jusqu'à une version alignée |
 | Spotless + ktlint | 8.12.0 + 1.8.0 | 2026-11-21 / 2025-12-15 | Bloquant si le parseur de ktlint 1.8 accepte la syntaxe 2.5 ; sinon, non bloquant |
-| detekt | 2.0.0-alpha.7 | 2026-11-29 | **Préversion acceptée. Bloquante depuis le 2026-12-16** (avenant : `ignoreFailures = false`, journal `m1-qualite.md`) : une remarque casse `check`. La 1.23.8 stable est compilée contre un Kotlin trop ancien. On passera à la 2.0 stable dès sa sortie |
+| detekt | 2.0.0-alpha.7 | 2026-11-29 | **Préversion acceptée.** ~~Non bloquante.~~ **Bloquante depuis le 2026-12-16**, avec résolution de types (avenant du §8). La 1.23.8 stable est compilée contre un Kotlin trop ancien. On passera à la 2.0 stable dès sa sortie |
 | Android Lint | avec AGP 9.4.1 | — | Bloquant |
 | Compose Hot Reload | 1.3.0 | 2026-11-20 | Confort de développement sur le desktop |
 | GitHub Actions | `actions/checkout` v7.0.1, `actions/setup-java` v6.3.0, `gradle/actions/setup-gradle` v6.4.1 | 2026-07-20 / 2026-11-14 / 2026-10-28 | **Voir l'ADR-003** : GitHub Actions (après un passage par GitLab, ADR-002) |
@@ -129,6 +129,19 @@ Bibliothèques ajoutées au catalogue par le spike, absentes des tableaux du §3
 | `compileSdk` | **37.1** (`targetSdk` reste **37**) | — | dl.google.com/android/repository : `platforms;android-37.1` stable | Les AAR de Compose 1.13.0 exigent l'API 37.1 au moins (`checkAarMetadata`) ; AGP 9.4.1 l'accepte |
 
 Les résultats du spike lui-même (réussites, replis) sont consignés dans `docs/03-architecture/spike-m1-rapport.md`.
+
+## 8. Avenant du 2026-12-16 : detekt bloquant
+
+**Décision amendée.** Le §3.3 disait de detekt « préversion acceptée, non bloquante ». Il casse désormais le build : décision de la coordination du 2026-12-16, sur une demande de la Revue. Une garde qui ne casse rien est une garde morte.
+
+**Ce qui change :**
+- `ignoreFailures = false` dans `pisca.quality.gradle.kts` : une remarque fait échouer `check`, que la CI lance.
+- `check` dépend des tâches avec résolution de types : `detektMain`, `detektMainJvm` et `detektMainAndroid`. Les tâches par jeu de sources (`detektCommonMainSourceSet`…), branchées depuis le spike, analysent sans types. `ForbiddenMethodCall` (R6) n'y relevait rien : un `Thread.sleep(10)` passait.
+- Pas de baseline : les remarques présentes sur `main` sont corrigées.
+
+**Version inchangée.** C'est toujours la 2.0.0-alpha.7. Le risque d'une préversion bloquante est une fausse remarque qui casse le build. Dans ce cas, la remarque va dans la baseline avec son motif écrit, et ce choix est consigné ici.
+
+Preuves : `docs/04-journal/m1-qualite.md`.
 
 ## Annexe — relevé des versions
 

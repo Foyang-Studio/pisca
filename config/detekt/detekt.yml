@@ -11,6 +11,12 @@ style:
         value: 'java.lang.Thread.sleep'
   MagicNumber:
     excludes: ['**/designsystem/**', '**/test/**', '**/jvmTest/**', '**/commonTest/**']
+complexity:
+  LongParameterList:
+    # Un composable expose sa configuration en paramètres nommés, avec leurs valeurs par défaut :
+    # c'est la convention de Compose (les composables de Material 3 en ont souvent plus de dix).
+    # Regrouper ces paramètres dans un objet cacherait les valeurs par défaut à l'appelant.
+    ignoreAnnotated: ['Composable']
 naming:
   FunctionNaming:
     ignoreAnnotated: ['Composable', 'Test']
