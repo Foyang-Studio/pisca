@@ -56,12 +56,12 @@ S'y ajoutent :
 | Règle | Garde | Preuve qu'elle mord (M1) |
 |---|---|---|
 | R1 : pas de `Double` pour un montant | Konsist (`modules.md` §3) | Ajouter `val price: Double` dans un modèle |
-| R2 : pas de chaîne visible en dur | Lint personnalisé sur `Text("…")` hors previews et tests | Ajouter `Text("Bonjour")` |
+| R2 : pas de chaîne visible en dur | Konsist (`DesignSystemRulesTest`) : aucun `Text("…")` ni `Text(text = "…")` dans le code de production, corps des previews et commentaires exclus | Ajouter `Text("Bonjour")` (fait en M1a) |
 | R3 : pas de feature vers feature | Plugin de convention + Konsist | Ajouter `implementation(project(":feature:bacs"))` dans `feature:sales` |
-| R4 : pas de couleur, dimension ou durée littérale hors tokens | detekt (règle maison sur `Color(0x…)`, `.dp` littéral hors `core:designsystem`, `tween(` avec une durée littérale) | Ajouter `Color(0xFF00FF00)` dans un écran |
+| R4 : pas de couleur, dimension ou durée littérale hors tokens | Konsist (`DesignSystemRulesTest`) : `Color(0x…)` hors des tokens générés ; `16.dp`, `14.sp` ou `Dp(16f)` hors de `core:designsystem` ; `tween(300)`, `tween<T>(…)`, `durationMillis = …` ou `delayMillis = …` littéraux hors des tokens générés | Ajouter `Color(0xFF00FF00)`, `16.dp`, `tween<Float>(300)` dans un écran (fait en M1a) |
 | R6 : pas de `runBlocking`, `GlobalScope`, `Thread.sleep` | detekt (`ForbiddenMethodCall`) | Ajouter `Thread.sleep(10)` |
 | R7 : horloge injectée | Konsist : aucun appel à `Clock.System` ni à `System.currentTimeMillis` hors de `core:platform` | Ajouter `Clock.System.now()` dans un cas d'usage |
-| R9 : chaque preview a son test d'image | Test : chaque fonction `@Preview` est appelée par un test Roborazzi (registre généré) | Ajouter une preview sans test |
+| R9 : chaque preview a son test d'image | Konsist (`DesignSystemRulesTest`) : chaque fonction `@Preview` de production est appelée dans un fichier de test qui fait `captureRoboImage` | Ajouter une preview sans test (fait en M1a) |
 | R5 : pas de logique métier dans un composable | Konsist : une fonction `@Composable` n'appelle ni moteur (`core.domain.engine`), ni dépôt, ni cas d'usage ; elle lit un état fourni par son ViewModel | Appeler `RationEngine` dans un écran |
 | R8 : aucune donnée fictive en release | Test sur l'APK release : aucune classe du paquet `…demo` ni `…fake` (inspection du dex par `apkanalyzer`) ; les données de démonstration vivent dans un jeu de sources `debug` | Mettre une fabrique de démonstration dans `main` |
 | R10 : aucune valeur fiscale, tarifaire ou réglementaire en dur | Konsist : aucun littéral numérique dans `core.domain.engine` hors 0, 1 et 100 ; toute autre valeur vient d'un pack. Liste blanche commentée pour les constantes mathématiques | Écrire `val igsRate = 0.022` dans le moteur fiscal |
@@ -69,6 +69,8 @@ S'y ajoutent :
 | ENF-8.1 : liste noire de molécules | Test : aucune chaîne des ressources ni des packs ne contient un terme de `health.blacklist` | Ajouter un terme interdit dans une chaîne |
 | CA-51.2 : formules interdites | Même test avec `receipt.forbiddenClaims` | Ajouter « homologué DGI » dans une chaîne |
 | Événements en ajout seul (ADR-006) | Konsist : aucun `@Delete` ni `DELETE FROM` sur une table d'événements | Ajouter un `@Delete` |
+
+**Pourquoi Konsist pour R2, R4 et R9 (écart décidé en M1a).** detekt reste non bloquant tant que sa version 2 est en préversion (ADR-001 §3.3), et une règle Android Lint ne voit que la variante Android, pas le desktop ni le web, et demanderait `lint-api`, absent de l'ADR-001. Konsist lit toutes les sources et casse `check`. Ces gardes lisent le texte des sources, commentaires retirés : elles peuvent manquer une forme écrite autrement (une couleur construite par une fonction maison, par exemple). La revue reste le filet pour ces cas.
 
 Pour chacune, **une seule ligne de contrôle doit casser le build**. Une garde jamais éprouvée est une garantie fictive. Les assertions passent par `kotlin.test`, jamais par `assert()`, qui est neutralisé sans `-ea`.
 

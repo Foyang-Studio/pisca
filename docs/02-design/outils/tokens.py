@@ -5,6 +5,7 @@
 Produit, à côté de ce script :
 - ../tokens.json : la source des tokens (couleurs générées + tokens fixes de base.json) ;
 - ../contrastes.md : le tableau de tous les contrastes vérifiés, avec le seuil et le verdict.
+- les tokens en Kotlin de core:designsystem, et leurs données de parité (tokens_kotlin.py).
 
 Le script échoue (code 1) si une paire n'atteint pas son seuil : c'est le contrôle ENF-5.1.
 
@@ -22,6 +23,8 @@ import json
 import math
 import pathlib
 import sys
+
+from tokens_kotlin import export_kotlin
 
 ICI = pathlib.Path(__file__).resolve().parent
 DESIGN = ICI.parent
@@ -226,8 +229,14 @@ DYNAMIC_TEMPLATE = dict(
     primary=dict(peak=0.92, floor=0.70, shift=6, cap=0.120, taper=1.10),
     secondary=dict(peak=0.60, floor=0.62, shift=4, cap=0.050, taper=1.00),
     neutral=0.012, neutralVariant=0.022)
+# Clés tirées de la couleur source : primaire au ton 40 (chroma de la source, bornée au gamut),
+# secondaire au même ton et chroma bornée, neutres au ton 20 et chroma fixe, toujours sur sa teinte.
+DYNAMIC_KEYS = dict(keyTone=40, secondaryMaxChroma=0.04, neutralKeyTone=20, neutralKeyChroma=0.02)
 DYNAMIC_SWEEP = [(h, c) for h in range(0, 360, 15) for c in (0.06, 0.16)]
 DYNAMIC_PREVIEW_SEED = '#6E5A8A'   # fond d'écran d'exemple pour les maquettes (aperçu simulé)
+# Couleurs sources du test de parité Kotlin (tokens_kotlin.py) : l'aperçu, plus des teintes
+# franches réparties sur le cercle, dont un or très clair et un vert proche du succès.
+DYNAMIC_PARITY_SEEDS = [DYNAMIC_PREVIEW_SEED, '#B3261E', '#386A20', '#0061A4', '#F4BD48', '#00696E']
 
 
 def build_shared():
@@ -247,10 +256,11 @@ def dynamic_spec(seed_hex=None, hue=None, chroma=None):
         L, chroma, H = hex_to_oklch(seed_hex)
     else:
         H = math.radians(hue)
-    Lk = tone_to_oklab_l(40)
+    k = DYNAMIC_KEYS
+    Lk = tone_to_oklab_l(k['keyTone'])
     key = oklch_to_hex(Lk, min(chroma, max_chroma(Lk, H)), H)
-    sec = oklch_to_hex(Lk, min(chroma, 0.04), H)
-    neu = oklch_to_hex(tone_to_oklab_l(20), 0.02, H)
+    sec = oklch_to_hex(Lk, min(chroma, k['secondaryMaxChroma']), H)
+    neu = oklch_to_hex(tone_to_oklab_l(k['neutralKeyTone']), k['neutralKeyChroma'], H)
     tp = DYNAMIC_TEMPLATE
     return dict(primary=dict(key=key, **tp['primary']), secondary=dict(key=sec, **tp['secondary']),
                 neutral=dict(key=neu, chroma=tp['neutral']), neutralVariant=dict(key=neu, chroma=tp['neutralVariant']))
@@ -481,6 +491,9 @@ def main():
     }
     (DESIGN / 'tokens.json').write_text(json.dumps(tokens, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     export_css(tokens, preview_schemes)
+    samples = [(seed, evaluate({**build_palette(dynamic_spec(seed_hex=seed)), **shared})[0]) for seed in DYNAMIC_PARITY_SEEDS]
+    export_kotlin(tokens, shared, pal_ramps, LIGHT, DARK, DYNAMIC_TEMPLATE, DYNAMIC_KEYS, TONES, samples,
+                  checks(preview_schemes['light'], domain_ref['light']), DYNAMIC_PREVIEW_SEED)
 
     total = sum(len(r) for r in pal_rows.values())
     lines = ['# Contrastes vérifiés', '',

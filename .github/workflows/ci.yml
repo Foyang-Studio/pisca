@@ -30,7 +30,9 @@ jobs:
         run: |
           if [ -f docs/02-design/outils/tokens.py ]; then
             python3 docs/02-design/outils/tokens.py
-            git diff --exit-code -- docs/02-design || { echo "Les fichiers générés ne sont pas à jour : relancer tokens.py"; exit 1; }
+            # Les tokens Kotlin de core:designsystem et leurs données de parité sont générés aussi (tokens_kotlin.py).
+            git diff --exit-code -- docs/02-design core/designsystem/src/commonMain/kotlin/tech/foyang/pisca/core/designsystem/tokens core/designsystem/src/commonTest/kotlin/tech/foyang/pisca/core/designsystem/tokens || { echo "Les fichiers générés ne sont pas à jour : relancer tokens.py"; exit 1; }
+            test -z "$(git status --porcelain -- core/designsystem/src)" || { echo "tokens.py a produit des fichiers non versionnés"; git status --porcelain -- core/designsystem/src; exit 1; }
           else
             echo "Pas encore de tokens sur cette branche"
           fi
