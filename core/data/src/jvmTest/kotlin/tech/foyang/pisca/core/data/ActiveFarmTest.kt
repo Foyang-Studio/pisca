@@ -3,11 +3,11 @@ package tech.foyang.pisca.core.data
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import tech.foyang.pisca.core.data.farm.DataStoreActiveFarm
+import tech.foyang.pisca.core.domain.farm.ActiveFarmState
 import tech.foyang.pisca.core.model.FarmId
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -34,11 +34,12 @@ class ActiveFarmTest {
     }
 
     @Test
-    fun `aucune ferme active avant le premier choix`() =
+    fun `pas encore lue, puis aucune ferme avant le premier choix`() =
         runTest {
             val (active, job) = open()
+            assertEquals(ActiveFarmState.Loading, active.state.value)
             assertNull(active.current())
-            assertNull(active.farmId.value)
+            assertEquals(ActiveFarmState.None, active.state.first { it != ActiveFarmState.Loading })
             job.cancelAndJoin()
         }
 
@@ -48,12 +49,12 @@ class ActiveFarmTest {
             val farm = base.farms.create("Ferme A", "CM", "Africa/Douala")
             val (active, job) = open()
             active.select(farm.id)
-            assertEquals(farm.id, active.farmId.filterNotNull().first())
+            assertEquals(ActiveFarmState.Selected(farm.id), active.state.first { it is ActiveFarmState.Selected })
             job.cancelAndJoin()
 
             val (relaunched, again) = open()
             assertEquals(farm.id, relaunched.current())
-            assertEquals(farm.id, relaunched.farmId.filterNotNull().first())
+            assertEquals(ActiveFarmState.Selected(farm.id), relaunched.state.first { it != ActiveFarmState.Loading })
             again.cancelAndJoin()
         }
 

@@ -65,6 +65,47 @@ class DataRulesTest {
         assertEquals(emptyList(), uncovered.map { label(it) }, "lectures absentes de FarmIsolationTest")
     }
 
+    @Test
+    fun `un contact ne se lit qu'à travers party_farm, filtré sur la ferme`() {
+        val leaks =
+            daoFunctions.filter { entry ->
+                val (_, function) = entry
+                if (!function.hasAnnotationWithName("Query") || label(entry) in PARTY_EXEMPT) return@filter false
+                val sql = sql(entry)
+                PARTY_TABLE.containsMatchIn(sql) &&
+                    (!PARTY_FARM_TABLE.containsMatchIn(sql) || !FARM_FILTER.containsMatchIn(sql) || function.parameters.none { it.name == "farmId" })
+            }
+        assertEquals(emptyList(), leaks.map { label(it) }, "requêtes sur party hors de party_farm (ADR-015 §1)")
+    }
+
+    @Test
+    fun `les écritures ne sont déclarées que dans les DAO d'écriture`() {
+        val writes =
+            daoFunctions.filter { entry ->
+                val (_, function) = entry
+                WRITE_ANNOTATIONS.any(function::hasAnnotationWithName) ||
+                    (function.hasAnnotationWithName("Query") && WRITE_SQL.containsMatchIn(sql(entry)))
+            }
+        assertTrue(writes.size >= MIN_WRITES, "trop peu d'écritures lues : ${writes.size}")
+        assertEquals(emptyList(), writes.filter { (dao, _) -> dao !in WRITE_DAOS }.map { label(it) }, "écritures hors des DAO d'écriture")
+    }
+
+    @Test
+    fun `les DAO d'écriture ne sont joignables que par la porte d'écriture et la purge`() {
+        val accessors = WRITE_DAOS.keys.associateWith { Regex("""\b${it.replaceFirstChar(Char::lowercase)}\(\)(?!\s*:)""") }
+        val calls =
+            production.files.flatMap { file ->
+                accessors.filter { (_, call) -> call.containsMatchIn(file.text) }.map { (dao, _) -> dao to file }
+            }
+        assertTrue(calls.any { (dao, _) -> dao == "PurgeDao" }, "aucun appel de PurgeDao trouvé : la garde ne lit plus rien")
+        val outside =
+            calls.filterNot { (dao, file) ->
+                val path = file.path.replace('\\', '/')
+                if (dao == "PurgeDao") file.name == "RoomFarmPurge" else WRITE_PACKAGE in path
+            }
+        assertEquals(emptyList(), outside.map { (dao, file) -> "${file.name} → $dao" }, "écriture hors de LocalWriter.write")
+    }
+
     private fun label(entry: Pair<String, KoFunctionDeclaration>): String = "${entry.first}.${entry.second.name}"
 
     /** Le SQL d'un `@Query` : des littéraux seulement, concaténés par `+`. Tout autre forme est refusée. */
@@ -98,7 +139,33 @@ class DataRulesTest {
         val EXEMPT =
             mapOf(
                 "FarmDao.farms" to "sélecteur de fermes",
-                "PartyDao.purgeOrphans" to "purge (ENF-7.6) : contacts liés à aucune ferme",
+                "PurgeDao.orphanParties" to "purge (ENF-7.6) : contacts liés à aucune ferme",
+            )
+
+        val PARTY_TABLE = Regex("""\bparty\b""")
+        val PARTY_FARM_TABLE = Regex("""\bparty_farm\b""")
+
+        /** Requêtes sur `party` qui ne passent pas par une ferme, et pourquoi (ADR-015 §1). */
+        val PARTY_EXEMPT =
+            mapOf(
+                "PartyDao.party" to "par identifiant, pour vérifier un contact avant de le relier",
+                "PurgeDao.orphanParties" to "purge (ENF-7.6) : contacts liés à aucune ferme",
+                "PurgeDao.orphanPartyOutbox" to "purge (ENF-7.6) : opérations des contacts supprimés",
+            )
+
+        const val MIN_WRITES = 8
+        val WRITE_ANNOTATIONS = listOf("Insert", "Update", "Delete", "Upsert")
+        val WRITE_SQL = Regex("""^\s*(INSERT|UPDATE|DELETE|REPLACE)\b""", RegexOption.IGNORE_CASE)
+        const val WRITE_PACKAGE = "/core/data/write/"
+
+        /** Les seuls DAO qui écrivent, et qui les appelle (ADR-009 §1, ENF-7.6). */
+        val WRITE_DAOS =
+            mapOf(
+                "FarmWriteDao" to "WriteScope",
+                "PartyWriteDao" to "WriteScope",
+                "OutboxWriteDao" to "WriteScope.outbox",
+                "DeviceDao" to "LocalWriter et WriteScope : deviceId et seq",
+                "PurgeDao" to "RoomFarmPurge, seul effacement physique",
             )
     }
 }

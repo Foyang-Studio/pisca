@@ -16,11 +16,12 @@ public class RoomFarmPurge(
 ) : FarmPurge {
     override suspend fun purge(farmId: FarmId) {
         db.withWriteTransaction {
-            db.partyDao().purgeLinks(farmId.value)
-            db.partyDao().purgeOrphans()
-            db.outboxDao().purgeOrphanParties()
-            db.outboxDao().purge(OutboxScope.Farm(farmId).code)
-            db.farmDao().purge(farmId.value)
+            val purge = db.purgeDao()
+            purge.links(farmId.value)
+            purge.orphanParties()
+            purge.orphanPartyOutbox()
+            purge.outbox(OutboxScope.Farm(farmId).code)
+            purge.farm(farmId.value)
         }
     }
 }

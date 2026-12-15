@@ -28,11 +28,11 @@ public class CrashJournal(
     ) {
         use { connection ->
             connection.prepare(INSERT).use {
-                it.bindText(1, PiscaId.new().value)
-                it.bindLong(2, clock.now().toEpochMilliseconds())
-                it.bindText(3, appVersion)
-                if (screen == null) it.bindNull(4) else it.bindText(4, screen)
-                it.bindText(5, error.stackTraceToString())
+                it.bindText(Param.ID, PiscaId.new().value)
+                it.bindLong(Param.OCCURRED_AT, clock.now().toEpochMilliseconds())
+                it.bindText(Param.APP_VERSION, appVersion)
+                if (screen == null) it.bindNull(Param.SCREEN) else it.bindText(Param.SCREEN, screen)
+                it.bindText(Param.STACK, error.stackTraceToString())
                 it.step()
             }
             connection.prepare(TRIM).use {
@@ -50,11 +50,11 @@ public class CrashJournal(
                     while (it.step()) {
                         add(
                             CrashReport(
-                                id = it.getText(0),
-                                occurredAt = it.getLong(1),
-                                appVersion = it.getText(2),
-                                screen = if (it.isNull(3)) null else it.getText(3),
-                                stack = it.getText(4),
+                                id = it.getText(Column.ID),
+                                occurredAt = it.getLong(Column.OCCURRED_AT),
+                                appVersion = it.getText(Column.APP_VERSION),
+                                screen = if (it.isNull(Column.SCREEN)) null else it.getText(Column.SCREEN),
+                                stack = it.getText(Column.STACK),
                             ),
                         )
                     }
@@ -81,5 +81,23 @@ public class CrashJournal(
         const val TRIM =
             "DELETE FROM crash_report WHERE id NOT IN (SELECT id FROM crash_report ORDER BY occurredAt DESC, id DESC LIMIT ?)"
         const val SELECT = "SELECT id, occurredAt, appVersion, screen, stack FROM crash_report ORDER BY occurredAt DESC, id DESC"
+    }
+
+    /** Paramètres de INSERT, numérotés à partir de 1 comme le veut SQLite. */
+    private object Param {
+        const val ID = 1
+        const val OCCURRED_AT = 2
+        const val APP_VERSION = 3
+        const val SCREEN = 4
+        const val STACK = 5
+    }
+
+    /** Colonnes de SELECT, numérotées à partir de 0. */
+    private object Column {
+        const val ID = 0
+        const val OCCURRED_AT = 1
+        const val APP_VERSION = 2
+        const val SCREEN = 3
+        const val STACK = 4
     }
 }

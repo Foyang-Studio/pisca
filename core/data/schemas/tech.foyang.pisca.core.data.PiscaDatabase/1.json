@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "e5bf0c0bb8c06eebaa19d1fff16f2916",
+    "identityHash": "a2c9f5b7c6779bb79a10357c3ae4f351",
     "entities": [
       {
         "tableName": "farm",
@@ -248,12 +248,18 @@
       },
       {
         "tableName": "outbox",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`opId` TEXT NOT NULL, `scope` TEXT NOT NULL, `entityType` TEXT NOT NULL, `entityId` TEXT NOT NULL, `kind` TEXT NOT NULL, `payload` TEXT NOT NULL, `occurredAt` INTEGER NOT NULL, `attempts` INTEGER NOT NULL, `lastError` TEXT, `sentAt` INTEGER, PRIMARY KEY(`opId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`opId` TEXT NOT NULL, `seq` INTEGER NOT NULL, `scope` TEXT NOT NULL, `entityType` TEXT NOT NULL, `entityId` TEXT NOT NULL, `kind` TEXT NOT NULL, `payload` TEXT NOT NULL, `occurredAt` INTEGER NOT NULL, `attempts` INTEGER NOT NULL, `lastError` TEXT, `sentAt` INTEGER, PRIMARY KEY(`opId`))",
         "fields": [
           {
             "fieldPath": "opId",
             "columnName": "opId",
             "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seq",
+            "columnName": "seq",
+            "affinity": "INTEGER",
             "notNull": true
           },
           {
@@ -317,13 +323,23 @@
         },
         "indices": [
           {
-            "name": "index_outbox_scope",
+            "name": "index_outbox_scope_seq",
             "unique": false,
             "columnNames": [
-              "scope"
+              "scope",
+              "seq"
             ],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_outbox_scope` ON `${TABLE_NAME}` (`scope`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_outbox_scope_seq` ON `${TABLE_NAME}` (`scope`, `seq`)"
+          },
+          {
+            "name": "index_outbox_seq",
+            "unique": true,
+            "columnNames": [
+              "seq"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_outbox_seq` ON `${TABLE_NAME}` (`seq`)"
           }
         ]
       },
@@ -378,7 +394,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e5bf0c0bb8c06eebaa19d1fff16f2916')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a2c9f5b7c6779bb79a10357c3ae4f351')"
     ]
   }
 }

@@ -13,25 +13,26 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import okio.Path.Companion.toPath
 import tech.foyang.pisca.core.domain.farm.ActiveFarm
+import tech.foyang.pisca.core.domain.farm.ActiveFarmState
 import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.model.FarmId
 
 /**
  * La ferme active, persistée dans DataStore (ADR-015 §1). Une valeur stockée qui ne désigne plus une
- * ferme existante (illisible, ou ferme purgée) se lit `null` : l'app revient alors au choix de ferme.
+ * ferme existante (illisible, ou ferme purgée) se lit [ActiveFarmState.None] : l'app revient alors au
+ * choix de ferme. Avant la première lecture du fichier, l'état est [ActiveFarmState.Loading].
  */
 public class DataStoreActiveFarm(
     private val store: DataStore<Preferences>,
     private val farms: FarmRepository,
     scope: CoroutineScope,
 ) : ActiveFarm {
-    override val farmId: StateFlow<FarmId?> =
+    override val state: StateFlow<ActiveFarmState> =
         store.data
-            .map { preferences -> preferences[KEY]?.let { resolve(it) } }
-            .stateIn(scope, SharingStarted.Eagerly, null)
+            .map { preferences -> preferences[KEY]?.let { resolve(it) }?.let(ActiveFarmState::Selected) ?: ActiveFarmState.None }
+            .stateIn(scope, SharingStarted.Eagerly, ActiveFarmState.Loading)
 
-    /** La ferme active telle que stockée, sans attendre la première émission du [StateFlow]. */
-    public suspend fun current(): FarmId? = store.data.first()[KEY]?.let { resolve(it) }
+    override suspend fun current(): FarmId? = store.data.first()[KEY]?.let { resolve(it) }
 
     /** @throws IllegalArgumentException si la ferme n'existe pas : la ferme n'est jamais implicite. */
     override suspend fun select(farmId: FarmId) {

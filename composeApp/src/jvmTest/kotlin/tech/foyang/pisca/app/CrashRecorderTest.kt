@@ -6,6 +6,7 @@ import tech.foyang.pisca.core.testing.FixedClock
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class CrashRecorderTest {
     @Test
@@ -22,5 +23,13 @@ class CrashRecorderTest {
 
         CrashRecorder(directory.resolve("absent/sous/dossier").toString(), "0.1.0", clock).record(IllegalStateException())
         directory.toFile().deleteRecursively()
+    }
+
+    @Test
+    fun `un pilote natif qui ne se charge pas n'empêche ni la construction ni le rapport du plantage`() {
+        val recorder = CrashRecorder("absent", "0.1.0", FixedClock(), driver = { throw UnsatisfiedLinkError("sqlite") })
+        val crash = IllegalStateException("panne")
+        recorder.record(crash)
+        assertTrue(crash.suppressed.single() is UnsatisfiedLinkError)
     }
 }
