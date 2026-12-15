@@ -69,6 +69,31 @@ class PackValidatorTest {
             assertFailsWith<InvalidPackException> { PackLoader { "{".encodeToByteArray() }.load("x.json") }
         }
 
+    @Test
+    fun `un champ du mauvais type est refusé, pas converti`() {
+        assertRefused(country.with("schemaVersion", JsonPrimitive("2")), "schemaVersion null")
+        assertRefused(country.with("packType", JsonPrimitive(2)), "packType inconnu")
+        assertRefused(species.with("health.blacklist.editable", JsonPrimitive("false")), "health.blacklist : INVARIANT modifiable")
+        assertRefused(species.with("${hypothesis()}.editable", JsonPrimitive("true")), "HYPOTHÈSE")
+    }
+
+    @Test
+    fun `un pack mal formé est refusé au chargement`() =
+        runTest {
+            val malformed =
+                listOf(
+                    "",
+                    "{",
+                    "[]",
+                    "\"CountryPack\"",
+                    country.toString().dropLast(1),
+                    "{}",
+                )
+            malformed.forEach { text ->
+                assertFailsWith<InvalidPackException>(text.take(20)) { PackLoader { text.encodeToByteArray() }.load("x.json") }
+            }
+        }
+
     /** Le chemin d'une HYPOTHÈSE réelle du pack de l'espèce, pour ne dépendre d'aucune clé précise. */
     private fun hypothesis(): String {
         fun find(

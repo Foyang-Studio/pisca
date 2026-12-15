@@ -8,6 +8,7 @@ kotlin {
             api(project(":core:domain"))
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.datastore.preferences.core)
         }
         jvmTest.dependencies {
             implementation(project(":core:testing"))

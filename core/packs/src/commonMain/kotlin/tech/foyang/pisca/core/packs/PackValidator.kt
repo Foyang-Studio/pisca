@@ -32,7 +32,7 @@ public object PackValidator {
             if (type == null || PackType.of(type) == null) add("packType inconnu : $type")
             if (pack.text("id").isNullOrBlank()) add("id absent")
             if (pack.text("version")?.let(SEMVER::matches) != true) add("version hors SemVer : ${pack.text("version")}")
-            val schema = (pack["schemaVersion"] as? JsonPrimitive)?.intOrNull
+            val schema = (pack["schemaVersion"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
             if (schema == null || schema !in SUPPORTED_SCHEMAS) add("schemaVersion $schema non lu par cette version de l'app")
 
             val sources = pack["sources"] as? JsonObject ?: JsonObject(emptyMap())
@@ -78,5 +78,5 @@ public object PackValidator {
 
     private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
 
-    private fun JsonObject.flag(key: String): Boolean? = (this[key] as? JsonPrimitive)?.booleanOrNull
+    private fun JsonObject.flag(key: String): Boolean? = (this[key] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull
 }
