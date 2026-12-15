@@ -10,6 +10,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent { App(platform = "Android") }
+        setContent { App(platform = "Android", crashRecorder = (application as PiscaApplication).crashRecorder) }
     }
 }

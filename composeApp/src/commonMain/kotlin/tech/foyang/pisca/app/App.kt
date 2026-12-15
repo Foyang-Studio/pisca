@@ -1,6 +1,7 @@
 package tech.foyang.pisca.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.NavEntry
@@ -16,19 +17,36 @@ import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.feature.today.TodayScreen
 import kotlin.time.Clock
 
+/** L'horloge du système : seul endroit où elle est lue (R7). */
+public val systemClock: FarmClock = FarmClock { Clock.System.now() }
+
+/** Le journal de plantage de l'app, daté par l'horloge du système. */
+public fun crashRecorder(
+    directory: String,
+    appVersion: String,
+): CrashRecorder = CrashRecorder(directory, appVersion, systemClock)
+
 /** Graphe Koin du spike : une seule liaison, l'horloge (R7). */
 public fun appModule(): Module =
     module {
-        single<FarmClock> { FarmClock { Clock.System.now() } }
+        single<FarmClock> { systemClock }
     }
 
-/** Assemblage : thème, injection, navigation typée (Navigation 3). */
+/**
+ * Assemblage : thème, injection, navigation typée (Navigation 3). L'écran ouvert est tenu à jour
+ * pour le journal de plantage.
+ */
 @Composable
-public fun App(platform: String) {
+public fun App(
+    platform: String,
+    crashRecorder: CrashRecorder? = null,
+) {
     KoinApplication(koinConfiguration { modules(appModule()) }) {
         PiscaTheme {
             val clock = koinInject<FarmClock>()
             val backStack = remember { mutableStateListOf<Route>(Route.Today) }
+            val screen = backStack.lastOrNull()
+            LaunchedEffect(screen) { crashRecorder?.screen = screen?.toString() }
             NavDisplay(
                 backStack = backStack,
                 onBack = { backStack.removeLastOrNull() },
