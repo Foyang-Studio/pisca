@@ -54,6 +54,7 @@ Les conditions :
 - **5.4** Police système respectée jusqu'à 200 % sans troncature d'information.
 - **5.5** Navigation complète au clavier sur desktop et web ; ordre de focus logique ; raccourcis pour la saisie rapide sur desktop.
 - **5.6** L'information n'est jamais portée par la couleur seule : une icône ou un mot accompagne chaque état vert, orange ou rouge.
+- **5.7** Graphiques (`composants.md` §13) : chacun a une phrase-titre qui dit sa conclusion, un **résumé lu par TalkBack** (tendance, minimum, maximum, dernier point) et un bouton **« Voir en tableau »** qui montre les mêmes données. Vérifié à la porte de remise de M2, M4 et M5.
 
 ## ENF-6 Langues et formats
 - **6.1** Aucune chaîne visible en dur dans le code (règle outillée). Français complet en M1, anglais en M7.

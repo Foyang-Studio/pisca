@@ -192,7 +192,7 @@ Lot 1b, US-01b. Tête de l'écran Paramètres (`identite.md` §6.3).
 
 ## 13. Graphiques (`core:charts`)
 
-Ajouté le 2026-12-15 (décision du fondateur). Un graphique ne sert que si **l'évolution dans le temps est le message** ; sinon, une phrase et un chiffre suffisent (la jauge de coût, §6, reste « sans graphique à lire »). Bibliothèque : Vico `compose-m3` (ADR-001), enveloppée par `core:charts`, seul module à la connaître.
+Ajouté le 2026-12-15 (décision du fondateur). Un graphique ne sert que si **l'évolution dans le temps ou la comparaison est le message** (une courbe, ou plusieurs fermes, ou plusieurs granulés côte à côte) ; sinon, une phrase et un chiffre suffisent (la jauge de coût, §6, reste « sans graphique à lire »). Bibliothèque : Vico `compose-m3` (ADR-001), enveloppée par `core:charts`, seul module à la connaître.
 
 | Graphique | Où | Jalon | Ce qu'il montre |
 |---|---|---|---|
@@ -206,7 +206,7 @@ Règles communes :
 - **Données :** le graphique reçoit des séries déjà calculées (`core:domain`) ; il ne calcule rien (R5). Montants en `Long` avec leur devise (R1) ; axe en F, formaté par `core:ui`.
 - **Tokens :** couleurs, épaisseurs, rayons et durées viennent des tokens (R4), par un thème Vico unique dans `core:charts`. Chiffres tabulaires sur les axes et les étiquettes.
 - **Lecture :** une phrase-titre dit la conclusion (« Ton lot grossit 8 % moins vite que prévu ») ; le graphique la montre. Au toucher, un repère affiche la valeur exacte du point.
-- **Accessibilité :** chaque graphique a un **résumé TalkBack** (tendance, minimum, maximum, dernier point) et un bouton **« Voir en tableau »** qui affiche les mêmes données en liste. La couleur ne porte jamais seule une série : motif, marque ou libellé direct (ENF-5.6). Contraste des traits ≥ 3:1.
+- **Accessibilité :** chaque graphique a un **résumé TalkBack** (tendance, minimum, maximum, dernier point) et un bouton **« Voir en tableau »** qui affiche les mêmes données en liste. La couleur ne porte jamais seule une série : motif, marque ou libellé direct (ENF-5.6). Exigence : ENF-5.7. Contraste des traits ≥ 3:1.
 - **200 % :** les étiquettes d'axe passent en clairsemé, jamais tronquées ; le tableau reste la voie complète.
 - **Mouvement :** apparition par tracé progressif (`PiscaMotion`, `defaultEffects`), désactivée par la réduction des animations.
 - **États :** aucune donnée (« Pèse 10 poissons pour voir ta courbe »), un seul point, données partielles ; chacun a sa preview.
