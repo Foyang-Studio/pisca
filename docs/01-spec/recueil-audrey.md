@@ -10,6 +10,9 @@ Le texte ci-dessous peut être envoyé tel quel.
 
 Bonjour Audrey ! Pour que Pisca calcule juste sur ta ferme, j'ai besoin de quelques chiffres. Réponds comme tu peux, même approximativement.
 
+## 0. Ta ou tes fermes
+0. As-tu une seule ferme, ou plusieurs sites (autre terrain, autre ville, ferme d'un associé) ? Pour chacune : son nom, sa ville, et si tu veux la suivre dans la même app.
+
 ## 1. Tes bacs
 1. Combien de bacs as-tu, et combien sont occupés en ce moment ?
 2. Pour chaque bac : la forme (rond, rectangulaire), la matière (bâche, béton, plastique), les dimensions et la hauteur d'eau.
@@ -33,13 +36,13 @@ Bonjour Audrey ! Pour que Pisca calcule juste sur ta ferme, j'ai besoin de quelq
 ## 4. Les ventes et l'argent
 15. À qui vends-tu (voisins, braiseuses, restaurants, revendeuses) et à quel prix (au kg ou à la pièce) pour chacun ?
 16. Quelle part de tes ventes est à crédit ? Combien te doit-on aujourd'hui, et depuis combien de temps ?
-17. Comment te paie-t-on : espèces, MTN MoMo, Orange Money ? Le numéro est-il ton numéro personnel ou un numéro réservé à la ferme ?
+17. Comment te paie-t-on : espèces, MTN MoMo, Orange Money ? Le numéro est-il ton numéro personnel ou un numéro réservé à la ferme ? Peux-tu nous envoyer un **relevé MoMo ou Orange Money en PDF** (même ancien, on masquera les noms) ? Il servira à apprendre à Pisca à le lire.
 18. Les autres dépenses depuis le début du lot : transport, eau, électricité, médicaments, main-d'œuvre, matériel. Un total approximatif suffit.
 19. As-tu un NIU, un RCCM ou un GIC ? As-tu déjà payé l'IGS ou un autre impôt pour la ferme ?
 
 ## 5. Ton téléphone
 20. Marque et modèle du téléphone, version d'Android si tu la connais, et place libre (Paramètres → Stockage).
-21. Le réseau à la ferme : bon, coupé souvent, ou absent ?
+21. Le réseau à la ferme : bon, coupé souvent, ou absent ? As-tu du **Wi-Fi** chez toi ou à la ferme, ou seulement les données mobiles ? Ton téléphone est-il relié à un **compte Google** (Gmail) ?
 22. Les mots que tu utilises : « bac » ou « bassin » ? « aliment » ou « provende » ? « lot » ou « bande » ?
 
 Merci ! Avec ça, Pisca te dira dès le premier jour combien de poissons tu as, ce qu'ils valent et combien te coûte chaque kg.

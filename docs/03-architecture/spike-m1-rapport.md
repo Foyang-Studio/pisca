@@ -87,4 +87,4 @@ Aucun repli de version : Kotlin, AGP, Gradle, Compose, Room, KSP, Koin et Naviga
 - **Kover :** aucun seuil n'est appliqué. La couverture n'a pas de sens sans code.
 - **Gardes R2, R4 et R9 :** elles ne sont pas écrites (§1.1).
 - **CI GitHub :** les jobs Gradle n'ont tourné qu'en local. Le premier passage sur GitHub se fait avec cette PR.
-- **Identifiant d'application `tech.foyang.pisca` :** c'est un choix provisoire du spike. Il est **irréversible une fois publié** sur le Play Store, et doit être confirmé par le fondateur avant M2.
+- **Identifiant d'application `tech.foyang.pisca` :** c'est un choix provisoire du spike. Il est **irréversible une fois publié** sur le Play Store, et doit être confirmé par le fondateur avant M2. **Confirmé par le fondateur le 2026-12-15.**
