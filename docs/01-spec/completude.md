@@ -7,7 +7,7 @@
 
 Statuts :
 - **DÉCIDÉ** : tranché par le fondateur le 2026-12-15 et inscrit au PRD (sections E11 à E13).
-- **PROPOSÉ** : recommandation de la Coordination, à valider par le fondateur.
+- **VALIDÉ** : propositions P1 à P15 validées en bloc par le fondateur le 2026-12-15, avec le jalon et la priorité indiqués. P8 (écloserie) reste hors de cette version, et P15 inchangé.
 
 ## 1. Décisions du 2026-12-15 (inscrites au PRD)
 
@@ -19,7 +19,7 @@ Statuts :
 | D4 | **Changement ou perte de téléphone** : sauvegarde automatique Android (compte Google, chiffrée), en plus du fichier manuel | M2 | E5 (US-44) |
 | D5 | **Module Risques** : carte des risques par ferme, chiffrée en F, avec signaux, parade et tests de résistance de la trésorerie | M5 | E13 |
 
-## 2. Manques relevés (PROPOSÉ)
+## 2. Manques relevés (VALIDÉ le 2026-12-15)
 
 | # | Domaine | Ce que le PRD a | Ce qui manque | Proposition | Jalon | Priorité |
 |---|---|---|---|---|---|---|

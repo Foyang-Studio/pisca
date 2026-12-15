@@ -384,8 +384,19 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-120.4 : le niveau de chaque risque se recalcule à chaque événement ; un risque qui monte crée une carte du conseiller (règles du `RulePack`, seuils en HYPOTHÈSE).
 - CA-120.5 : vue consolidée sur toutes les fermes (US-101).
 
-### E14 — Complétude (propositions en attente du fondateur)
-Voir `completude.md` §2 : fournisseurs et dettes fournisseurs, personnel et paie, pièces justificatives, budget de cycle, verrouillage de l'app, matériel et entretien, financement (prêt, tontine), transformation, traçabilité, rapport mensuel, agenda, objectifs.
+### E14 — Complétude (validée par le fondateur le 2026-12-15)
+
+Les propositions P1 à P15 de `completude.md` §2 sont **validées**, avec leur jalon et leur priorité. Chacune reçoit ses critères d'acceptation détaillés au plus tard au lancement de son jalon :
+
+| Jalon | Fonctions |
+|---|---|
+| M2 | P10 verrouillage de l'app (code ou empreinte, écran masqué dans les apps récentes) |
+| M3 | P1 fournisseurs, achats à crédit et dettes fournisseurs ; P3 pièces justificatives jointes |
+| M4 | P2 employés et paie ; P5 prêts et tontines dans la trésorerie ; P6 budget de cycle comparé au réel |
+| M5 | P4 matériel et entretien ; P7 transformation (fumé, braisé) ; P9 traçabilité ; P11 rapport mensuel ; P13 agenda unique ; P14 objectifs par cycle |
+| M6 | P2 tâches par personne ; P12 partage en lecture (rôle observateur) |
+| M6-M7 | P15 multi-espèces (inchangé) |
+| Hors version | P8 écloserie, à confirmer avec Audrey |
 
 ## 4. Cas limites (à couvrir par des tests)
 
