@@ -47,7 +47,6 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 ## Blocages / décisions attendues du fondateur
 - **Action** : transmettre `docs/01-spec/recueil-audrey.md` à Audrey (appel de 20 min ou réponses vocales WhatsApp) et rapporter ses réponses **avant le 2026-12-16**. Sans elles, les valeurs par défaut restent celles de la recherche (aliment à 1 300 F/kg, 26 °C, délai fournisseur de 2-3 jours).
 - **Action, plus tard** : archiver ou supprimer la copie GitLab `foyangtech/android-projects/pisca` (elle n'est plus la référence).
-- **Décision, avant M2** : confirmer l'identifiant d'application `tech.foyang.pisca`. Il devient irréversible dès la première publication sur le Play Store.
 
 ## Décisions tranchées
 - 2026-12-09 — Hébergement du code et CI : **GitHub privé `Foyang-Studio/pisca`** (le fondateur est revenu sur GitLab le jour même) ; GitHub Actions sur runners hébergés, plus le PC du fondateur pour les tests sur émulateur → ADR-003.
@@ -60,6 +59,7 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - 2026-12-10 — Écran d'ouverture : **concept A « Goutte »** (ADR-004 accepté).
 - 2026-12-15 — **Plusieurs fermes, import CSV et PDF connus, dossier comptable, sauvegarde automatique Android (M2), module Risques (M5)** ; jalons de chaque fonction fixés par l'ordre B (`jalons.md`) → PRD E11 à E13, US-43, US-44, ADR-015 (PR #7).
 - 2026-12-15 — **Propositions de complétude P1 à P15 validées** (`completude.md`, PRD E14).
+- 2026-12-15 — **Identifiant d'application confirmé : `tech.foyang.pisca`** (définitif ; irréversible dès la première publication, ENF-0.4).
 - 2026-12-15 — **Pisca est une application de production, pas un MVP** : chaque version remise à Audrey, dès M2, est complète pour ce qu'elle contient (ENF-0). Les jalons ajoutent des modules au même niveau.
 - 2026-12-15 — **Calendrier : ordre B** (M2 plus court). Avec ENF-0 : 38,25 / 50,5 / 72,25 semaines ; Audrey reçoit sa première version de production vers le 2027-03-01 en probable ; remise de M7 vers le 2027-12-15, clôtures d'usage comprises entre fin décembre 2027 et mi-février 2028 → `jalons.md` (PR #8).
 - 2026-12-10 — Dépôt **public** jusqu'à la fin du développement (confirmé par le fondateur), repassage en privé ensuite. `main` protégée : ni force-push ni suppression, historique linéaire, check « Packs et tokens » requis sur les PR ; admins non bloqués (fusion locale pour garder l'auteur Foyang Studio). Analyse des secrets et protection au push activées.

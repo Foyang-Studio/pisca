@@ -121,7 +121,8 @@ Le prix d'une deuxième ferme est une décision commerciale de M7.
   1. **correctif à numéro supérieur** : le cas normal ;
   2. sinon, **avant de désinstaller**, Pisca exporte la copie d'avant migration par le sélecteur de documents du système (`ACTION_CREATE_DOCUMENT`, aucune permission, Android 7 compris), **chiffrée par un code** saisi à ce moment-là par l'utilisatrice (ADR-014 option D) ; puis désinstallation, installation de l'ancienne version, restauration du fichier (US-41).
 - Une migration ne demande jamais de code : la copie interne n'est pas chiffrée par l'app, comme la base elle-même (ADR-014 option B). Seule la copie exportée l'est.
-- **Non vérifié :** le retour arrière complet, joué une fois sur appareil à la porte de M3.
+- **Version qui plante à l'ouverture.** L'export doit rester possible même si la nouvelle version ne démarre pas. Pisca écrit un marqueur de démarrage dans `noBackupFilesDir` **avant d'ouvrir la base**, et l'efface après la première image affichée. Après **deux démarrages ratés de suite**, Pisca ouvre l'**écran de secours** sans ouvrir la base ni la migrer : il propose d'exporter la copie d'avant migration (chiffrée par un code) et le journal de plantage, et explique la marche à suivre. Cet écran n'utilise que le design system et des ressources, aucun dépôt.
+- **Non vérifié :** le retour arrière complet, y compris par l'écran de secours après un plantage provoqué, joué une fois sur appareil à la porte de M3.
 
 ## Options écartées
 
@@ -134,7 +135,7 @@ Le prix d'une deuxième ferme est une décision commerciale de M7.
 ## Conséquences
 
 - **M1** : `ActiveFarm`, `party` et `party_farm`, la colonne de portée de l'outbox (ADR-009), `source = import` et `importBatchId` dans les colonnes communes (ADR-006), la garde Konsist et le test de comportement sur `farmId` entrent dans le schéma initial. Ils coûtent peu maintenant ; une migration les coûterait beaucoup.
-- `import_batch` et `import_line` sont des tables ajoutées, sans rien à migrer : elles arrivent **en M3** avec l'import.
+- `import_batch` et `import_line` sont des tables ajoutées, sans rien à migrer : elles arrivent **en M4b** avec l'import (ordre B).
 - **M2** (ordre B) : sauvegarde automatique et détection de restauration. La bascule de ferme arrive en M3, la vue consolidée en M5.
 - **M4b** : import CSV, PDF de Pisca, relevés MoMo, pièces justificatives et dossier comptable.
 - Les jalons sont à réestimer (`completude.md` §4).

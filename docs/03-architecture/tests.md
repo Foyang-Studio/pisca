@@ -16,7 +16,7 @@
 | **ViewModels** | `feature:*`, JVM | Turbine, `FixedClock` | Chaque état (chargement, vide, erreur, hors ligne, succès) | Aujourd'hui sans bac, avec trois lots |
 | **Images** | `core:designsystem`, `feature:*`, JVM | Roborazzi (Compose Desktop et Robolectric) | Chaque composant et chaque écran : clair, sombre, 5 palettes, 4 accords, `fontScale` 1,0 et 2,0 | R9 : chaque preview a son test d'image |
 | **UI** | `feature:*`, JVM ou émulateur | Compose UI Test | Parcours critiques | Saisie d'une vente en 4 champs ; recherche « coleurs » |
-| **Instrumentation** | `androidApp`, émulateur (runner du PC) | AndroidX Test | Les cas qu'aucune JVM ne simule | Mort du processus pendant « Nourri » ; action « Nourri » depuis la notification ; restauration de la base |
+| **Instrumentation** | `androidApp`, émulateur ou appareil de référence, lancé à la main (`ci.md` §3 : aucun runner attaché au dépôt public) | AndroidX Test | Les cas qu'aucune JVM ne simule | Mort du processus pendant « Nourri » ; action « Nourri » depuis la notification ; restauration de la base |
 | **Performance** | `androidApp`, appareil | Macrobenchmark | Parcours P1-P9 (`mouvement.md` §6) | Démarrage à froid ; défilement de l'historique |
 
 ## 2. Tests qui ne se négocient pas
@@ -121,7 +121,7 @@ La minification (R8) peut retirer une classe lue par réflexion ou par sérialis
 
   Ce sont les parcours P1 à P9 de `mouvement.md` §6.
 - **Version réduite :** les mêmes parcours se jouent aussi avec « Réduire les animations ». Les images ne doivent pas y être plus lentes.
-- **Exécution :** sur l'appareil de référence, avant chaque porte, par le runner du PC (job `perf` de `ci.md`, manuel). Les résultats sont consignés dans le journal du jalon. Il n'y a pas de seuil automatique en CI, faute d'appareil stable dans le cloud.
+- **Exécution :** sur l'appareil de référence, à la main avant chaque porte de remise (`ci.md` §3 : aucun runner attaché au dépôt public). Les résultats sont consignés dans le journal du jalon. Il n'y a pas de seuil automatique en CI, faute d'appareil stable dans le cloud.
 
 ## 5. Ce qui n'est pas testé automatiquement (et comment on le couvre)
 
