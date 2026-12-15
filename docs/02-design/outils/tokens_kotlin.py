@@ -211,14 +211,33 @@ def typographie(tokens):
     corps += ''.join(f'    val {k}: TypeToken =\n        {type_token(v)}\n' for k, v in s['typescale'].items())
     corps += '}\n\n/** Chiffres, nommés par importance. Tous en chiffres tabulaires. */\ninternal object NumericTokens {\n'
     corps += ''.join(f'    val {k}: TypeToken =\n        {type_token(v)}\n' for k, v in s['numeric'].items() if not k.startswith('$'))
+    poids = sorted({v['weight'] for groupe in ('typescale', 'numeric') for k, v in s[groupe].items() if not k.startswith('$')})
+    corps += '}\n\n/** Les graisses que l\'échelle utilise : une instance de chaque police variable par graisse. */\n'
+    corps += 'internal val fontWeights: List<Int> = listOf(' + ', '.join(str(w) for w in poids) + ')\n'
     ts = s['textScale']
-    corps += '}\n\n/** Taille du texte dans l\'app, multipliée par la taille système. */\ninternal object TextScaleTokens {\n'
+    corps += '\n/** Taille du texte dans l\'app, multipliée par la taille système. */\ninternal object TextScaleTokens {\n'
     corps += f'    const val DEFAULT: Float = {num(ts["default"])}\n'
     corps += f'    const val MAX_COMBINED: Float = {num(ts["maxCombined"])}\n'
     corps += '    val steps: List<Float> = listOf(' + ', '.join(num(v) for v in ts['steps']) + ')\n'
     corps += '}\n'
     imports = ['tech.foyang.pisca.core.designsystem.type.FontRole', 'tech.foyang.pisca.core.designsystem.type.TypeToken']
     return fichier('commonMain', 'TypeTokens', imports, corps)
+
+
+def accords(tokens):
+    tp = tokens['sys']['typePairings']
+    face = lambda nom: 'FontFace.' + ''.join(m[:1].upper() + m[1:] for m in nom.split())
+    corps = '/**\n * Les accords typographiques, dans l\'ordre du sélecteur (identite.md §6.1). Les rôles de l\'échelle\n'
+    corps += ' * ne changent pas ; seules les familles s\'échangent. [num] porte tous les chiffres : il a des chiffres tabulaires.\n */\n'
+    corps += 'public enum class PiscaTypePairing(\n    internal val display: FontFace,\n    internal val text: FontFace,\n    internal val num: FontRole,\n) {\n'
+    for n in tp['order']:
+        a = tp[n]
+        corps += f'    {pascal(n)}(display = {face(a["display"])}, text = {face(a["text"])}, num = FontRole.{pascal(a["num"])}),\n'
+    corps += '    ;\n\n    public companion object {\n'
+    corps += f'        public val Default: PiscaTypePairing = {pascal(tp["default"])}\n'
+    corps += '    }\n}\n'
+    imports = ['tech.foyang.pisca.core.designsystem.type.FontFace', 'tech.foyang.pisca.core.designsystem.type.FontRole']
+    return fichier('commonMain', 'PiscaTypePairing', imports, corps)
 
 
 def valeur_mouvement(k, v):
@@ -328,6 +347,6 @@ def export_kotlin(tokens, shared, pal_ramps, light, dark, template, keys, tones,
     return [
         palettes(tokens), schemas(tokens), domaine(tokens),
         dynamique(tokens, shared, light, dark, template, keys, tones, preview_seed),
-        dimensions(tokens), formes(tokens), typographie(tokens), mouvement(tokens), composants(tokens),
+        dimensions(tokens), formes(tokens), typographie(tokens), accords(tokens), mouvement(tokens), composants(tokens),
         fixtures(pal_ramps, dyn_samples, checks, list(light), domain_names),
     ]

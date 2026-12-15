@@ -54,6 +54,9 @@ internal object NumericTokens {
         TypeToken(font = FontRole.Display, weight = 600, size = 14, line = 20, tracking = 0.2f, tabular = true)
 }
 
+/** Les graisses que l'échelle utilise : une instance de chaque police variable par graisse. */
+internal val fontWeights: List<Int> = listOf(400, 500, 600, 700)
+
 /** Taille du texte dans l'app, multipliée par la taille système. */
 internal object TextScaleTokens {
     const val DEFAULT: Float = 1.0f

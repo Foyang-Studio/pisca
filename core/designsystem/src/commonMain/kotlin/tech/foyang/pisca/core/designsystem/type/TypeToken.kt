@@ -5,7 +5,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** Un style de l'échelle : face, graisse, taille et interligne (sp), interlettrage (sp), chiffres tabulaires. */
+/**
+ * Un style de l'échelle : face, graisse, taille et interligne (sp), interlettrage (sp), chiffres tabulaires.
+ * Un chiffre de la face des titres passe par la face des chiffres de l'accord : Fraunces, par exemple, n'a pas
+ * de chiffres tabulaires, et l'accord Chaleureux écrit donc ses montants en Figtree.
+ */
 internal class TypeToken(
     val font: FontRole,
     val weight: Int,
@@ -16,7 +20,12 @@ internal class TypeToken(
 ) {
     fun toTextStyle(families: PiscaFontFamilies): TextStyle =
         TextStyle(
-            fontFamily = if (font == FontRole.Display) families.display else families.text,
+            fontFamily =
+                when {
+                    font == FontRole.Text -> families.text
+                    tabular -> families.num
+                    else -> families.display
+                },
             fontWeight = FontWeight(weight),
             fontSize = size.sp,
             lineHeight = line.sp,

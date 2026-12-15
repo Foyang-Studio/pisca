@@ -9,9 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
-import org.jetbrains.compose.resources.Font
 import tech.foyang.pisca.core.designsystem.color.PiscaDomainColors
 import tech.foyang.pisca.core.designsystem.color.domainColors
 import tech.foyang.pisca.core.designsystem.color.rememberWallpaperSeed
@@ -19,28 +17,31 @@ import tech.foyang.pisca.core.designsystem.color.resolveColorScheme
 import tech.foyang.pisca.core.designsystem.motion.LocalReducedMotion
 import tech.foyang.pisca.core.designsystem.motion.PiscaMotion
 import tech.foyang.pisca.core.designsystem.motion.rememberSystemReducedMotion
-import tech.foyang.pisca.core.designsystem.resources.Res
-import tech.foyang.pisca.core.designsystem.resources.sora
 import tech.foyang.pisca.core.designsystem.shape.piscaShapes
 import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
+import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
 import tech.foyang.pisca.core.designsystem.tokens.TextScaleTokens
 import tech.foyang.pisca.core.designsystem.tokens.domainLight
-import tech.foyang.pisca.core.designsystem.type.PiscaFontFamilies
 import tech.foyang.pisca.core.designsystem.type.PiscaNumericStyles
 import tech.foyang.pisca.core.designsystem.type.piscaNumericStyles
 import tech.foyang.pisca.core.designsystem.type.piscaTypography
+import tech.foyang.pisca.core.designsystem.type.rememberFontFamilies
+import kotlin.math.min
 
 /**
- * Le thème de Pisca : palette (dont la Dynamique), mode, taille du texte et mouvement.
+ * Le thème de Pisca : palette (dont la Dynamique), accord typographique, mode, taille du texte et mouvement.
  *
  * @param palette choisie par appareil (Paramètres → Apparence) ; la Dynamique retombe sur la
  *   palette par défaut quand la plateforme ne donne pas de couleurs de fond d'écran.
- * @param textScale taille du texte de l'app, multipliée par la taille système, bornée aux pas des tokens.
+ * @param typePairing choisi par appareil, comme la palette : il échange les familles, jamais l'échelle.
+ * @param textScale taille du texte de l'app, bornée aux pas des tokens, multipliée par la taille système ;
+ *   le produit est plafonné à 200 % (tokens.md §6.2).
  * @param reducedMotion interrupteur de l'app ; le réglage système produit le même effet.
  */
 @Composable
 public fun PiscaTheme(
     palette: PiscaPalette = PiscaPalette.Default,
+    typePairing: PiscaTypePairing = PiscaTypePairing.Default,
     darkTheme: Boolean = isSystemInDarkTheme(),
     textScale: Float = TextScaleTokens.DEFAULT,
     reducedMotion: Boolean = false,
@@ -48,6 +49,7 @@ public fun PiscaTheme(
 ) {
     ConfiguredPiscaTheme(
         palette = palette,
+        typePairing = typePairing,
         darkTheme = darkTheme,
         textScale = textScale,
         reducedMotion = reducedMotion || rememberSystemReducedMotion(),
@@ -60,6 +62,7 @@ public fun PiscaTheme(
 @Composable
 internal fun ConfiguredPiscaTheme(
     palette: PiscaPalette,
+    typePairing: PiscaTypePairing,
     darkTheme: Boolean,
     textScale: Float,
     reducedMotion: Boolean,
@@ -67,16 +70,14 @@ internal fun ConfiguredPiscaTheme(
     content: @Composable () -> Unit,
 ) {
     val colorScheme = remember(palette, darkTheme, dynamicSeed) { resolveColorScheme(palette, darkTheme, dynamicSeed) }
-    // Accord « Pisca » : Sora pour les titres et les chiffres. Le texte courant attend Figtree
-    // (accords typographiques, étape 5 de M1a) ; d'ici là, la police du système.
-    val families = PiscaFontFamilies(display = FontFamily(Font(Res.font.sora)), text = FontFamily.Default)
+    val families = rememberFontFamilies(typePairing)
     val motion = remember(reducedMotion) { PiscaMotion(reduced = reducedMotion) }
     val density = LocalDensity.current
     val scale = textScale.coerceIn(TextScaleTokens.steps.first(), TextScaleTokens.steps.last())
     CompositionLocalProvider(
-        LocalDensity provides Density(density.density, density.fontScale * scale),
+        LocalDensity provides Density(density.density, min(density.fontScale * scale, TextScaleTokens.MAX_COMBINED)),
         LocalPiscaDomainColors provides domainColors(darkTheme),
-        LocalPiscaNumericStyles provides piscaNumericStyles(families),
+        LocalPiscaNumericStyles provides remember(families) { piscaNumericStyles(families) },
         LocalPiscaMotion provides motion,
         LocalReducedMotion provides reducedMotion,
     ) {
@@ -84,7 +85,7 @@ internal fun ConfiguredPiscaTheme(
             colorScheme = colorScheme,
             motionScheme = motion.motionScheme,
             shapes = piscaShapes(),
-            typography = piscaTypography(families),
+            typography = remember(families) { piscaTypography(families) },
             content = content,
         )
     }

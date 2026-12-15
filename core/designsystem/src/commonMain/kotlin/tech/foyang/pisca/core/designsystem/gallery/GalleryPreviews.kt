@@ -6,6 +6,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import tech.foyang.pisca.core.designsystem.ConfiguredPiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.DynamicColorTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
+import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
 import tech.foyang.pisca.core.designsystem.tokens.TextScaleTokens
 
 @Preview
@@ -31,6 +32,7 @@ private fun GalleryIn(
 ) {
     ConfiguredPiscaTheme(
         palette = palette,
+        typePairing = PiscaTypePairing.Default,
         darkTheme = dark,
         textScale = TextScaleTokens.DEFAULT,
         reducedMotion = false,

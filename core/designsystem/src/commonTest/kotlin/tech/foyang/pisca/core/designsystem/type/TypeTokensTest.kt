@@ -1,13 +1,14 @@
 package tech.foyang.pisca.core.designsystem.type
 
 import androidx.compose.ui.text.font.FontFamily
+import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
 import tech.foyang.pisca.core.designsystem.tokens.TextScaleTokens
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class TypeTokensTest {
-    private val families = PiscaFontFamilies(display = FontFamily.Serif, text = FontFamily.SansSerif)
+    private val families = PiscaFontFamilies(display = FontFamily.Serif, text = FontFamily.SansSerif, num = FontFamily.Monospace)
 
     @Test
     fun `tous les styles de chiffres sont en chiffres tabulaires`() {
@@ -22,6 +23,21 @@ class TypeTokensTest {
         val t = piscaTypography(families)
         assertEquals(FontFamily.Serif, t.headlineMedium.fontFamily)
         assertEquals(FontFamily.SansSerif, t.bodyLarge.fontFamily)
+    }
+
+    @Test
+    fun `un chiffre de la face des titres passe par la face des chiffres, un chiffre du texte reste au texte`() {
+        val n = piscaNumericStyles(families)
+        assertEquals(FontFamily.Monospace, n.moneyHero.fontFamily)
+        assertEquals(FontFamily.Monospace, n.clock.fontFamily)
+        assertEquals(FontFamily.SansSerif, n.moneySmall.fontFamily)
+    }
+
+    @Test
+    fun `chaque accord donne ses chiffres à une de ses deux faces, et Chaleureux à Figtree`() {
+        assertEquals(PiscaTypePairing.Pisca, PiscaTypePairing.Default)
+        assertEquals(FontRole.Text, PiscaTypePairing.Chaleureux.num)
+        assertEquals(FontFace.Figtree, PiscaTypePairing.Chaleureux.text)
     }
 
     @Test
