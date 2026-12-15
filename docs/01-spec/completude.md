@@ -6,7 +6,7 @@
 - **Méthode** : on confronte le PRD (sur `main`, après le lot 3b) à ce qu'une exploitation piscicole doit gérer de bout en bout : produire, acheter, vendre, payer les gens, entretenir le matériel, financer, déclarer, anticiper, transmettre ses données. Chaque manque reçoit une proposition, un jalon et un niveau de priorité.
 
 Statuts :
-- **DÉCIDÉ** : tranché par le fondateur le 2026-12-15 et inscrit au PRD (section E11 à E14).
+- **DÉCIDÉ** : tranché par le fondateur le 2026-12-15 et inscrit au PRD (sections E11 à E13).
 - **PROPOSÉ** : recommandation de la Coordination, à valider par le fondateur.
 
 ## 1. Décisions du 2026-12-15 (inscrites au PRD)
@@ -47,4 +47,8 @@ Statuts :
 
 ## 4. Effet sur le calendrier
 
-Les décisions D1 à D5 et les propositions Must (P1, P2, P3, P6, P10) ajoutent du travail à M2-M5. Le calendrier de `jalons.md` (12,5 semaines) était déjà jugé court par Dev (environ 26 semaines, [DEC]). La Coordination propose de **réestimer les jalons une fois cette liste validée**, et de garder intact le jalon M2, qui met l'app entre les mains d'Audrey : D1 (multi-fermes complet) et D4 y entrent, le reste se répartit de M3 à M5.
+**M2 ne reste pas intact.** Il reçoit D1 (plusieurs fermes, complet), D4 (sauvegarde automatique et détection de restauration), les tests d'isolation entre fermes et, si le fondateur la valide, P10 (verrouillage). M1 grossit aussi : `ActiveFarm`, `party` et `party_farm`, garde et test d'isolation, colonne de portée de l'outbox.
+
+L'estimation de Dev (environ 26 semaines pour M1 à M7, contre 12,5 dans le brief) ne comptait **aucun** de ces ajouts : E11, E12, E13, US-43, US-44 et les Must proposés ici. Le total dépasse donc 26 semaines, sans chiffre fiable à ce jour (avis de la Revue, PR #7).
+
+**Décision de méthode :** le calendrier est réestimé **avant de démarrer M2**, jalon par jalon, par Dev, relu par la Revue, puis soumis au fondateur. `jalons.md` porte d'ici là un avertissement en tête. L'objectif reste qu'Audrey utilise l'app sur sa ferme dès la fin de M2 : si M2 devient trop lourd, la vue consolidée (US-101) est la première candidate à glisser en M3, sur décision du fondateur.

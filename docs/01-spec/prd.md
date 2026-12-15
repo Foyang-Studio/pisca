@@ -43,9 +43,9 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 | M. Équipe et données | **Plusieurs fermes** avec vue consolidée (M2), sauvegarde, **sauvegarde automatique Android** (M2), restauration, export CSV, **import CSV et PDF connus** (M3-M4), journal de plantage local | Synchronisation, rôles, mode nourrisseur, journal d'audit visible, web | — |
 | N. Rapports | Journal des recettes et des dépenses (aide à la comptabilité OHADA exigée de tout contribuable IGS), **dossier comptable par période (SYSCOHADA)**, exports | Dossier de crédit en PDF | — |
 | Innovations (`innovations.md`) | I1 Nourri depuis la notification, I2 raccourcis (M2) ; I6 SMS MoMo (M3) ; I8 « et si » sur le jumeau (M4) ; I3 widget, I9 bilan partageable, I10 ration qui apprend (M5) | I4 affiche et I5 QR du reçu (Should M3 ; vérification en ligne du QR en M6), I7 photo d'étiquette (M4), I11 palette de commandes et I13 mode marché (M3), I12 vocal (exploration), I14 comparaison | Pesée et comptage par photo, conseiller en langage naturel |
-| Q. Risques | **Module Risques** (M5) : carte des risques par ferme chiffrée en F, signaux, parades, tests de résistance de la trésorerie | Partage du plan de risques | Assurance |
 | O. Aide et recherche | Recherche unique (fonctions, réglages, données, articles d'aide), aide contextuelle sur chaque écran, rubrique d'aide complète et hors ligne, tenue à jour à chaque jalon | Aide en anglais | Assistant conversationnel |
 | P. Première impression | Splash animé signé (éditeur, version, nom de la ferme), rubrique Apparence (5 palettes dont 1 dynamique, accords typographiques, taille du texte), mouvement sur toute l'app | **Onboarding de découverte** (M7, quand toutes les fonctions sont établies) | — |
+| Q. Risques | **Module Risques** (M5) : carte des risques par ferme chiffrée en F, signaux, parades, tests de résistance de la trésorerie | Partage du plan de risques | Assurance |
 | Abonnement | Licence pilote d'Audrey (palier Ferme, sans limite) | Paliers, **essai de 30 jours par code**, codes d'activation payés en mobile money, paywall | Paiement in-app par le store |
 
 **Écart assumé avec la carte de 05 :** le score de la ferme est classé V=1+ par 05, mais le jalon M5 du brief le cite. Il est donc **Should en M5**. S'il manque de temps, il passe en M7 sans retarder la clôture de M5.
@@ -222,11 +222,11 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-43.4 : la page de garde du PDF reprend `accounting.claimPolicy` : le dossier **aide** la tenue de la comptabilité OHADA, il ne la constitue pas.
 
 **US-44** (M2) — En tant qu'éleveuse, je retrouve toute ma ferme sur un nouveau téléphone, même si l'ancien est perdu ou volé.
-- CA-44.1 : sur Android, la **sauvegarde automatique du système** (compte Google, chiffrée de bout en bout quand l'écran est verrouillé par un code) inclut la base de Pisca. Réinstallé avec le même compte Google, Pisca retrouve toutes les données sans aucune action.
-- CA-44.2 : l'app affiche la date de la dernière sauvegarde automatique connue et l'explique dans l'aide. Si la sauvegarde du système est désactivée, ou si les données dépassent la limite du système (25 Mo), une carte invite à utiliser le fichier de sauvegarde (US-40).
-- CA-44.3 : l'app reconnaît qu'elle a été restaurée sur un autre appareil (ADR-015 §4) : nouvelle série de reçus, sauf si l'ancien téléphone est déclaré perdu ou remis à zéro (ADR-010 §3) ; aucun numéro en double ; la licence, liée à la ferme, reste active (ADR-011).
-- CA-44.5 : à 80 % du quota de la sauvegarde du système (25 Mo), une carte invite au fichier de sauvegarde, car Android cesse alors de sauvegarder sans prévenir.
-- CA-44.4 : sur desktop, le fichier de sauvegarde (US-40) reste le moyen de transfert. Le compte en ligne arrive en M6 (US-81).
+- CA-44.1 : sur Android, Pisca s'inscrit à la **sauvegarde automatique du système** (compte Google ; chiffrée de bout en bout à partir d'Android 9 quand l'écran est verrouillé par un code). Elle couvre la base et les réglages, pas les pièces justificatives (ADR-015 §4). Si le nouveau téléphone restaure le compte Google pendant sa mise en route, Pisca retrouve ses données en s'installant, sans autre action.
+- CA-44.2 : l'aide dit honnêtement les limites : la sauvegarde ne part qu'en **Wi-Fi** (sauf réglage du téléphone), au plus une fois par jour ; un téléphone déjà configuré sans restauration ne retrouve rien ; les pièces justificatives n'y sont pas. Le fichier de sauvegarde (US-40) reste le filet principal.
+- CA-44.3 : l'app reconnaît qu'elle a été restaurée sur un autre appareil (ADR-015 §4) : nouvel identifiant d'appareil, nouvelle série de reçus sauf si l'ancien téléphone est déclaré perdu ou remis à zéro (ADR-010 §3) ; aucun numéro en double ; la licence, liée à la ferme, reste active (ADR-011). Si l'ancien téléphone reste utilisable, l'écran prévient que deux copies divergeraient.
+- CA-44.4 : l'app affiche la date de la **dernière sauvegarde automatique commencée** (rappel du système). Si aucune n'a commencé depuis 7 jours, ou si le système signale le dépassement du quota de 25 Mo, une carte invite au fichier de sauvegarde.
+- CA-44.5 : sur desktop, le fichier de sauvegarde (US-40) reste le moyen de transfert. Le compte en ligne arrive en M6 (US-81).
 
 ### E6 — Ventes, reçus, crédit (M3)
 
@@ -351,7 +351,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 
 **US-100** — En tant qu'exploitante de plusieurs fermes, je les gère toutes dans Pisca et je passe de l'une à l'autre en un geste.
 - CA-100.1 : création de fermes sans limite technique ; chacune a son nom (affiché sur le splash quand elle est active, US-00), son pays et donc sa devise et sa fiscalité, ses bacs, ses caisses, ses clients, ses fournisseurs et sa série de reçus. L'abonnement peut limiter le nombre de fermes (paliers, M7).
-- CA-100.2 : un sélecteur de ferme toujours accessible (en-tête ; Ctrl+K sur grand écran) ; la ferme active se reconnaît partout (nom et couleur d'accent facultative).
+- CA-100.2 : un sélecteur de ferme toujours accessible (en-tête ; sur grand écran, par la recherche unique, Ctrl+K, CA-04.1, qui propose « Aller à la ferme … ») ; la ferme active se reconnaît partout (nom et couleur d'accent facultative).
 - CA-100.3 : **isolation stricte** : aucune donnée d'une ferme n'apparaît dans une autre, sauf dans la vue consolidée. Tests automatiques sur chaque requête (déjà exigé par CA-81.2, avancé en M2).
 - CA-100.4 : un client ou un fournisseur peut être partagé entre fermes (même personne, comptes séparés par ferme).
 
@@ -367,7 +367,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-110.2 : un fichier qui mélange plusieurs types est accepté : une colonne « type » (ou une règle de l'assistant) répartit les lignes.
 - CA-110.3 : **aperçu avant tout enregistrement** : lignes valides, lignes en erreur avec la raison, **doublons probables** (même date, même montant, même référence, ou déjà importés) écartés par défaut.
 - CA-110.4 : séparateurs, encodages (UTF-8, Windows-1252), formats de date et de nombre français et anglais reconnus.
-- CA-110.5 : un import est un **lot d'import** : il s'annule d'un bloc par des événements inverses (§5), et chaque écriture garde `source = import` et le nom du fichier.
+- CA-110.5 : un import est un **lot d'import** : il s'annule d'un bloc par des événements inverses (ADR-015 §2), et chaque écriture garde `source = import` et le nom du fichier. L'aperçu de l'annulation signale ce qui ne s'annule pas seul : reçu émis (avoir), paiement saisi depuis, client créé par l'import et déjà cité.
 
 **US-111** (M3-M4) — En tant qu'éleveuse, j'importe des PDF dont Pisca connaît le modèle.
 - CA-111.1 (M3) : un PDF produit par Pisca (rapport, dossier comptable, reçus) porte ses données en pièce jointe lisible par machine ; le réimporter ne perd rien.
@@ -398,6 +398,11 @@ Voir `completude.md` §2 : fournisseurs et dettes fournisseurs, personnel et pai
 | Mort du processus pendant « Nourri » | Soit l'événement est écrit, soit il ne l'est pas. Jamais de stock décrémenté sans repas |
 | Deux lots partagent un même produit d'aliment | Le stock est commun ; la consommation est attribuée par lot |
 | Stock d'aliment négatif (repas saisi sans achat enregistré) | Autorisé, mais affiché en rouge avec la carte « enregistre ton achat d'aliment » ; jamais bloquant pour « Nourri » |
+| Deux fermes de devises différentes dans la vue consolidée | Un total par devise, jamais additionnés ni convertis |
+| Bascule de ferme pendant une saisie en cours | Le brouillon reste attaché à sa ferme d'origine et est proposé au retour ; rien n'est écrit dans l'autre ferme |
+| Import d'un fichier déjà importé | Toutes les lignes signalées en doublons probables et écartées par défaut |
+| Montant ambigu dans un CSV (« 1.500 ») | Question posée une fois pour le fichier ; jamais de conversion par nombre à virgule flottante |
+| Restauration automatique alors que l'ancien téléphone vit encore | Nouvel identifiant d'appareil et nouvelle série de reçus ; avertissement sur les deux copies qui divergent |
 | Vente supérieure à l'effectif estimé | Autorisée ; l'estimation est recalée et la fourchette élargie ; carte « compte ton bac » |
 | Client supprimé avec des reçus | Suppression logique ; les reçus gardent son nom tel qu'il était à l'émission |
 | Numéro de reçu en cas de restauration d'une vieille sauvegarde | Le compteur reprend au plus grand numéro connu ; jamais de doublon. Le risque de trou entre deux appareils est traité en M6 |

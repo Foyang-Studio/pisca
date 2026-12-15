@@ -13,14 +13,14 @@ La synchronisation n'arrive qu'en M6, mais **deux choix ne se rattrapent pas** s
 ## Décision
 
 ### 1. Dès M1 : l'outbox
-- **Table `outbox`** : `opId` (UUIDv7), `entityType`, `entityId`, `kind` (`insert-event` ou `upsert-entity`), `payload` (JSON, schéma versionné), `occurredAt`, `attempts`, `lastError`, `sentAt`.
+- **Table `outbox`** : `opId` (UUIDv7), `scope` (`farm:<farmId>`, ou `account` pour `party` ; ADR-015 §1), `entityType`, `entityId`, `kind` (`insert-event` ou `upsert-entity`), `payload` (JSON, schéma versionné), `occurredAt`, `attempts`, `lastError`, `sentAt`.
 - **Écriture :** chaque cas d'usage qui écrit ajoute sa ligne d'outbox **dans la même transaction Room** (ADR-006). Un test d'instrumentation tue le processus au milieu, puis vérifie qu'on a tout ou rien.
 - **Avant M6 :** l'outbox se remplit et n'est jamais vidée. Sa taille est surveillée : à 10 000 événements par lot (ENF-3.3), cela fait environ 3 Mo, ce qui est acceptable. Une purge des lignes de plus de 90 jours est possible tant qu'aucun serveur n'est configuré. Elle est décidée en M2 sur mesure.
 
 ### 2. En M6 : `SyncEngine`
 - **Interface dans `core:domain`** : `push()`, `pull(since)`, `status: Flow<SyncStatus>`. L'implémentation est dans `core:data`, avec un client Ktor.
 - **Envoi :** par lots de 200, en ordre d'`opId`. Le serveur est **idempotent par `opId`**, et une opération reçue deux fois n'a qu'un effet.
-- **Réception :** curseur par ferme ; les événements reçus sont rejoués par les mêmes cas d'usage, avec `source = sync`.
+- **Réception :** un curseur par ferme où l'on a un rôle, plus un curseur pour le compte (`party`, filtré côté serveur par `party_farm`, ADR-015 §1) ; les événements reçus sont rejoués par les mêmes cas d'usage, avec `source = sync`.
 - **Conflits :**
   - **les événements ne sont jamais en conflit** : ils s'ajoutent ;
   - pour les entités modifiables, **la dernière écriture gagne, champ par champ**. Chaque champ porte son horloge hybride (HLC : instant et compteur) ;
