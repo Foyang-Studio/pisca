@@ -190,12 +190,35 @@ Lot 1b, US-01b. Tête de l'écran Paramètres (`identite.md` §6.3).
 
 ---
 
+## 13. Graphiques (`core:charts`)
+
+Ajouté le 2026-12-15 (décision du fondateur). Un graphique ne sert que si **l'évolution dans le temps est le message** ; sinon, une phrase et un chiffre suffisent (la jauge de coût, §6, reste « sans graphique à lire »). Bibliothèque : Vico `compose-m3` (ADR-001), enveloppée par `core:charts`, seul module à la connaître.
+
+| Graphique | Où | Jalon | Ce qu'il montre |
+|---|---|---|---|
+| `GrowthChart` | Fiche bac | M2 | Courbe prévue (terrain ou optimale) avec sa **bande de fourchette** (`water.band`), pesées réelles en points, écart en % (CA-12.4), marque « hors table » au-delà de 2 kg, pesée incohérente signalée |
+| `FeedStockChart` | Aliment | M4 | Stock par granulé et jours d'autonomie, consommation prévue sur la courbe (CA-60.1) |
+| `CashflowChart` | Argent | M4 | Trésorerie sur 12 mois : barres entrées et sorties, ligne du solde, mois négatifs marqués (icône + mot), échéances de prêt et de tontine |
+| `StressTestChart` | Risques | M5 | Trésorerie de base contre trésorerie sous choc (« aliment +20 % »), écart en F |
+| `FarmsChart` | Toutes mes fermes | M5 | Comparaison des fermes : biomasse, valeur sur pied, résultat ; une série par ferme, jamais de devise mélangée (ADR-015 §1) |
+
+Règles communes :
+- **Données :** le graphique reçoit des séries déjà calculées (`core:domain`) ; il ne calcule rien (R5). Montants en `Long` avec leur devise (R1) ; axe en F, formaté par `core:ui`.
+- **Tokens :** couleurs, épaisseurs, rayons et durées viennent des tokens (R4), par un thème Vico unique dans `core:charts`. Chiffres tabulaires sur les axes et les étiquettes.
+- **Lecture :** une phrase-titre dit la conclusion (« Ton lot grossit 8 % moins vite que prévu ») ; le graphique la montre. Au toucher, un repère affiche la valeur exacte du point.
+- **Accessibilité :** chaque graphique a un **résumé TalkBack** (tendance, minimum, maximum, dernier point) et un bouton **« Voir en tableau »** qui affiche les mêmes données en liste. La couleur ne porte jamais seule une série : motif, marque ou libellé direct (ENF-5.6). Contraste des traits ≥ 3:1.
+- **200 % :** les étiquettes d'axe passent en clairsemé, jamais tronquées ; le tableau reste la voie complète.
+- **Mouvement :** apparition par tracé progressif (`PiscaMotion`, `defaultEffects`), désactivée par la réduction des animations.
+- **États :** aucune donnée (« Pèse 10 poissons pour voir ta courbe »), un seul point, données partielles ; chacun a sa preview.
+- **Tests :** previews et test d'image par graphique et par état (R9), en clair et en sombre ; test des formateurs d'axe ; test du résumé TalkBack.
+
 ## Non vérifié à ce stade
 
 - Disponibilité dans Material3 1.5.0 (Compose Multiplatform 1.13) de `FloatingToolbar`, `FloatingActionButtonMenu`, `ButtonGroup` et `MaterialShapes` : **à vérifier au spike M1**. S'il en manque, ils s'écrivent dans `core:designsystem` d'après cette spécification.
 - Lecture en toutes lettres des montants par TalkBack en français : dépend du moteur de synthèse ; un `contentDescription` explicite est prévu, son rendu sur un téléphone d'Audrey n'est pas testé.
 - Cibles de 56 dp avec des mains mouillées : à observer chez Audrey (M2).
 - `PaletteSwatch` : la Dynamique n'est vue qu'en **aperçu simulé** (fond d'écran d'exemple `#6E5A8A`). La lecture des rampes `system_accent1` et `system_neutral1`, puis leur régénération en Kotlin, sont à éprouver sur un vrai Android 12+ en M1. Le fondu global au changement de palette n'est pas mesuré sur un téléphone d'entrée de gamme.
+- Graphiques (§13) : aucune maquette encore ; Vico 3.4.0 n'a pas été compilé avec CMP 1.13 et Kotlin 2.5.0 ; le résumé TalkBack et la vue en tableau ne sont pas joués. À éprouver en M2 avec `GrowthChart`.
 - La navigation au clavier par flèches dans le groupe de pastilles n'est pas encore jouée dans les maquettes HTML (seulement Tab, puis Entrée).
 - Recherche unique (§9) : le classement et la tolérance aux fautes sont joués dans la maquette sur un index d'une cinquantaine d'entrées. Leur coût sur un vrai index Room (plusieurs milliers de ventes) n'est pas mesuré ; une table FTS4 est l'hypothèse à éprouver en M1.
 - Aide (§11) : les onze articles de la maquette sont des exemples, ni relus par Audrey ni traduits.
