@@ -93,6 +93,8 @@ S'y ajoutent :
 
 **Preuve qu'elle mord (M3) :** retirer une colonne dans une migration, constater l'échec sur le schéma de M2, puis la remettre.
 
+- **Écran de secours (ADR-015 §5), à partir de M3 :** deux ouvertures ratées provoquées → écran de secours, base non ouverte ; un réveil sans écran (rappel, « Nourri » depuis la notification) ne compte pas ; « Réessayer » et une nouvelle version remettent le compteur à zéro ; l'export rend la copie d'avant migration, ou la base courante sans migration.
+
 ### 2.6 Parcours de remise sur build minifié (ENF-0.4)
 
 La minification (R8) peut retirer une classe lue par réflexion ou par sérialisation ; le défaut n'apparaît qu'à l'exécution, et jamais sur le build de débogage.
