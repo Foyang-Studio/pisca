@@ -12,7 +12,7 @@
 | 2. Gardes R2, R4, R9 | `konsist/.../DesignSystemRulesTest.kt`. R2 : `Text("…")` en dur. R4 : couleur, dimension, durée littérales. R9 : chaque `@Preview` a son test d'image | Violations volontaires, §3 |
 | 3. Tokens Kotlin | `docs/02-design/outils/tokens_kotlin.py`, appelé par `tokens.py`. Il écrit `core/designsystem/.../tokens/` (10 fichiers) et des données de parité en `commonTest`. Le job « Packs et tokens » compare aussi ces fichiers | `git diff` vide après `tokens.py` ; Spotless et detekt sans remarque sur le code généré |
 | 4. Palettes | 4 palettes statiques et la Dynamique, en clair et en sombre. Le générateur OKLCH est porté en Kotlin (`color/Oklch.kt`, `TonalRamps.kt`, `DynamicColorScheme.kt`). Couleur source sur Android 12+ : `system_accent1_600`. Retour à Eau profonde sans couleur source | `ColorParityTest` : 6 couleurs sources × 2 modes, rôle par rôle, **égalité exacte** avec `tokens.py`. Balayage 24 teintes × 2 chromas × 2 modes, toutes les paires de contraste de `tokens.py` tenues |
-| 5. Typographie | Quatre accords (`PiscaTypePairing` : Pisca, Lisible, Net, Chaleureux), générés depuis `sys.typePairings`. Six polices réduites par `docs/02-design/outils/polices.py` (fontTools). Les chiffres passent par la face `num` de l'accord ; plafond de 200 % appliqué à la taille combinée | `EmbeddedFontsTest` lit la table GSUB des fichiers embarqués (« tnum »), la licence de chaque police et le poids total ; `TypeTokensTest` (5 tests) ; 8 images (4 accords à 100 % et à 200 %) |
+| 5. Typographie | Quatre accords (`PiscaTypePairing` : Pisca, Lisible, Net, Chaleureux), générés depuis `sys.typePairings`. Six polices réduites par `docs/02-design/outils/polices.py` (fontTools). Les chiffres passent par la face `num` de l'accord ; plafond de 200 % appliqué à la taille combinée, sans remplacer la densité de la plateforme | `EmbeddedFontsTest` lit la table GSUB des fichiers embarqués (« tnum »), la licence de chaque police et le poids total ; `TypeTokensTest` (5 tests) ; `ThemeTextScaleTest` (3 tests) ; 8 images (4 accords à 100 % et à 200 %) |
 | 6. Mouvement | `PiscaMotion` : ressorts expressifs, ressorts standard en mouvement réduit, fondus inchangés, ambiance coupée, montée nulle, haptique conservée. `LocalReducedMotion`. Réglage système lu sur Android (échelle d'animation à 0) et sur le web (`prefers-reduced-motion`). Le `MotionScheme` de Material suit les mêmes ressorts | `PiscaMotionTest` (5 tests) |
 | 7. Galerie | `gallery/DesignSystemGallery.kt` : rôles, escalier des surfaces, domaine, eau, chiffres tabulaires. Deux previews (clair, sombre) paramétrées par palette, et 10 tests d'image | `GalleryScreenshotTest` |
 | Thème | `PiscaTheme(palette, darkTheme, textScale, reducedMotion)` ; `PiscaTheme.domain`, `.numeric`, `.motion`. Taille du texte : multipliée par la taille système, bornée aux pas des tokens | Compilé sur Android, JVM et web |
@@ -35,8 +35,18 @@ APK `release` universel : 6 170 144 octets avec les six polices (5 931 160 avant
   Le graphe de `modules.md` se remplit donc lot par lot. **Accordé par la coordination le 2026-12-15** : `core:testing` en M1b, `core:ui` en M1c, chacun avec son premier consommateur.
 - **Gardes en Konsist, et non en Lint ou detekt.** detekt reste non bloquant (ADR-001 §3.3). Une règle Lint ne verrait que la variante Android et demanderait `lint-api`, absent de l'ADR-001. Konsist lit toutes les sources et casse `check`. `tests.md` §2.4 est mis à jour en ce sens.
 - **Téléchargements.** Accord du fondateur relayé par la coordination le 2026-12-15 (« Oui, les deux »), puis confirmé directement : artefact `images-de-reference`, six polices, fontTools. Chaque téléchargement dans un dossier vide hors du dépôt ; scripts lancés avec `python -I`.
-- **Typographie : Inter réduite autrement que prévu.** `identite.md` §6.1 prévoyait, si Inter dépassait 300 Ko après sous-ensemble, des instances statiques 400 et 600. Mesuré : 369 Ko avec ses deux axes. Deux instances statiques auraient pesé 277 Ko et perdu les graisses 500 et 700 de l'échelle. Retenu : axe de taille optique figé (14, sa valeur par défaut), axe de graisse gardé de 400 à 700 : **219 Ko**, toutes les graisses. Le même traitement s'applique aux six familles (graisse réduite à l'intervalle des graisses de `tokens.json`) ; Fraunces a sa taille optique figée à 36, celle des titres, et SOFT et WONK à leur valeur par défaut.
+- **Typographie : Inter réduite autrement que prévu.** `identite.md` §6.1 prévoyait, si Inter dépassait 300 Ko après sous-ensemble, des instances statiques 400 et 600. Mesuré : 369 Ko avec ses deux axes. Deux instances statiques auraient pesé 277 Ko et perdu les graisses 500 et 700 de l'échelle. Retenu : axe de taille optique figé (14, sa valeur par défaut), axe de graisse gardé de 400 à 700 : **219 Ko**, toutes les graisses. Le même traitement s'applique aux six familles (graisse réduite à l'intervalle des graisses de `tokens.json`) ; Fraunces a sa taille optique figée à 36, celle des titres, et SOFT et WONK à leur valeur par défaut, lue dans la table `fvar` de Fraunces 1.000 : SOFT 0 (de 0 à 100) et WONK 1 (de 0 à 1). `polices.py` les écrit explicitement, `'SOFT': 0, 'WONK': 1`.
 - **Images de référence.** 18 images (10 de la galerie, 8 de la typographie), enregistrées sous Ubuntu par `roborazzi-record` (run 49595913788, sur le commit 19cb5bc), téléchargées, relues une à une, puis versionnées. L'ancienne image `theme.png` du spike est retirée : la galerie la remplace. Sous Windows, `verifyRoborazziJvm` échoue comme prévu (`ci.md` §2) : de 0,7 à 1,8 % de pixels différents, tous sur le texte, et 2 à 4 px de hauteur en plus sur les images typographiques (métriques du texte, polices de repli des lettres camerounaises). La comparaison qui fait foi est celle de la CI, sous Ubuntu.
+- **Taille du texte : plafond éprouvé, densité de la plateforme gardée (revue de la PR #12, B1 et C2).** Le thème remplaçait la densité par `Density(density, fontScale × taille de l'app)`. Deux défauts :
+  - Le plafond de 200 % n'avait aucun test qui morde (B1). Les images « 200 » fixent la taille système à 2,0 et celle de l'app à 1,0 : le produit vaut 2,0, plafond ou pas.
+  - Une densité construite à la main perd la conversion non linéaire d'Android 14 (C2). À 200 %, un titre de 48 sp serait passé à 96 sp au lieu de grossir moins que le texte courant.
+
+  Correction : le thème ne touche plus la densité. La taille de l'app multiplie les tailles des styles (`appTextScale`, bornée pour que le produit avec la taille système reste sous 200 %), et la taille système s'applique ensuite par la densité de la plateforme, avec sa courbe. `ThemeTextScaleTest` (3 tests) :
+  - taille système 2,0 × app 1,3 : le texte courant sort à 200 %, pas à 260 % ;
+  - sous le plafond, le produit s'applique ;
+  - une densité non linéaire fournie au thème est celle que lisent les composables, et un titre suit sa courbe.
+
+  Épreuve : `min` retiré, le premier test casse ; densité reconstruite à la main, le troisième casse.
 - **Générateur et fins de ligne.** Les fichiers Kotlin générés prennent la fin de ligne du système, comme les autres sorties de `tokens.py` : Spotless l'exige sous Windows, et Git normalise en LF.
 
 ### Les polices embarquées
@@ -55,7 +65,15 @@ Sources : dépôt `github.com/google/fonts`, commit `99c71a05dd6b9e1224bd42d3ece
 
 Budget de `identite.md` §6.1 : 700 Ko visés, Net retiré au-delà de 1 Mo. **Mesuré : 595 Ko, les quatre accords restent.** Le test `EmbeddedFontsTest` casse la build au-delà de 1 000 000 octets.
 
-Caractères gardés : ASCII, Latin-1, Latin étendu A, Ɛ ɛ Ɔ ɔ Ə ə, diacritiques combinants (tons), espaces fines, tirets, guillemets, symboles monétaires, ≈ ≤ ≥ −. Toutes les fonctions OpenType sont gardées, le hinting est retiré.
+Caractères **demandés** au sous-ensemble : ASCII, Latin-1, Latin étendu A, Ɛ ɛ Ɔ ɔ Ə ə, diacritiques combinants (tons), espaces fines, tirets, guillemets, symboles monétaires, ≈ ≤ ≥ −. Une police ne garde que ceux qu'elle dessine ; les autres viennent de la police du système. Toutes les fonctions OpenType sont gardées, le hinting est retiré.
+
+Ce qui manque, lu dans les fichiers embarqués :
+
+- **L'espace fine insécable U+202F**, que le formateur français met entre les milliers : seule Inter l'a. Dans les cinq autres polices, elle vient de la police du système ; sa largeur peut différer de celle des chiffres voisins.
+- **« ≈ »** : absent de Sora et de Figtree.
+- **Les diacritiques combinants des tons** (grave, aigu, circonflexe, caron, macron) : absents de Manrope. Un ton écrit en Net sur un titre vient de la police du système.
+
+`polices.py` imprime ce tableau à chaque passage, avec l'empreinte de chaque fichier (voir plus bas).
 
 Épreuve des tests de polices (violation, puis retrait) :
 
@@ -81,6 +99,32 @@ Chaque ligne a été ajoutée seule, `./gradlew :konsist:test` lancé, puis la l
 Après retrait : `BUILD SUCCESSFUL`.
 
 La première version de la garde de durée **ne mordait pas** sur `tween<Float>(300)`, à cause de l'argument de type. La preuve l'a montré ; l'expression est corrigée.
+
+**Après la revue de la PR #12.** La Revue a trouvé douze formes courantes qui passaient (C1), et R9 ne voyait que `@Preview` (C3). Les gardes sont élargies ; chaque ligne ci-dessous a été ajoutée seule dans `TodayScreen.kt`, puis retirée :
+
+| Garde | Ligne ajoutée | Résultat |
+|---|---|---|
+| R2 | `Text(modifier = Modifier, text = "Bonjour")` | R2 FAILED |
+| R2 | `Icon(icon, contentDescription = "Fermer")` | R2 FAILED |
+| R2 | `Label(title = "Valider")` | R2 FAILED |
+| R4 couleur | `Color.Red` | R4 couleur FAILED |
+| R4 couleur | `Color(255, 0, 0)` | R4 couleur FAILED |
+| R4 couleur | `Color(red = 1f, green = 0f, blue = 0f)` | R4 couleur FAILED |
+| R4 dimension | `(8 * 2).dp` | R4 dimension FAILED |
+| R4 dimension | `Dp(value = 16f)` | R4 dimension FAILED |
+| R4 dimension | `TextUnit(16f, TextUnitType.Sp)` | R4 dimension FAILED |
+| R4 mouvement | `spring<Float>(dampingRatio = 0.5f, stiffness = 300f)` | `R4 - aucune spécification d'animation hors du design system` FAILED |
+| R4 mouvement | `tween<Float>(durationMillis = DURATION)`, constante locale | même échec |
+| R4 mouvement | `snap<Float>(150)` | R4 durée et R4 mouvement FAILED |
+| R9 | `@Preview annotation class PiscaPreviews`, puis `@PiscaPreviews fun OrphanComposedPreview()` sans test | R9 FAILED |
+| R9 | `@PreviewLightDark fun OrphanLibraryPreview()` sans test | R9 FAILED |
+
+Les quatre violations d'origine (`Text("Bonjour")`, `Color(0xFF00FF00)`, `16.dp`, `tween<Float>(300)`) ont été rejouées sur les gardes élargies : elles échouent toujours. Après retrait : `BUILD SUCCESSFUL`.
+
+Ce que les gardes élargies ont trouvé dans le code existant :
+
+- **Le titre de la fenêtre desktop**, `title = "Pisca"` : une vraie violation de R2. Il passe désormais par `stringResource(Res.string.app_name)`.
+- **Le générateur OKLCH** (`color/`) écrit `Color.Black`, `Color.White` et `Color(red = rgb[0], …)` : les tons 0 et 100 sont le noir et le blanc, et le reste est calculé. Ce dossier est exclu de la garde de couleur, comme les tokens générés : il calcule les couleurs, il n'en choisit aucune.
 
 ## 4. Non vérifié à ce stade
 

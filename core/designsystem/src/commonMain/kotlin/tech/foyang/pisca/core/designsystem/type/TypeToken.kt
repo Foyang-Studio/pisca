@@ -18,7 +18,11 @@ internal class TypeToken(
     val tracking: Float,
     val tabular: Boolean,
 ) {
-    fun toTextStyle(families: PiscaFontFamilies): TextStyle =
+    /** [scale] : taille du texte de l'app. La taille système s'applique ensuite, par la densité de la plateforme. */
+    fun toTextStyle(
+        families: PiscaFontFamilies,
+        scale: Float,
+    ): TextStyle =
         TextStyle(
             fontFamily =
                 when {
@@ -27,9 +31,9 @@ internal class TypeToken(
                     else -> families.display
                 },
             fontWeight = FontWeight(weight),
-            fontSize = size.sp,
-            lineHeight = line.sp,
-            letterSpacing = tracking.sp,
+            fontSize = (size * scale).sp,
+            lineHeight = (line * scale).sp,
+            letterSpacing = (tracking * scale).sp,
             fontFeatureSettings = if (tabular) TABULAR_FIGURES else null,
         )
 

@@ -18,6 +18,7 @@ et les glyphes hors de la liste ci-dessous.
 """
 
 import argparse
+import hashlib
 import json
 import pathlib
 import sys
@@ -38,7 +39,8 @@ FAMILLES = {
 
 # Axes autres que la graisse, figés (axe → valeur). L'app ne règle que la graisse ; figer le reste
 # divise le fichier. Taille optique : celle du texte pour Inter (sa valeur par défaut, 14), celle des
-# titres pour Fraunces, qui ne sert qu'aux titres (22 à 57 sp). SOFT et WONK gardent leur valeur par défaut.
+# titres pour Fraunces, qui ne sert qu'aux titres (22 à 57 sp). SOFT et WONK sont figés à leur valeur par
+# défaut, lue dans la table fvar de Fraunces 1.000 : SOFT 0 (de 0 à 100) et WONK 1 (de 0 à 1).
 AXES_FIGES = {
     'inter': {'opsz': 14},
     'fraunces': {'opsz': 36, 'SOFT': 0, 'WONK': 1},
@@ -66,6 +68,17 @@ UNITES = [
 ]
 CAMEROUN = 'ɛɔŋəƐƆŊƏ'
 
+# Caractères demandés que l'on signale s'ils manquent : ils viendront alors de la police du système.
+SIGNALES = {
+    0x202F: 'U+202F (espace des milliers)',
+    0x2248: '≈',
+    0x0300: 'ton grave',
+    0x0301: 'ton aigu',
+    0x0302: 'ton circonflexe',
+    0x030C: 'ton caron',
+    0x0304: 'ton macron',
+}
+
 
 def unicodes():
     return sorted({c for a, b in PLAGES for c in range(a, b + 1)} | set(UNITES))
@@ -79,7 +92,7 @@ def graisses(racine: pathlib.Path):
 
 
 def figer(cible: pathlib.Path, nom: str, wght):
-    police = TTFont(str(cible))
+    police = TTFont(str(cible), recalcTimestamp=False)  # garde la date de la source : sortie reproductible
     axe = next(a for a in police['fvar'].axes if a.axisTag == 'wght')
     defaut = min(max(axe.defaultValue, wght[0]), wght[1])  # Fraunces a 900 par défaut : ramené dans l'intervalle
     limites = {'wght': instancer.AxisTriple(wght[0], defaut, wght[1]), **AXES_FIGES.get(nom, {})}
@@ -113,6 +126,8 @@ def decrire(chemin: pathlib.Path):
         'tnum': any(r.FeatureTag == 'tnum' for r in gsub),
         'axes': axes,
         'cameroun': ''.join(c for c in CAMEROUN if ord(c) in cmap),
+        'absents': [nom for code, nom in SIGNALES.items() if code not in cmap],
+        'sha256': hashlib.sha256(chemin.read_bytes()).hexdigest(),
     }
 
 
@@ -124,6 +139,7 @@ def main():
     args = p.parse_args()
     sortie = args.racine / 'core/designsystem/src/commonMain/composeResources/font'
     total = 0
+    empreintes = []
     wght = graisses(args.racine)
     print('| Famille | Version | Source (octets) | Réduite (octets) | Axes | tnum | ɛ ɔ ŋ ə (et capitales) |')
     print('|---|---|---|---|---|---|---|')
@@ -139,9 +155,13 @@ def main():
         (sortie / f'OFL-{nom}.txt').write_bytes((dossier / 'OFL.txt').read_bytes())
         avant, apres = decrire(source), decrire(cible)
         total += apres['octets']
+        empreintes.append(f"| {nom}.ttf | `{apres['sha256']}` | {', '.join(apres['absents']) or 'aucun'} |")
         print(f"| {nom} | {apres['version']} | {avant['octets']} | {apres['octets']} | {' '.join(apres['axes'])} "
               f"| {'oui' if apres['tnum'] else 'non'} | {apres['cameroun'] or 'aucune'} |")
-    print(f'\nTotal réduit : {total} octets ; graisses gardées : {wght[0]} à {wght[1]}')
+    print(f'\nTotal réduit : {total} octets ; graisses gardées : {wght[0]} à {wght[1]}\n')
+    print('| Fichier embarqué | SHA-256 | Caractères demandés mais absents |')
+    print('|---|---|---|')
+    print('\n'.join(empreintes))
 
 
 if __name__ == '__main__':

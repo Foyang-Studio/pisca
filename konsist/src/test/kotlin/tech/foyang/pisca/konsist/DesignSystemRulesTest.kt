@@ -2,6 +2,7 @@ package tech.foyang.pisca.konsist
 
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
+import com.lemonappdev.konsist.api.declaration.KoFunctionDeclaration
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.test.fail
@@ -27,9 +28,18 @@ class DesignSystemRulesTest {
     fun `R4 - aucune couleur littérale hors des tokens générés`() {
         val violations =
             production.files
-                .filterNot { it.unixPath.contains(GENERATED_TOKENS) }
+                .filterNot { it.unixPath.contains(GENERATED_TOKENS) || it.unixPath.contains(COLOR_GENERATOR) }
                 .flatMap { file -> COLOR_LITERAL.findAll(code(file)).map { "${file.relativePath} : ${it.value}" }.toList() }
         assertNone("R4 : une couleur vient des tokens (MaterialTheme.colorScheme, PiscaTheme.domain)", violations)
+    }
+
+    @Test
+    fun `R4 - aucune spécification d'animation hors du design system`() {
+        val violations =
+            production.files
+                .filterNot { it.unixPath.contains(DESIGN_SYSTEM) }
+                .flatMap { file -> ANIMATION_SPEC.findAll(code(file)).map { "${file.relativePath} : ${it.value}" }.toList() }
+        assertNone("R4 : un ressort ou une durée vient de PiscaTheme.motion, jamais d'un spring, tween, snap ou keyframes écrit", violations)
     }
 
     @Test
@@ -54,7 +64,7 @@ class DesignSystemRulesTest {
     fun `R9 - chaque preview a son test d'image`() {
         val imageTests = Konsist.scopeFromTest().files.filter { it.text.contains("captureRoboImage") }.map { code(it) }
         assertTrue(imageTests.isNotEmpty(), "aucun test d'image trouvé : la garde ne verrait rien")
-        val previews = production.functions().filter { function -> function.annotations.any { it.name == PREVIEW } }
+        val previews = production.functions().filter { it.isPreview() }
         assertTrue(previews.isNotEmpty(), "aucune preview trouvée : la garde ne verrait rien")
         val orphans =
             previews
@@ -63,6 +73,28 @@ class DesignSystemRulesTest {
         assertNone("R9 : une preview sans test d'image (Roborazzi) ne garantit rien", orphans)
     }
 
+    /**
+     * Les annotations qui font d'une fonction une preview : `@Preview` et celles de la bibliothèque
+     * (`@PreviewLightDark`, `@PreviewFontScale`…), plus les annotations composées du projet, c'est-à-dire
+     * toute classe d'annotation qui porte elle-même une annotation de preview, de proche en proche.
+     */
+    private val previewAnnotations: Set<String> by lazy {
+        val annotationClasses = production.classes(includeNested = true).filter { it.hasAnnotationModifier }
+        val names = mutableSetOf<String>()
+        do {
+            val found =
+                annotationClasses
+                    .filter { c -> c.name !in names && c.annotations.any { it.name.isPreviewName(names) } }
+                    .map { it.name }
+            names += found
+        } while (found.isNotEmpty())
+        names
+    }
+
+    private fun String.isPreviewName(composed: Set<String>): Boolean = startsWith(PREVIEW) || this in composed
+
+    private fun KoFunctionDeclaration.isPreview(): Boolean = annotations.any { it.name.isPreviewName(previewAnnotations) }
+
     /** Le code d'un fichier sans ses commentaires, pour qu'un exemple en KDoc ne compte pas. */
     private fun code(file: KoFileDeclaration): String = file.text.replace(BLOCK_COMMENT, "").replace(LINE_COMMENT, "")
 
@@ -70,7 +102,7 @@ class DesignSystemRulesTest {
     private fun codeOutsidePreviews(file: KoFileDeclaration): String =
         file
             .functions(includeNested = true, includeLocal = false)
-            .filter { function -> function.annotations.any { it.name == PREVIEW } }
+            .filter { it.isPreview() }
             .fold(code(file)) { text, preview -> text.replace(preview.text.replace(BLOCK_COMMENT, "").replace(LINE_COMMENT, ""), "") }
 
     private fun assertNone(
@@ -87,21 +119,37 @@ class DesignSystemRulesTest {
     private companion object {
         const val PREVIEW = "Preview"
         const val DESIGN_SYSTEM = "/core/designsystem/src/"
+        /** Le générateur OKLCH : il calcule les couleurs (tons 0 et 100 = noir et blanc), il n'en choisit aucune. */
+        const val COLOR_GENERATOR = "/core/designsystem/src/commonMain/kotlin/tech/foyang/pisca/core/designsystem/color/"
         const val GENERATED_TOKENS = "/core/designsystem/src/commonMain/kotlin/tech/foyang/pisca/core/designsystem/tokens/"
         const val BACKSLASH = "\\"
         val BLOCK_COMMENT = Regex("""/\*[\s\S]*?\*/""")
         val LINE_COMMENT = Regex("""//[^\n]*""")
 
-        /** Text("…") et Text(text = "…"), y compris un gabarit qui commence par du texte. */
-        val LITERAL_TEXT = Regex("""\bText\(\s*(text\s*=\s*)?"""")
+        /**
+         * Text("…"), et tout argument nommé qui porte du texte lu ou entendu : text = "…" à n'importe quelle
+         * place, title, label, contentDescription, placeholder, message, hint, et leurs dérivés.
+         */
+        val LITERAL_TEXT =
+            Regex("""\bText\(\s*"|\b\w*([Tt]ext|[Tt]itle|[Ll]abel|[Dd]escription|[Pp]laceholder|[Mm]essage|[Hh]int)\s*=\s*"""")
 
-        /** Color(0xFF…), Color(0x…L). */
-        val COLOR_LITERAL = Regex("""\bColor\(\s*0x[0-9A-Fa-f]+""")
+        /** Color(0xFF…), Color(255, 0, 0), Color(red = 1f, …), et les couleurs nommées (Color.Red…). */
+        val COLOR_LITERAL =
+            Regex(
+                """\bColor\(\s*(0x[0-9A-Fa-f]+|\d|(red|alpha)\s*=\s*\d)|\bColor\.(Red|Green|Blue|Black|White|Gray|DarkGray|LightGray|Yellow|Cyan|Magenta)\b""",
+            )
 
-        /** 16.dp, 4.5.dp, 14.sp, et Dp(16f). */
-        val DIMENSION_LITERAL = Regex("""\b\d+(\.\d+)?f?\.(dp|sp)\b|\bDp\(\s*\d""")
+        /** 16.dp, 4.5.dp, 14.sp, (8 * 2).dp, Dp(16f), Dp(value = 16f), TextUnit(16f, …). */
+        val DIMENSION_LITERAL =
+            Regex(
+                """\b\d+(\.\d+)?f?\.(dp|sp)\b|\([^()]*\d[^()]*\)\.(dp|sp)\b|\b(Dp|TextUnit)\(\s*(value\s*=\s*)?\d""",
+            )
 
         /** tween(300), tween<Float>(300), tween(durationMillis = 300), keyframes { durationMillis = 300 }, delayMillis = 300. */
-        val DURATION_LITERAL = Regex("""\btween(<[^>]*>)?\(\s*(durationMillis\s*=\s*)?\d|\b(durationMillis|delayMillis)\s*=\s*\d""")
+        val DURATION_LITERAL =
+            Regex("""\b(tween|snap)(<[^>]*>)?\(\s*(durationMillis\s*=\s*|delayMillis\s*=\s*)?\d|\b(durationMillis|delayMillis)\s*=\s*\d""")
+
+        /** spring(…), tween(…), snap(…), keyframes { … }, y compris avec une constante locale. */
+        val ANIMATION_SPEC = Regex("""\b(spring|tween|snap|keyframes|repeatable|infiniteRepeatable)(<[^>]*>)?\s*[({]""")
     }
 }

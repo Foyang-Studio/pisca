@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import tech.foyang.pisca.core.designsystem.color.PiscaDomainColors
 import tech.foyang.pisca.core.designsystem.color.domainColors
 import tech.foyang.pisca.core.designsystem.color.rememberWallpaperSeed
@@ -23,6 +22,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
 import tech.foyang.pisca.core.designsystem.tokens.TextScaleTokens
 import tech.foyang.pisca.core.designsystem.tokens.domainLight
 import tech.foyang.pisca.core.designsystem.type.PiscaNumericStyles
+import tech.foyang.pisca.core.designsystem.type.appTextScale
 import tech.foyang.pisca.core.designsystem.type.piscaNumericStyles
 import tech.foyang.pisca.core.designsystem.type.piscaTypography
 import tech.foyang.pisca.core.designsystem.type.rememberFontFamilies
@@ -35,7 +35,7 @@ import kotlin.math.min
  *   palette par défaut quand la plateforme ne donne pas de couleurs de fond d'écran.
  * @param typePairing choisi par appareil, comme la palette : il échange les familles, jamais l'échelle.
  * @param textScale taille du texte de l'app, bornée aux pas des tokens, multipliée par la taille système ;
- *   le produit est plafonné à 200 % (tokens.md §6.2).
+ *   le produit est plafonné à 200 % (tokens.md §6.2). Voir [appTextScale].
  * @param reducedMotion interrupteur de l'app ; le réglage système produit le même effet.
  */
 @Composable
@@ -72,12 +72,10 @@ internal fun ConfiguredPiscaTheme(
     val colorScheme = remember(palette, darkTheme, dynamicSeed) { resolveColorScheme(palette, darkTheme, dynamicSeed) }
     val families = rememberFontFamilies(typePairing)
     val motion = remember(reducedMotion) { PiscaMotion(reduced = reducedMotion) }
-    val density = LocalDensity.current
-    val scale = textScale.coerceIn(TextScaleTokens.steps.first(), TextScaleTokens.steps.last())
+    val scale = appTextScale(textScale, LocalDensity.current.fontScale)
     CompositionLocalProvider(
-        LocalDensity provides Density(density.density, min(density.fontScale * scale, TextScaleTokens.MAX_COMBINED)),
         LocalPiscaDomainColors provides domainColors(darkTheme),
-        LocalPiscaNumericStyles provides remember(families) { piscaNumericStyles(families) },
+        LocalPiscaNumericStyles provides remember(families, scale) { piscaNumericStyles(families, scale) },
         LocalPiscaMotion provides motion,
         LocalReducedMotion provides reducedMotion,
     ) {
@@ -85,7 +83,7 @@ internal fun ConfiguredPiscaTheme(
             colorScheme = colorScheme,
             motionScheme = motion.motionScheme,
             shapes = piscaShapes(),
-            typography = remember(families) { piscaTypography(families) },
+            typography = remember(families, scale) { piscaTypography(families, scale) },
             content = content,
         )
     }
