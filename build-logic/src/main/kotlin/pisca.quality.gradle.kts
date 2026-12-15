@@ -8,8 +8,9 @@ plugins {
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
-    // Préversion acceptée, non bloquante (ADR-001 §3.3).
-    ignoreFailures = true
+    // Bloquant depuis le 2026-12-16 : une remarque casse `check`, donc la CI. Une garde qui ne casse
+    // rien est une garde morte (décision de la coordination, ADR-001 §3.3).
+    ignoreFailures = false
 }
 
 spotless {
