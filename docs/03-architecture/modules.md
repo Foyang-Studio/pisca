@@ -15,8 +15,9 @@ Le socle de versions est celui de l'ADR-001 ; il n'est pas répété ici, car le
                         |
    feature:today · feature:bacs · feature:sales · feature:money · feature:entry · feature:settings · feature:help · feature:onboarding (M7)
                         |   chaque feature dépend de : core:ui, core:designsystem, core:domain, core:model, core:platform
+                        |   + core:charts pour feature:bacs, feature:money et l'écran Risques / Toutes mes fermes (M2)
                         v
-   core:ui ──> core:designsystem            core:platform (interfaces : PDF, partage, notifications, fichiers, haptique)
+   core:charts ──> core:ui ──> core:designsystem   core:platform (interfaces : PDF, partage, notifications, fichiers, haptique)
       |                                            ^
       v                                            |
    core:domain ──> core:model                core:data ──> core:domain, core:packs, core:platform
@@ -50,7 +51,7 @@ Le socle de versions est celui de l'ADR-001 ; il n'est pas répété ici, car le
 | `feature:help` | idem | idem | **Seul propriétaire de la recherche** : l'écran de recherche et la palette Ctrl+K sont le même composant (`UniversalSearch`, `composants.md` §9), sur le même index (ADR-013). Rubrique d'aide, article, glossaire | Texte d'aide en dur |
 | `feature:onboarding` (M7) | idem | idem | Onboarding de découverte | — |
 | `core:designsystem` | `pisca.kmp.compose` | les trois | Tokens générés depuis `docs/02-design/tokens.json`, `PiscaTheme`, palettes, accords typographiques et taille du texte, **mouvement** (ressorts, chorégraphie, haptique), composants, polices embarquées | Texte visible, logique |
-| `core:charts` (M2) | `pisca.kmp.compose` | les trois | **Seul propriétaire de Vico** : graphiques de Pisca (`composants.md` §13), thème Vico tiré des tokens, résumé TalkBack et vue en tableau de chaque graphique, formateurs d'axe (montants, poids, dates de la ferme) | Calcul métier (il reçoit des séries déjà calculées par `core:domain`), accès aux données |
+| `core:charts` (M2) | `pisca.kmp.compose` | les trois | **Seul propriétaire de Vico** : graphiques de Pisca (`composants.md` §13), thème Vico tiré des tokens, résumé TalkBack et vue en tableau de chaque graphique, étiquettes d'axe tirées des formateurs de `core:ui` (seul propriétaire des formateurs de montant, de poids et de date). Dépend de `core:ui`, `core:designsystem`, `core:model` ; seuls des modules `feature` en dépendent | Calcul métier, formateur propre (il reçoit des séries déjà calculées par `core:domain`), accès aux données |
 | `core:ui` | `pisca.kmp.compose` | les trois | Formateurs (montant, fourchette, date de la ferme), lecture TalkBack des montants, états communs (chargement, vide, erreur, hors ligne) | Accès aux données |
 | `core:domain` | `pisca.kmp.library` | les trois | Les 10 moteurs (ration, croissance, jumeau, stock, coût, prix, trésorerie, fiscalité, conseiller, eau et santé), cas d'usage, interfaces de dépôt, `Clock`, registre de recherche | Compose, Room, plateforme |
 | `core:model` | `pisca.kmp.library` | les trois | Types : `Money` (Long + ISO 4217), `Grams`, `Estimate` (valeur et fourchette), identifiants UUIDv7, événements, entités, clés de navigation (`Route`) | Logique |
@@ -77,6 +78,7 @@ Une feature qui grossit se scinde par écran (`feature:sales` donne `feature:rec
 1. Konsist interdit trois choses :
    - qu'un fichier de `feature.X` importe `feature.Y` ;
    - qu'un fichier de `core.domain` importe `androidx.room3`, `androidx.compose` ou `core.data` ;
+   - à partir de M2, qu'un fichier hors de `core.charts` importe `com.patrykandpatrick.vico` (garde éprouvée par une violation volontaire à la création du module) ;
    - qu'un `Double` ou un `Float` apparaisse dans une propriété ou un paramètre dont le nom contient `money`, `price`, `amount`, `cost`, `montant` ou `prix` (R1).
 2. Le plugin `pisca.kmp.feature` refuse à la configuration toute dépendance `project(":feature:…")`, avec un message d'erreur qui cite R3.
 3. Konsist vérifie que chaque `Route` déclarée est associée à un écran dans `composeApp` : aucune clé morte.

@@ -14,7 +14,7 @@ Le jalon suivant commence dès la porte de remise passée ; il n'attend pas la c
 >
 > **Estimation : 39,25 à 75 semaines de travail, environ 52,25 probables** (dont 1 / 1,75 / 2,75 pour les graphiques, ajoutés le 2026-12-15 ; dates du §4.3 à recalculer au recalibrage de la fin de M1), plus une demi-semaine de fêtes et les attentes du §4.5. ENF-0 y compte pour environ 5 semaines (§4.2). Ce document remplace le calendrier de `PROJECT_BRIEF.md` (12,5 semaines) et l'estimation précédente de Dev (environ 26 semaines). Aucune fonction validée n'est retirée.
 >
-> **Tant que la vitesse de M1 n'est pas mesurée, la valeur probable est plutôt une borne basse, et la haute n'est pas un plafond.** L'estimation a déjà doublé une fois (12,5 → 26 semaines), puis pris 74 % avec les ajouts du 2026-12-15 (26 → 45), et ENF-0 la porte à 50,5. La disponibilité de 15 à 25 h par semaine porte à elle seule un écart de ± 25 % : 50,5 semaines font environ 760 à 1 260 heures. Les ajouts sont chiffrés par comparaison, sans découpage en tâches.
+> **Tant que la vitesse de M1 n'est pas mesurée, la valeur probable est plutôt une borne basse, et la haute n'est pas un plafond.** L'estimation a déjà doublé une fois (12,5 → 26 semaines), puis pris 74 % avec les ajouts du 2026-12-15 (26 → 45), ENF-0 la porte à 50,5, et les graphiques à 52,25. La disponibilité de 15 à 25 h par semaine porte à elle seule un écart de ± 25 % : 52,25 semaines font environ 785 à 1 305 heures. Les ajouts sont chiffrés par comparaison, sans découpage en tâches.
 
 ## 0. Comment lire les estimations
 
@@ -373,7 +373,7 @@ L'ordre B, retenu le 2026-12-15, garde en M2 ce dont Audrey a besoin chaque jour
 | 3 | Création d'une autre ferme, sélecteur, bascule (partie écran d'US-100) | M2 → M3 | 0,5 sem. | Le modèle, l'isolation et la sauvegarde multi-fermes restent en M1 et M2 ; seul l'écran attend. **À confirmer avant M1 :** le recueil (`recueil-audrey.md`, question 0) demande depuis le 2026-12-15 combien de fermes Audrey tient ; réponse attendue. Si elle en tient deux, ce point reste en M2, et elle n'aura de vue d'ensemble qu'en M5 (vers septembre 2027) |
 | 4 | Raccourcis (I2) | M2 → M3 | 0,25 sem. | La notification (I1) porte déjà l'action « Nourri » |
 
-Les fonctions de M2 passent ainsi de 7,25 à **5 semaines probables**. ENF-0 en rajoute 1 (§4.2) : **M2 fait 6 semaines probables.** Il ne peut être plus court qu'en retirant une fonction entière ; le seul candidat restant est l'écran du mode calculé (environ 0,5 semaine), que je ne recommande pas : c'est le seul mode que le PRD décrit pour les autres éleveuses.
+Les fonctions de M2 passent ainsi de 7,25 à **5 semaines probables**, puis à 5,75 avec les graphiques (2026-12-15). ENF-0 en rajoute 1 (§4.2) : **M2 fait 6,75 semaines probables.** Il ne peut être plus court qu'en retirant une fonction entière ; le seul candidat restant est l'écran du mode calculé (environ 0,5 semaine), que je ne recommande pas : c'est le seul mode que le PRD décrit pour les autres éleveuses.
 
 **Le jalon M4b « Comptabilité et import »** suit M4, qui complète le quotidien d'Audrey. Le dossier comptable (US-43, CA-43.2) contient « le stock d'aliment au début et à la fin de la période ». Le stock n'existe qu'en M4. Le dossier dépend aussi de P1 (M3) et de P3. M4b le livre d'un seul tenant, avec tout ce qui lit ou produit des fichiers comptables. Sans M4b, M3 durerait 9 semaines probables.
 
@@ -434,7 +434,7 @@ Ce sont des dates de **porte de remise**. Les dates sont calculées sur le cumul
 | | Brief | Estimation précédente de Dev | Réestimation (PR #8) | Avec ENF-0 |
 |---|---|---|---|---|
 | Périmètre | PRD avant le 2026-12-10 | PRD et demandes du 2026-12-10 | Tout, y compris le 2026-12-15 | Même périmètre, au niveau production |
-| M1 à M7 | 12,5 sem. | environ 26 sem. | 35,5 à 64,25 sem., environ 45,25 | 38,25 à 72,25 sem., environ 50,5, plus 0,5 de fêtes et les attentes du §4.5 |
+| M1 à M7 | 12,5 sem. | environ 26 sem. | 35,5 à 64,25 sem., environ 45,25 | 39,25 à 75 sem., environ 52,25 (graphiques compris), plus 0,5 de fêtes et les attentes du §4.5 |
 | Audrey utilise l'app (fin de M2, fêtes comprises) | environ 3,5 sem. | environ 7 sem. | 7,25 à 12 sem., environ 8,75 | 7,75 à 13,5 sem., environ 9,75 |
 
 Les ajouts du 2026-12-15 pèsent environ **19,75 semaines probables** (l'inventaire du matériel passe de 0,25 à 0,5), moins le quart de semaine du spike déjà fait ; ENF-0 en ajoute 5 :

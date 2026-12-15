@@ -192,7 +192,7 @@ Lot 1b, US-01b. Tête de l'écran Paramètres (`identite.md` §6.3).
 
 ## 13. Graphiques (`core:charts`)
 
-Ajouté le 2026-12-15 (décision du fondateur). Un graphique ne sert que si **l'évolution dans le temps est le message** ; sinon, une phrase et un chiffre suffisent (la jauge de coût, §6, reste « sans graphique à lire »). Bibliothèque : Vico `compose-m3` (ADR-001), enveloppée par `core:charts`, seul module à la connaître.
+Ajouté le 2026-12-15 (décision du fondateur). Un graphique ne sert que si **l'évolution dans le temps ou la comparaison est le message** (une courbe, ou plusieurs fermes, ou plusieurs granulés côte à côte) ; sinon, une phrase et un chiffre suffisent (la jauge de coût, §6, reste « sans graphique à lire »). Bibliothèque : Vico `compose-m3` (ADR-001), enveloppée par `core:charts`, seul module à la connaître.
 
 | Graphique | Où | Jalon | Ce qu'il montre |
 |---|---|---|---|
