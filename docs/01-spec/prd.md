@@ -1,4 +1,6 @@
-# PRD — Pisca (MVP d'Audrey M1-M5, puis version commerciale M6-M7)
+# PRD — Pisca (application de production : socle d'Audrey M1-M5, puis version commerciale M6-M7)
+
+> **Décision du fondateur du 2026-12-15 : Pisca n'est pas un MVP.** Chaque version remise à Audrey, dès M2, est une **version de production** complète pour ce qu'elle contient : rien d'à moitié fait, aucune fonction « bientôt », aucune perte de données d'une mise à jour à l'autre. Les jalons ajoutent des modules, chacun au même niveau. Le niveau exigé est défini par ENF-0.
 
 - **Version** : 1.0, rédigée le 2026-12-09
 - **Persona directeur** : Audrey, la gérante (`analyse-concept.md` §4)
@@ -26,7 +28,7 @@
 
 Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, déplaçable d'un jalon par décision écrite ; **Won't** = hors de cette version. Seules les fonctions V=1 de la carte de 05 entrent dans M1-M5 (annexe, risque 5).
 
-| Domaine | Must (MVP, M1-M5) | Should (commercial, M6-M7) | Won't (cette version) |
+| Domaine | Must (socle de production d'Audrey, M1-M5) | Should (commercial, M6-M7) | Won't (cette version) |
 |---|---|---|---|
 | A. Accueil et paramètres | Accueil pays → devise, langue et fiscalité ; espèce ; bacs et volume ; unités ; boîte de mesure | Packs Côte d'Ivoire, Sénégal, Bénin, Nigeria, Kenya ; pack tilapia ; anglais | Autres espèces |
 | B. Bacs et lots | Fiche bac, lot, jumeau avec fourchette, courbe, valeur sur pied, densité, **reprise en cours de cycle** | Tri et dédoublement, transferts | Plusieurs lots par bac (polyculture) |

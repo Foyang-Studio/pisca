@@ -92,7 +92,7 @@ Ktor 3.6.2 (2026-11-26) · pilote PostgreSQL 42.7.15 (2026-11-23) · Flyway 13.1
 
 | Option | Raison |
 |---|---|
-| AGP 9.5.3 | Hors de la plage validée par KGP 2.5.0 (§2). Rien dans la 9.5 n'est indispensable au MVP |
+| AGP 9.5.3 | Hors de la plage validée par KGP 2.5.0 (§2). Rien dans la 9.5 n'est indispensable au socle (M1-M5) |
 | Gradle 9.9.3 | Hors de la plage pleinement compatible avec KGP 2.5.0 |
 | Room 2.8.5 | Pas de cible web |
 | SQLDelight 2.4.1 | Viable, mais requêtes entièrement asynchrones sur le web, et l'annexe §3.3 impose Room 3 |
