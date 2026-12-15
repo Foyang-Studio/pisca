@@ -17,10 +17,10 @@
 | 7. Galerie | `gallery/DesignSystemGallery.kt` : rôles, escalier des surfaces, domaine, eau, chiffres tabulaires. Deux previews (clair, sombre) paramétrées par palette, et 10 tests d'image | `GalleryScreenshotTest` |
 | Thème | `PiscaTheme(palette, darkTheme, textScale, reducedMotion)` ; `PiscaTheme.domain`, `.numeric`, `.motion`. Taille du texte : multipliée par la taille système, bornée aux pas des tokens | Compilé sur Android, JVM et web |
 
-Build locale (Windows), le 2026-12-15 :
+Build locale (Windows), le 2026-12-15, sans la comparaison d'images (qui se fait sous Ubuntu, voir §2) :
 
 ```
-./gradlew spotlessCheck checkVersionsAgainstAdr check verifyRoborazziJvm koverVerify :androidApp:lintDebug :webApp:compileKotlinWasmJs :androidApp:assembleRelease
+./gradlew spotlessCheck checkVersionsAgainstAdr check koverVerify :androidApp:lintDebug :webApp:compileKotlinWasmJs :androidApp:assembleRelease
 BUILD SUCCESSFUL
 ```
 
@@ -36,7 +36,7 @@ APK `release` universel : 6 170 144 octets avec les six polices (5 931 160 avant
 - **Gardes en Konsist, et non en Lint ou detekt.** detekt reste non bloquant (ADR-001 §3.3). Une règle Lint ne verrait que la variante Android et demanderait `lint-api`, absent de l'ADR-001. Konsist lit toutes les sources et casse `check`. `tests.md` §2.4 est mis à jour en ce sens.
 - **Téléchargements.** Accord du fondateur relayé par la coordination le 2026-12-15 (« Oui, les deux »), puis confirmé directement : artefact `images-de-reference`, six polices, fontTools. Chaque téléchargement dans un dossier vide hors du dépôt ; scripts lancés avec `python -I`.
 - **Typographie : Inter réduite autrement que prévu.** `identite.md` §6.1 prévoyait, si Inter dépassait 300 Ko après sous-ensemble, des instances statiques 400 et 600. Mesuré : 369 Ko avec ses deux axes. Deux instances statiques auraient pesé 277 Ko et perdu les graisses 500 et 700 de l'échelle. Retenu : axe de taille optique figé (14, sa valeur par défaut), axe de graisse gardé de 400 à 700 : **219 Ko**, toutes les graisses. Le même traitement s'applique aux six familles (graisse réduite à l'intervalle des graisses de `tokens.json`) ; Fraunces a sa taille optique figée à 36, celle des titres, et SOFT et WONK à leur valeur par défaut.
-- **Images de référence : en attente.** Elles se font sous Ubuntu (`ci.md` §2). Le workflow `roborazzi-record` les produit ; le téléchargement de l'artefact attend un accord. L'ancienne image `theme.png` du spike est retirée : la galerie la remplace.
+- **Images de référence.** 18 images (10 de la galerie, 8 de la typographie), enregistrées sous Ubuntu par `roborazzi-record` (run 49595913788, sur le commit 19cb5bc), téléchargées, relues une à une, puis versionnées. L'ancienne image `theme.png` du spike est retirée : la galerie la remplace. Sous Windows, `verifyRoborazziJvm` échoue comme prévu (`ci.md` §2) : de 0,7 à 1,8 % de pixels différents, tous sur le texte, et 2 à 4 px de hauteur en plus sur les images typographiques (métriques du texte, polices de repli des lettres camerounaises). La comparaison qui fait foi est celle de la CI, sous Ubuntu.
 - **Générateur et fins de ligne.** Les fichiers Kotlin générés prennent la fin de ligne du système, comme les autres sorties de `tokens.py` : Spotless l'exige sous Windows, et Git normalise en LF.
 
 ### Les polices embarquées
@@ -88,7 +88,6 @@ La première version de la garde de durée **ne mordait pas** sur `tween<Float>(
 - **Réglage système des animations sur Android.** Il n'est lu qu'au changement de configuration : une échelle remise à 0 pendant que l'app tourne n'est prise en compte qu'au prochain changement de configuration.
 - **Réglage `prefers-reduced-motion` sur le web.** Il est compilé, mais aucune page n'a été lancée dans un navigateur.
 - **Desktop.** Il n'a pas de réglage système lu : seul l'interrupteur de l'app compte. L'app desktop n'a pas été lancée dans ce lot.
-- **Images de référence sous Ubuntu.** Les 10 images ont été relues dans leur rendu Windows seulement.
 - **Gardes par lecture de texte.** Elles peuvent manquer une forme écrite autrement, par exemple une couleur construite par une fonction maison. La revue reste le filet.
 - **Taille du texte à 200 %** : vérifiée sur la galerie typographique seulement. Les composants et les écrans auront leurs images à 200 % avec eux (M1c et après).
 - **Lettres camerounaises absentes d'une police** : elles tombent sur la police du système. Vu dans les images de la JVM, pas sur Android (Roboto ou Noto attendus).
