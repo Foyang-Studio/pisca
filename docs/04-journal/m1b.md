@@ -55,3 +55,35 @@ Après retrait : vert.
 - **Un processus tué au milieu d'une transaction.** La panne est provoquée par SQLite, dans le processus. L'arrêt brutal du processus relève du test d'instrumentation de l'ADR-009 §1, qui demande un appareil.
 - **`ActiveFarm` dans l'app** : implémentée et testée sur la JVM, pas encore branchée ; l'accueil (M1d) la créera dans la portée de l'application. DataStore n'a pas été exercé sur Android.
 - **Les champs des packs** : voir l'écart à l'ADR-007 §1 (§2) ; un champ mal nommé ne se verra qu'à la lecture, en M2.
+
+## 5. Suite de la Revue de la PR #13 (PR m1b-suite)
+
+Rapport : `.team/revue/pr13.md` (verdict `revue:ok`, cinq points à corriger avant que le schéma se fige en M2, et quatre remarques).
+
+| Point | Ce qui change | Preuve qu'il mord |
+|---|---|---|
+| 1. `PackSyncTest` sautée par le cache | `docs/01-spec/packs` est une entrée déclarée des tests de `core:packs` | Pack source modifié, tests lancés sans `--rerun` : voir §5.1 |
+| 2. Lecture de `party` sans ferme | Garde Konsist : toute requête qui cite `party` cite aussi `party_farm` filtré sur `farmId = :farmId`, hors trois exemptions nommées (lecture par identifiant, deux requêtes de purge) | Le `SELECT * FROM party WHERE deletedAt IS NULL` de la Revue : FAILED |
+| 3. « Seule porte d'écriture » | Écritures déplacées dans des DAO d'écriture (`FarmWriteDao`, `PartyWriteDao`, `OutboxWriteDao`, `PurgeDao` ; `DeviceDao`). Konsist : aucune écriture ailleurs, et ces DAO ne sont joignables que depuis le paquet `write` et `RoomFarmPurge`. `WriteScope` les expose (`farmWrites`, `partyWrites`) ; `LocalWriter.write` refuse et annule une écriture qui ne laisse pas sa ligne d'outbox | `db.farmWriteDao()` appelé dans un dépôt : FAILED ; `@Insert` dans `FarmDao` : FAILED ; `outbox(…)` retiré de la création d'une ferme : les tests qui créent une ferme échouent sur « Écriture sans ligne d'outbox » |
+| 4. Schéma exporté non contrôlé | Étape CI après la compilation : `git diff --exit-code` et aucun fichier non versionné dans `core/data/schemas` | Voir §5.1 |
+| 5. Outbox lue par `opId` | Colonne `seq` (compteur `outbox` de l'appareil, index unique) ; lecture `ORDER BY seq`. L'`opId` est un UUIDv7 daté par l'horloge injectée (`PiscaId.at`), comme le reste (R7) | `WriteGateTest` : l'horloge recule de 3 jours, `opId` et `occurredAt` reculent, l'ordre de lecture reste celui d'écriture. Lecture par `opId` : FAILED |
+| 6. Écart à l'ADR-007 §1 | Inscrit dans l'ADR-007 §1, daté, échéance porte de M2 ; porte de remise de M2 dans `jalons.md` : packs lus en classes typées | — |
+
+Remarques :
+- **Lien effacé puis relié** : la même ligne revit (l'index unique l'impose), avec de nouvelles colonnes communes et sa ligne d'outbox. Retirer ce chemin fait échouer `WriteGateTest`.
+- **`OutboxAtomicityTest`** : le second test compte les lignes de `party` et de `party_farm` dans les tables mêmes, au lieu de passer par `partiesOf`.
+- **Journal de plantage au démarrage** : le pilote natif n'est chargé qu'au premier plantage (le construire ne lève plus), et `PiscaApplication` installe le journal sous `runCatching` : en cas d'échec, l'app démarre sans journal. Test : un pilote qui lève `UnsatisfiedLinkError` n'empêche ni la construction ni le rapport du plantage d'origine.
+- **`ActiveFarm` avant la première lecture** : l'interface expose `ActiveFarmState` (`Loading`, `None`, `Selected`) ; « pas encore lue » n'est plus confondue avec « aucune ferme ». L'accueil (M1d) ne s'ouvre que sur `None`.
+- **detekt** : `CrashJournal` portait 7 remarques `MagicNumber` (indices de paramètres et de colonnes), passées inaperçues en M1b parce que detekt est réglé avec `ignoreFailures = true` (`pisca.quality.gradle.kts`, depuis le spike). Corrigées par des constantes nommées.
+
+### 5.1 Preuves sur arbre propre
+
+- **Packs, sans `--rerun`.** `:core:packs:jvmTest` est d'abord `UP-TO-DATE`. Après passage de `version` à `2.0.1` dans `docs/01-spec/packs/country/CM.json`, la tâche se relance d'elle-même et `PackSyncTest` échoue (FAILED). Le pack remis, la tâche revient du cache, verte.
+- **Schéma.** Ajout d'une colonne `note` à `InstallationEntity`, puis compilation : le schéma régénéré diffère de celui versionné, et l'étape de CI sort en erreur (« Schéma Room non versionné »). Entité remise, arbre propre.
+
+### 5.2 Non vérifié à ce stade
+
+- **L'étape de CI du schéma sur GitHub.** Sa commande a été jouée en local sur l'arbre propre ; sur la CI, elle n'a tourné que sur un schéma à jour.
+- **Les images de référence en local.** `verifyRoborazziJvm` échoue sous Windows sur la galerie et la typographie : les images sont enregistrées sous Ubuntu, en CI (journal M1a). Le design system n'est pas touché ici ; c'est la CI qui les vérifie.
+- **`PiscaApplication` qui démarre sans journal.** Le chemin d'échec n'est éprouvé que sur la JVM, par un pilote qui lève ; aucun échec réel du pilote natif n'a été provoqué sur Android.
+- **detekt ne casse pas le build** (`ignoreFailures = true` depuis le spike) : une remarque nouvelle passe sans échec. Signalé à la coordination ; ce n'est pas changé ici.
