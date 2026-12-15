@@ -11,7 +11,8 @@ Décision : ADR-003 (GitHub Actions ; runners hébergés Ubuntu et Windows ; tes
 | Fichier | Job | Runner | Déclenchement | Ce qu'il fait | Bloque une PR |
 |---|---|---|---|---|---|
 | `ci.yml` | `packs` | `ubuntu-latest` | Push sur `main` et chaque PR (une seule exécution par push de PR) | Schémas et cohérence des packs (`verifier.py --strict`, ADR-007) ; régénération des tokens et des contrastes de la phase 2, puis contrôle que les fichiers générés sont à jour | Oui, **dès maintenant** |
-| `ci.yml` | `build-test` | `ubuntu-latest` | Push sur `main` et chaque PR (une seule exécution par push de PR) | Si le projet Gradle existe :<br>• catalogue contre l'ADR-001 ;<br>• `check` : tests JVM, Konsist, detekt, Spotless ;<br>• `verifyRoborazziDebug` ;<br>• `koverVerify` ;<br>• Android Lint ;<br>• restauration aller-retour ;<br>• taille de l'APK release | Oui, à partir du spike de M1 |
+| `ci.yml` | `build-test` | `ubuntu-latest` | Push sur `main` et chaque PR (une seule exécution par push de PR) | Si le projet Gradle existe :<br>• catalogue contre l'ADR-001 ;<br>• `check` : tests JVM, Konsist, detekt, Spotless ;<br>• `verifyRoborazziJvm` ;<br>• `koverVerify` ;<br>• Android Lint ;<br>• compilation web ;<br>• restauration aller-retour (M2) ;<br>• tests de migration depuis chaque schéma publié (`tests.md` §2.5, à partir de M3) ;<br>• APK `release` minifié, signé avec une clé de test (§4), et sa taille | Oui, à partir du spike de M1 |
+| `release.yml` | `apk` | `ubuntu-latest` | Étiquette `v*` | APK `release` signé avec la clé définitive (environnement `release`), contrôle de l'empreinte de la clé (§4) ; **à créer avant M2** | Non ; exigé avant toute remise |
 | `package-msi.yml` | `msi` | `windows-latest` | Étiquette `v*`, ou manuel | MSI du desktop, avec JDK 25 | Non |
 | — | Tests sur émulateur | **Poste du fondateur, hors GitHub** | À la main, avant chaque porte de jalon | `./gradlew :androidApp:connectedDebugAndroidTest`, puis Macrobenchmark P1-P9 | Non ; exigé à la porte de jalon |
 
@@ -19,7 +20,7 @@ Décision : ADR-003 (GitHub Actions ; runners hébergés Ubuntu et Windows ; tes
 
 **Les images de référence sont le rendu Linux de la CI**, car le texte se rend légèrement autrement sous Windows (constat du spike). Pour enregistrer ou changer une image : lancer le workflow manuel `roborazzi-record` (Ubuntu), télécharger l'artefact `images-de-reference`, relire chaque image, puis la versionner.
 
-**Rien ne se vérifie en enregistrant.** `gradle test` *enregistre* les images Roborazzi, il ne les compare pas. La CI lance `verifyRoborazziDebug`. Les images de référence sont versionnées, et une image changée se valide en PR en regardant le diff.
+**Rien ne se vérifie en enregistrant.** `gradle test` *enregistre* les images Roborazzi, il ne les compare pas. La CI lance `verifyRoborazziJvm` (constat du spike). Les images de référence sont versionnées, et une image changée se valide en PR en regardant le diff.
 
 ## 2. Protection de `main` : en place depuis que le dépôt est public
 
@@ -48,6 +49,20 @@ Les tests d'instrumentation et les mesures Macrobenchmark se lancent à la main 
 | Certificat de signature Windows | Idem | MSI signé (M7) |
 | Clé privée des licences (ADR-011) | **Jamais en CI.** Gestionnaire de secrets du fondateur | Outil `tools/licence`, en local |
 
+### 4.1 Contrôle du build signé (ENF-0.4)
+
+La clé définitive ne sert qu'aux étiquettes `v*`. Une PR ne peut donc pas signer avec elle. Le contrôle se fait en deux temps :
+
+- **Sur chaque PR**, le job `build-test` génère une **clé de test jetable** (`keytool`, valable le temps du job) et la passe à la configuration de signature `release` par les mêmes variables que l'étiquette. Le build `release` minifié passe donc par le vrai chemin de signature, sans aucun secret. Contrôles :
+  - `apksigner verify` réussit ;
+  - le certificat n'est pas celui de débogage (« Android Debug ») ;
+  - R8 : la garde de `tests.md` §2.4 sur l'APK `release`.
+- **Sur l'étiquette `v*`**, le job `apk` de `release.yml` signe avec la clé définitive, puis compare l'empreinte SHA-256 du certificat à celle versionnée dans `signing/empreinte-android.txt`. Cette empreinte est publique : elle identifie la clé sans permettre de signer. Une empreinte différente fait échouer le job. Une autre clé ferait perdre à Audrey sa sauvegarde automatique (ADR-015 §4) et ses mises à jour.
+
+Le parcours de remise se joue sur une variante minifiée (`tests.md` §2.6), sur l'appareil de référence et pas en CI.
+
+**Aujourd'hui** (spike de M1), le build `release` est minifié mais signé avec la clé de débogage (`pisca.android.application.gradle.kts`). La configuration de signature `release`, la clé jetable, `release.yml` et le fichier d'empreinte sont **à faire avant M2**, avec la création de l'environnement `release`. Le même schéma vaudra pour l'installeur desktop signé, quand il sera remis.
+
 Aucun secret n'est dans le dépôt (ENF-7.1). Les journaux de CI masquent les secrets, et les builds de PR n'y ont pas accès.
 
 ## 5. Budget
@@ -63,4 +78,5 @@ L'estimation de l'ancien budget (1 500 min par mois) était fausse, comme l'a re
 ## 6. Non vérifié à ce stade
 
 - **Les workflows n'ont tourné que pour le job `packs`.** Les étapes Gradle n'ont jamais été exécutées : les noms de tâches (`checkVersionsAgainstAdr`, `reportApkSize`, `:benchmark`) sont ceux que M1 doit créer.
+- **Le contrôle du build signé (§4.1) n'existe pas encore** : ni configuration de signature `release`, ni `release.yml`, ni empreinte versionnée.
 - **Le chemin du MSI** dépend de la configuration de Compose Desktop. À ajuster au spike.

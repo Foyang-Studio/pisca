@@ -1,4 +1,6 @@
-# PRD — Pisca (MVP d'Audrey M1-M5, puis version commerciale M6-M7)
+# PRD — Pisca (application de production : socle d'Audrey M1-M5, puis version commerciale M6-M7)
+
+> **Décision du fondateur du 2026-12-15 : Pisca n'est pas un MVP.** Chaque version remise à Audrey, dès M2, est une **version de production** complète pour ce qu'elle contient : rien d'à moitié fait, aucune fonction « bientôt », aucune perte de données d'une mise à jour à l'autre. Les jalons ajoutent des modules, chacun au même niveau. Le niveau exigé est défini par ENF-0.
 
 - **Version** : 1.0, rédigée le 2026-12-09
 - **Persona directeur** : Audrey, la gérante (`analyse-concept.md` §4)
@@ -26,7 +28,7 @@
 
 Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, déplaçable d'un jalon par décision écrite ; **Won't** = hors de cette version. Seules les fonctions V=1 de la carte de 05 entrent dans M1-M5 (annexe, risque 5).
 
-| Domaine | Must (MVP, M1-M5) | Should (commercial, M6-M7) | Won't (cette version) |
+| Domaine | Must (socle de production d'Audrey, M1-M5) | Should (commercial, M6-M7) | Won't (cette version) |
 |---|---|---|---|
 | A. Accueil et paramètres | Accueil pays → devise, langue et fiscalité ; espèce ; bacs et volume ; unités ; boîte de mesure | Packs Côte d'Ivoire, Sénégal, Bénin, Nigeria, Kenya ; pack tilapia ; anglais | Autres espèces |
 | B. Bacs et lots | Fiche bac, lot, jumeau avec fourchette, courbe, valeur sur pied, densité, **reprise en cours de cycle** | Tri et dédoublement, transferts | Plusieurs lots par bac (polyculture) |
@@ -40,9 +42,9 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 | J. Argent | Compte du lot, coût d'un poisson, trésorerie 12 mois, simulateur, bilan de cycle | Point mort, score de la ferme | — |
 | K. Conseiller | Moteur de règles, fil priorisé (3 cartes), bilan du dimanche | Échéances fiscales (R26-R28) | Conseiller en langage naturel |
 | L. Planification | — | Calendrier des récoltes, empoissonnements décalés, capacité | — |
-| M. Équipe et données | **Plusieurs fermes** avec vue consolidée (M2), sauvegarde, **sauvegarde automatique Android** (M2), restauration, export CSV, **import CSV et PDF connus** (M3-M4), journal de plantage local | Synchronisation, rôles, mode nourrisseur, journal d'audit visible, web | — |
-| N. Rapports | Journal des recettes et des dépenses (aide à la comptabilité OHADA exigée de tout contribuable IGS), **dossier comptable par période (SYSCOHADA)**, exports | Dossier de crédit en PDF | — |
-| Innovations (`innovations.md`) | I1 Nourri depuis la notification, I2 raccourcis (M2) ; I6 SMS MoMo (M3) ; I8 « et si » sur le jumeau (M4) ; I3 widget, I9 bilan partageable, I10 ration qui apprend (M5) | I4 affiche et I5 QR du reçu (Should M3 ; vérification en ligne du QR en M6), I7 photo d'étiquette (M4), I11 palette de commandes et I13 mode marché (M3), I12 vocal (exploration), I14 comparaison | Pesée et comptage par photo, conseiller en langage naturel |
+| M. Équipe et données | **Plusieurs fermes** (modèle de données M1, écran de bascule M3, vue consolidée M5), sauvegarde, **sauvegarde automatique Android** (M2), restauration, export CSV, **import CSV et PDF connus** (M4b), journal de plantage local | Synchronisation, rôles, mode nourrisseur, journal d'audit visible, web | — |
+| N. Rapports | Journal des recettes et des dépenses (aide à la comptabilité OHADA exigée de tout contribuable IGS), **dossier comptable par période (SYSCOHADA, M4b)**, exports | Dossier de crédit en PDF | — |
+| Innovations (`innovations.md`) | I1 Nourri depuis la notification, I2 raccourcis (M3) ; I6 SMS MoMo (M3) ; I8 « et si » sur le jumeau (M4) ; I3 widget, I9 bilan partageable, I10 ration qui apprend (M5) | I4 affiche et I5 QR du reçu (Should M3 ; vérification en ligne du QR en M6), I7 photo d'étiquette (M4), I11 palette de commandes et I13 mode marché (M3), I12 vocal (exploration), I14 comparaison | Pesée et comptage par photo, conseiller en langage naturel |
 | O. Aide et recherche | Recherche unique (fonctions, réglages, données, articles d'aide), aide contextuelle sur chaque écran, rubrique d'aide complète et hors ligne, tenue à jour à chaque jalon | Aide en anglais | Assistant conversationnel |
 | P. Première impression | Splash animé signé (éditeur, version, nom de la ferme), rubrique Apparence (5 palettes dont 1 dynamique, accords typographiques, taille du texte), mouvement sur toute l'app | **Onboarding de découverte** (M7, quand toutes les fonctions sont établies) | — |
 | Q. Risques | **Module Risques** (M5) : carte des risques par ferme chiffrée en F, signaux, parades, tests de résistance de la trésorerie | Partage du plan de risques | Assurance |
@@ -215,7 +217,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 **US-42** — En tant qu'éleveuse ou comptable, j'exporte mes données en CSV.
 - CA-42.1 : un CSV par type (repas, morts, pesées, ventes, paiements, dépenses, mouvements d'aliment), en UTF-8 avec BOM (ouverture correcte dans Excel), montants en unités de la devise.
 
-**US-43** (M3) — En tant qu'éleveuse ou comptable, j'exporte un **dossier comptable** complet pour une période.
+**US-43** (M4b) — En tant qu'éleveuse ou comptable, j'exporte un **dossier comptable** complet pour une période.
 - CA-43.1 : période au choix (mois, trimestre, année, ou dates libres), par ferme ou pour toutes les fermes de même devise.
 - CA-43.2 : contenu : journal des recettes et des dépenses, journal de caisse par caisse, ventes et créances clients, achats et dettes fournisseurs, stock d'aliment au début et à la fin de la période, avec chaque écriture rattachée à un compte du plan **SYSCOHADA** (table de correspondance dans le `CountryPack` [pack: `accounting.chartMapping`, HYPOTHÈSE à valider par un comptable]).
 - CA-43.3 : formats : CSV (un par journal, UTF-8 avec BOM) et PDF lisible, réunis dans **une archive ZIP** avec les reçus émis et les pièces justificatives jointes.
@@ -316,7 +318,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 **US-73** — En tant qu'éleveuse, je sais quoi faire quand mes poissons vont mal.
 - CA-73.1 : guide hors ligne signes → causes possibles → gestes (A §4.1), illustré par des pictogrammes.
 - CA-73.2 : dose de sel calculée pour le volume choisi (bac ou fût) et le stade (A §4.2). Exemple : bain à 2 % dans un fût de 200 L → **4 kg**, 60 min, 3 jours. Avertissement : « teste d'abord sur 3 poissons ».
-- CA-73.3 : **aucune** mention d'une molécule interdite ni d'un antibiotique comme traitement à faire soi-même. La liste noire (vert de malachite, furazolidone, chloramphénicol, antibiotiques) vit dans le pack et un test vérifie qu'aucun texte affiché ne la contient. Le formol (A §4.2) n'est **pas** proposé en MVP ; un renvoi vers un vétérinaire s'affiche au-delà du sel.
+- CA-73.3 : **aucune** mention d'une molécule interdite ni d'un antibiotique comme traitement à faire soi-même. La liste noire (vert de malachite, furazolidone, chloramphénicol, antibiotiques) vit dans le pack et un test vérifie qu'aucun texte affiché ne la contient. Le formol (A §4.2) n'est **pas** proposé dans cette version ; un renvoi vers un vétérinaire s'affiche au-delà du sel.
 - CA-73.4 : un traitement saisi est enregistré au journal et son coût est affecté au lot.
 
 **US-74** (innovation I3) — En tant qu'éleveuse, je vois le prochain repas et mon stock d'aliment sur l'écran d'accueil de mon téléphone, et je marque « Nourri » depuis le widget.
@@ -347,7 +349,9 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-91.1 : code saisi hors ligne, vérifié localement (format signé ; mécanisme arrêté par ADR en phase 3), avec une durée.
 - CA-91.2 : **licence pilote d'Audrey** : palier Ferme sans limite de durée (décision du 2026-12-09), émise par un code dédié.
 
-### E11 — Plusieurs fermes (M2 ; décision du fondateur du 2026-12-15)
+### E11 — Plusieurs fermes (décision du fondateur du 2026-12-15 ; calendrier en ordre B)
+
+Modèle de données et isolation dès M1 (ADR-015 §1) ; création et bascule de ferme (US-100) en **M3** ; vue consolidée (US-101) **entière en M5**, car elle s'appuie sur le conseiller et les risques de M5, et ENF-0 interdit de la livrer par morceaux.
 
 **US-100** — En tant qu'exploitante de plusieurs fermes, je les gère toutes dans Pisca et je passe de l'une à l'autre en un geste.
 - CA-100.1 : création de fermes sans limite technique ; chacune a son nom (affiché sur le splash quand elle est active, US-00), son pays et donc sa devise et sa fiscalité, ses bacs, ses caisses, ses clients, ses fournisseurs et sa série de reçus. L'abonnement peut limiter le nombre de fermes (paliers, M7).
@@ -360,18 +364,18 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-101.2 : les totaux ne mélangent jamais deux devises : un total par devise, sans conversion implicite.
 - CA-101.3 : le conseiller trie ses cartes sur toutes les fermes ; chaque carte dit de quelle ferme elle parle.
 
-### E12 — Import de fichiers (M3-M4 ; décision du fondateur du 2026-12-15)
+### E12 — Import de fichiers (M4b ; décision du fondateur du 2026-12-15)
 
-**US-110** (M3) — En tant qu'éleveuse, j'importe mes ventes, mes dépenses et mes achats depuis un fichier CSV, séparés ou tous réunis.
+**US-110** (M4b) — En tant qu'éleveuse, j'importe mes ventes, mes dépenses et mes achats depuis un fichier CSV, séparés ou tous réunis.
 - CA-110.1 : un assistant associe les colonnes du fichier aux champs de Pisca (date, montant, type, catégorie, client ou fournisseur, caisse, bac ou lot, référence) ; il reconnaît seul le **format d'export de Pisca** (aller-retour sans réglage) et retient les associations par fichier.
 - CA-110.2 : un fichier qui mélange plusieurs types est accepté : une colonne « type » (ou une règle de l'assistant) répartit les lignes.
 - CA-110.3 : **aperçu avant tout enregistrement** : lignes valides, lignes en erreur avec la raison, **doublons probables** (même date, même montant, même référence, ou déjà importés) écartés par défaut.
 - CA-110.4 : séparateurs, encodages (UTF-8, Windows-1252), formats de date et de nombre français et anglais reconnus.
 - CA-110.5 : un import est un **lot d'import** : il s'annule d'un bloc par des événements inverses (ADR-015 §2), et chaque écriture garde `source = import` et le nom du fichier. L'aperçu de l'annulation signale ce qui ne s'annule pas seul : reçu émis (avoir), paiement saisi depuis, client créé par l'import et déjà cité.
 
-**US-111** (M3-M4) — En tant qu'éleveuse, j'importe des PDF dont Pisca connaît le modèle.
-- CA-111.1 (M3) : un PDF produit par Pisca (rapport, dossier comptable, reçus) porte ses données en pièce jointe lisible par machine ; le réimporter ne perd rien.
-- CA-111.2 (M4) : relevés **MTN MoMo** et **Orange Money** au format PDF texte : chaque opération devient une ligne proposée (encaissement, paiement, frais), rapprochée des ventes et dépenses existantes (prolonge le rapprochement MoMo).
+**US-111** (M4b) — En tant qu'éleveuse, j'importe des PDF dont Pisca connaît le modèle.
+- CA-111.1 (M4b) : un PDF produit par Pisca (rapport, dossier comptable, reçus) porte ses données en pièce jointe lisible par machine ; le réimporter ne perd rien.
+- CA-111.2 (M4b) : relevés **MTN MoMo** et **Orange Money** au format PDF texte : chaque opération devient une ligne proposée (encaissement, paiement, frais), rapprochée des ventes et dépenses existantes (prolonge le rapprochement MoMo).
 - CA-111.3 : un PDF d'un modèle inconnu, ou scanné sans texte, est refusé avec une explication et la proposition d'un CSV ; la lecture de scans et de photos (reconnaissance de texte) est hors de cette version.
 - CA-111.4 : les modèles de relevés reconnus vivent dans le `CountryPack` (versionnés, testés par des relevés de référence anonymisés).
 
@@ -390,8 +394,8 @@ Les propositions P1 à P15 de `completude.md` §2 sont **validées**, avec leur 
 
 | Jalon | Fonctions |
 |---|---|
-| M2 | P10 verrouillage de l'app (code ou empreinte, écran masqué dans les apps récentes) |
-| M3 | P1 fournisseurs, achats à crédit et dettes fournisseurs ; P3 pièces justificatives jointes |
+| M3 | P10 verrouillage de l'app (code ou empreinte, écran masqué dans les apps récentes) ; P1 fournisseurs, achats à crédit et dettes fournisseurs |
+| M4b | P3 pièces justificatives jointes |
 | M4 | P2 employés et paie ; P5 prêts et tontines dans la trésorerie ; P6 budget de cycle comparé au réel |
 | M5 | P4 matériel et entretien ; P7 transformation (fumé, braisé) ; P9 traçabilité ; P11 rapport mensuel ; P13 agenda unique ; P14 objectifs par cycle |
 | M6 | P2 tâches par personne ; P12 partage en lecture (rôle observateur) |

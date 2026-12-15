@@ -27,4 +27,4 @@ python -m http.server 8791 --directory docs/02-design
 
 puis `http://localhost:8791/directions/`, `http://localhost:8791/identite/splash.html`, `http://localhost:8791/mouvement.html` et `http://localhost:8791/identite/planche-icones.html`.
 
-Les écrans du MVP avec tous leurs états (`maquettes/`) viendront dans un lot suivant.
+Les écrans du socle (M1-M5) avec tous leurs états (`maquettes/`) viendront dans un lot suivant.

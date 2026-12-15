@@ -72,6 +72,37 @@ S'y ajoutent :
 
 Pour chacune, **une seule ligne de contrôle doit casser le build**. Une garde jamais éprouvée est une garantie fictive. Les assertions passent par `kotlin.test`, jamais par `assert()`, qui est neutralisé sans `-ea`.
 
+### 2.5 Mises à jour sans perte (ENF-0.3, ADR-015 §5)
+
+**Schémas publiés.** Le schéma de Room est exporté en JSON depuis M1 (`room { schemaDirectory(…) }`) et versionné. Un fichier `schemas/publies.txt` liste les schémas remis à une utilisatrice, avec la version de l'app qui les a remis. Un schéma y entre à l'étiquette `v*` de sa remise.
+
+**En M2** (une seule version remise, rien à migrer) :
+- **schéma figé** : un test compare chaque JSON listé dans `publies.txt` à son empreinte ; un schéma publié modifié fait échouer le build ;
+- **base plus récente refusée** : une base dont `user_version` dépasse celui de l'app est refusée **avant** que Room l'ouvre (lecture de `PRAGMA user_version` par le pilote), avec un message, sans plantage et sans toucher au fichier. Même règle que CA-41.2 pour un fichier de sauvegarde.
+
+**À partir de M3**, pour **chaque** schéma de `publies.txt` :
+1. une base est créée à ce schéma et remplie par un jeu de données propre à cette version (`schemas/jeux/<version>.sql`), écrit à sa remise et jamais modifié ensuite ;
+2. la chaîne de migrations l'amène au schéma courant, et Room valide le schéma obtenu (`MigrationTestHelper.runMigrationsAndValidate`) ;
+3. les projections lues après migration sont comparées à celles attendues pour ce jeu : aucune ligne perdue, doublée ni faussée. Les montants se comparent à 0 F près.
+
+S'y ajoutent :
+- la **copie d'avant migration** : elle existe dans `filesDir/pre-migration/` après la migration, les deux plus récentes sont gardées, et le dossier est exclu de la sauvegarde automatique ;
+- une **migration interrompue** (processus tué au milieu) laisse la base dans son ancien schéma, et la copie reste intacte.
+
+**Exécution :** sur la JVM, avec le pilote SQLite embarqué, dans le job `build-test` de chaque PR. Rien ne demande d'appareil.
+
+**Preuve qu'elle mord (M3) :** retirer une colonne dans une migration, constater l'échec sur le schéma de M2, puis la remettre.
+
+### 2.6 Parcours de remise sur build minifié (ENF-0.4)
+
+La minification (R8) peut retirer une classe lue par réflexion ou par sérialisation ; le défaut n'apparaît qu'à l'exécution, et jamais sur le build de débogage.
+- **Variante :** une variante `benchmark`, copie de `release` (mêmes règles R8, non déboguable), signée avec la clé de débogage. Elle naît avec le module de mesure Macrobenchmark (§4), qui n'existe pas encore : il est à créer au plus tard en M2. Le parcours de remise se joue sur elle.
+- **Parcours :** un test en boîte noire (UI Automator, module de mesure) refait le test de chaîne par l'interface : accueil, ferme, bac, lot, repas, mort, pesée, puis les fonctions du jalon. À partir de M3, il commence par une mise à jour depuis l'APK de la version précédente.
+- **Exécution :** sur l'appareil de référence, à la main avant chaque porte de remise (`ci.md` §3 : aucun runner attaché au dépôt). Résultat consigné au journal du jalon.
+- **APK réellement remis :** l'APK signé de l'étiquette `v*` est installé sur l'appareil de référence et ouvert une fois avant d'être remis. Son empreinte de signature est contrôlée par la CI (`ci.md` §4.1).
+
+**Non vérifié :** l'artefact de test de migration de Room 3 (`room3-testing` et son `MigrationTestHelper` hors Android) n'a pas été essayé ; le nom est à confirmer à la source avant M2.
+
 ## 3. Golden tests branchés sur les packs
 
 - **Lecteur :** un lecteur (`core:testing`) charge les packs réels de `core:packs`, jamais des copies de test. Un golden qui échoue après une modification de pack dit **quelle valeur du pack** a changé.

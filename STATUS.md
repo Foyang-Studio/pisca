@@ -58,6 +58,10 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - 2026-12-10 — Couleurs : **5 palettes au choix, dont 1 dynamique** (Material You) ; les couleurs de domaine ne changent jamais.
 - 2026-12-10 — Typographie premium : **3 à 4 accords de polices au choix** et taille du texte réglable (rubrique Apparence).
 - 2026-12-10 — Écran d'ouverture : **concept A « Goutte »** (ADR-004 accepté).
+- 2026-12-15 — **Plusieurs fermes, import CSV et PDF connus, dossier comptable, sauvegarde automatique Android (M2), module Risques (M5)** ; jalons de chaque fonction fixés par l'ordre B (`jalons.md`) → PRD E11 à E13, US-43, US-44, ADR-015 (PR #7).
+- 2026-12-15 — **Propositions de complétude P1 à P15 validées** (`completude.md`, PRD E14).
+- 2026-12-15 — **Pisca est une application de production, pas un MVP** : chaque version remise à Audrey, dès M2, est complète pour ce qu'elle contient (ENF-0). Les jalons ajoutent des modules au même niveau.
+- 2026-12-15 — **Calendrier : ordre B** (M2 plus court). Avec ENF-0 : 38,25 / 50,5 / 72,25 semaines ; Audrey reçoit sa première version de production vers le 2027-03-01 en probable ; remise de M7 vers le 2027-12-15, clôtures d'usage comprises entre fin décembre 2027 et mi-février 2028 → `jalons.md` (PR #8).
 - 2026-12-10 — Dépôt **public** jusqu'à la fin du développement (confirmé par le fondateur), repassage en privé ensuite. `main` protégée : ni force-push ni suppression, historique linéaire, check « Packs et tokens » requis sur les PR ; admins non bloqués (fusion locale pour garder l'auteur Foyang Studio). Analyse des secrets et protection au push activées.
 - 2026-12-10 — Alimentation : Audrey nourrit **à satiété toutes les 4 h de 7 h à 19 h** → mode « À satiété » (PRD US-20b) : l'app enregistre la quantité réellement donnée, et la ration calculée devient une référence. ADR-012 accepté (option 1) par délégation du fondateur.
 - 2026-12-10 — Polices : **tous les accords embarqués**, aucun module téléchargé (hors ligne d'abord) ; budget d'environ 700 Ko après réduction ; au-delà de 1 Mo mesuré en M1, un accord est retiré (Net en premier). Décision de la Coordination, révisable.

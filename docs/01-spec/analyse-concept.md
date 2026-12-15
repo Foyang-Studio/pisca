@@ -27,7 +27,7 @@ Et ce métier est **le même pour la volaille et le porc** (lots, aliment, morta
 
 > **Pisca est le jumeau financier du bac : il dit chaque jour à l'éleveur combien nourrir, combien il a, combien ça lui coûte et qui lui doit, en francs CFA.**
 
-Le test de cette phrase : une fonction qui ne nourrit pas le jumeau, ou qui ne se traduit pas en francs, n'entre pas dans le MVP. Exemples de « non » qu'elle permet de dire :
+Le test de cette phrase : une fonction qui ne nourrit pas le jumeau, ou qui ne se traduit pas en francs, n'entre pas dans le socle d'Audrey (M1-M5). Exemples de « non » qu'elle permet de dire :
 - le carnet de contacts générique ;
 - la comptabilité en partie double ;
 - le fil d'actualités piscicoles ;
@@ -44,7 +44,7 @@ Le test de cette phrase : une fonction qui ne nourrit pas le jumeau, ou qui ne s
 | Ce que le problème lui coûte | Pour 300 poissons, l'écart entre cycle mal conduit et cycle bien conduit vaut **environ 100 000 F par cycle** (C §1.3-1.4). Elle ne le mesure pas : **elle le paie.** | Des reproches ; il ne sait pas quoi faire | Des décisions prises à l'aveugle (agrandir ? emprunter ?) | Des fermes qui abandonnent sans qu'il le voie venir |
 | Ce qu'il faut lui cacher | — | Les montants (mode nourrisseur, M6) | — | Les données nominatives des clients |
 
-**Audrey arbitre toutes les priorités du MVP (M1-M5).** Les autres personas valident que le modèle reste général : rôles et synchronisation en M6, licences de programme ensuite.
+**Audrey arbitre toutes les priorités du socle de production (M1-M5).** Les autres personas valident que le modèle reste général : rôles et synchronisation en M6, licences de programme ensuite.
 
 ## 5. Douleurs → fonctions → jalons
 

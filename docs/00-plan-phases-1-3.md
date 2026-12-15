@@ -36,7 +36,7 @@
 | `tokens.md` et `tokens.json` | Couleurs claires et sombres, avec des contrastes AA vérifiés ; typographie, espacements, formes, élévations, mouvement. Les tokens seront implémentés en M1 dans `core:designsystem` |
 | `composants.md` | Composants de base : carte du conseiller, tâche à l'heure, bouton « Nourri », chiffre avec fourchette, montant en FCFA, jauge de coût, saisie rapide |
 | `directions/` | **Au-delà du prototype** (consigne du fondateur du 2026-12-09) : 2 ou 3 directions de navigation et de signature visuelle (barre d'outils flottante et menu de saisie, rail large et palette de commandes, jumeau vivant, ruban de la journée), en maquettes HTML interactives sur téléphone et desktop ; critique design, puis choix par ADR. Voir `docs/01-spec/innovations.md` |
-| `maquettes/` | Les écrans du MVP alignés sur le prototype, chacun avec ses états (chargement, vide, erreur, hors ligne, succès), pour le téléphone, la tablette et le desktop. La version web suit en M6. Nouveaux écrans : reprise en cours de cycle détaillée, sauvegarde et restauration, paramètres |
+| `maquettes/` | Les écrans du socle (M1-M5) alignés sur le prototype, chacun avec ses états (chargement, vide, erreur, hors ligne, succès), pour le téléphone, la tablette et le desktop. La version web suit en M6. Nouveaux écrans : reprise en cours de cycle détaillée, sauvegarde et restauration, paramètres |
 
 ## Phase 3 — Architecture (`docs/03-architecture/`), du 2026-12-19 au 2026-12-23
 
