@@ -31,7 +31,7 @@ public class RoomPartyRepository(
             requireFarm(farmId)
             val party = Party(PiscaId.new(), name, phone)
             val stamp = stamp()
-            db.partyDao().insert(
+            partyWrites.insert(
                 PartyEntity(
                     id = party.id.value,
                     name = name,
@@ -69,7 +69,11 @@ public class RoomPartyRepository(
         writer.write {
             requireFarm(farmId)
             requireNotNull(db.partyDao().party(partyId.value)) { "Contact inconnu : ${partyId.value}" }
-            if (db.partyDao().link(partyId.value, farmId.value) == null) insertLink(partyId, farmId)
+            val existing = db.partyDao().link(partyId.value, farmId.value)
+            when {
+                existing == null -> insertLink(partyId, farmId)
+                existing.deletedAt != null -> reviveLink(existing)
+            }
         }
     }
 
@@ -86,7 +90,7 @@ public class RoomPartyRepository(
     ) {
         val stamp = stamp()
         val id = PiscaId.new().value
-        db.partyDao().insert(
+        partyWrites.insert(
             PartyFarmEntity(
                 id = id,
                 partyId = partyId.value,
@@ -99,6 +103,15 @@ public class RoomPartyRepository(
                 deletedAt = null,
             ),
         )
+        linkOutbox(id, partyId, farmId, stamp.seq)
+    }
+
+    private suspend fun WriteScope.linkOutbox(
+        id: String,
+        partyId: PiscaId,
+        farmId: FarmId,
+        seq: Long,
+    ) {
         outbox(
             scope = OutboxScope.Farm(farmId),
             entityType = LINK,
@@ -110,9 +123,24 @@ public class RoomPartyRepository(
                     put("id", id)
                     put("partyId", partyId.value)
                     put("farmId", farmId.value)
-                    put("seq", stamp.seq)
+                    put("seq", seq)
                 },
         )
+    }
+
+    /** Un lien effacé puis relié : la même ligne revit, l'index unique (partyId, farmId) l'impose. */
+    private suspend fun WriteScope.reviveLink(link: PartyFarmEntity) {
+        val stamp = stamp()
+        partyWrites.update(
+            link.copy(
+                recordedAt = stamp.recordedAt,
+                seq = stamp.seq,
+                deviceId = stamp.deviceId,
+                source = stamp.source.code,
+                deletedAt = null,
+            ),
+        )
+        linkOutbox(link.id, PiscaId.of(link.partyId), FarmId.of(link.farmId), stamp.seq)
     }
 
     private companion object {

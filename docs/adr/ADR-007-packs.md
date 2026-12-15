@@ -17,6 +17,9 @@ Toute valeur métier vit dans un pack (R10). Le format et les cinq statuts (`SOU
 ### 1. Format et chargement
 - **Source unique :** les fichiers de `docs/01-spec/packs/`. En M1, une tâche Gradle (`syncPacks`) les copie dans `core/packs/src/commonMain/composeResources/files/packs/`. Un test vérifie que les deux copies sont identiques.
 - **Lecture :** au premier accès, par kotlinx.serialization. Les objets valeur sont lus en `PackValue<T>(value, unit, source, status, confidence, editable, note)`, et les grandes tables en types dédiés. Les packs sont lus une fois, puis gardés en mémoire.
+  - **Écart en cours (2026-12-15, M1b, accepté par la Revue de la PR #13). Échéance : porte de remise de M2.** M1 lit chaque pack comme un arbre JSON (`JsonObject`) et le valide au chargement : enveloppe, schéma lisible, grades et sources citées, HYPOTHÈSES modifiables avec confiance, INVARIANTS figés, type des champs lus (`PackValidator`). Aucune classe `PackValue<T>` n'existe encore, parce qu'aucun moteur ne lit de valeur avant M2 : des classes sans lecteur seraient du code mort.
+  - **Coût, tant que l'écart dure :** un champ mal nommé ou du mauvais type n'apparaît qu'à l'exécution, au moment où on le lit. Il n'apparaît ni à la compilation ni au chargement.
+  - **Retour à cette décision en M2 :** chaque moteur lit sa partie du pack en classes typées, et un test charge chaque pack réel dans ces classes. C'est une condition de la porte de remise de M2 (`jalons.md`). Une fois l'écart fermé, ce paragraphe disparaît.
 - **Pack invalide au chargement.** C'est un bug, pas un cas d'utilisation, car il a passé la CI. L'app écrit l'erreur au journal de plantage local et refuse d'utiliser ce pack. Si c'est le pack de l'espèce ou du pays de la ferme, elle affiche un écran d'erreur qui propose l'envoi du journal. Elle ne calcule jamais avec une valeur par défaut inventée.
 
 ### 2. Statuts : ce qu'ils déclenchent dans l'app

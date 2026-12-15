@@ -34,7 +34,9 @@ class OutboxAtomicityTest {
             val before = base.db.deviceDao().sequence("history")
             breakOutbox()
             assertFails { base.parties.add(farm.id, "Mama Ngo", null) }
-            assertTrue(base.parties.partiesOf(farm.id).isEmpty())
+            // Lu dans les tables mêmes : `partiesOf` serait vide même si la ligne `party` avait survécu.
+            assertEquals(0, base.count("party"))
+            assertEquals(0, base.count("party_farm"))
             assertEquals(
                 1,
                 base.db

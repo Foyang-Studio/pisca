@@ -6,8 +6,12 @@ import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import tech.foyang.pisca.core.data.dao.DeviceDao
 import tech.foyang.pisca.core.data.dao.FarmDao
+import tech.foyang.pisca.core.data.dao.FarmWriteDao
 import tech.foyang.pisca.core.data.dao.OutboxDao
+import tech.foyang.pisca.core.data.dao.OutboxWriteDao
 import tech.foyang.pisca.core.data.dao.PartyDao
+import tech.foyang.pisca.core.data.dao.PartyWriteDao
+import tech.foyang.pisca.core.data.dao.PurgeDao
 import tech.foyang.pisca.core.data.entity.FarmEntity
 import tech.foyang.pisca.core.data.entity.InstallationEntity
 import tech.foyang.pisca.core.data.entity.LocalSequenceEntity
@@ -39,7 +43,16 @@ public abstract class PiscaDatabase : RoomDatabase() {
 
     public abstract fun outboxDao(): OutboxDao
 
+    // Écritures : joignables seulement depuis le paquet `write` et la purge (garde DataRulesTest).
+    public abstract fun farmWriteDao(): FarmWriteDao
+
+    public abstract fun partyWriteDao(): PartyWriteDao
+
+    public abstract fun outboxWriteDao(): OutboxWriteDao
+
     public abstract fun deviceDao(): DeviceDao
+
+    public abstract fun purgeDao(): PurgeDao
 }
 
 @Suppress("KotlinNoActualForExpect")

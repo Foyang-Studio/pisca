@@ -29,3 +29,12 @@ tasks.register<Sync>("syncPacks") {
     }
     into(layout.projectDirectory.dir("src/commonMain/composeResources/files/packs"))
 }
+
+// PackSyncTest compare la copie embarquée à la source : la source est une entrée des tests, sinon
+// une PR qui ne change qu'un pack source passerait sans les relancer (cache de build, revue de #13).
+tasks.withType<Test>().configureEach {
+    inputs
+        .dir(rootProject.layout.projectDirectory.dir("docs/01-spec/packs"))
+        .withPropertyName("packSources")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}

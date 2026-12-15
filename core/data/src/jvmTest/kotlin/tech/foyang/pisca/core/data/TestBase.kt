@@ -1,6 +1,7 @@
 package tech.foyang.pisca.core.data
 
 import androidx.room3.Room
+import androidx.room3.useReaderConnection
 import androidx.room3.useWriterConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import tech.foyang.pisca.core.data.repository.RoomFarmPurge
@@ -26,4 +27,13 @@ class TestBase {
     suspend fun exec(sql: String) {
         db.useWriterConnection { connection -> connection.usePrepared(sql) { it.step() } }
     }
+
+    /** Nombre de lignes d'une table, toutes fermes et lignes effacées comprises : le témoin d'un test. */
+    suspend fun count(table: String): Long =
+        db.useReaderConnection { connection ->
+            connection.usePrepared("SELECT COUNT(*) FROM $table") {
+                it.step()
+                it.getLong(0)
+            }
+        }
 }

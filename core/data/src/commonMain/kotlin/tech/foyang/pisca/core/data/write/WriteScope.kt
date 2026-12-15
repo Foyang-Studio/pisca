@@ -2,28 +2,44 @@ package tech.foyang.pisca.core.data.write
 
 import kotlinx.serialization.json.JsonObject
 import tech.foyang.pisca.core.data.PiscaDatabase
+import tech.foyang.pisca.core.data.dao.FarmWriteDao
+import tech.foyang.pisca.core.data.dao.PartyWriteDao
 import tech.foyang.pisca.core.data.entity.LocalSequenceEntity
 import tech.foyang.pisca.core.data.entity.OutboxEntity
 import tech.foyang.pisca.core.model.PiscaId
 import tech.foyang.pisca.core.model.RecordSource
+import kotlin.time.Instant
 
 /**
- * Ce qu'une écriture peut faire dans sa transaction : tirer ses colonnes communes et ajouter sa
- * ligne d'outbox. Il n'existe qu'à l'intérieur de [LocalWriter.write].
+ * Ce qu'une écriture peut faire dans sa transaction : tirer ses colonnes communes, écrire par les DAO
+ * d'écriture et ajouter sa ligne d'outbox. Il n'existe qu'à l'intérieur de [LocalWriter.write] ;
+ * une écriture sans ligne d'outbox y est refusée.
  */
 public class WriteScope internal constructor(
+    /** Pour les lectures dans la transaction ; les écritures passent par [farmWrites] et [partyWrites]. */
     public val db: PiscaDatabase,
-    private val now: Long,
+    private val now: Instant,
     private val deviceId: String,
 ) {
-    /** Colonnes communes ; `seq` est incrémenté dans la transaction et ne recule jamais. */
-    public suspend fun stamp(source: RecordSource = RecordSource.Entry): Stamp {
-        val seq = (db.deviceDao().sequence(SEQUENCE) ?: 0L) + 1
-        db.deviceDao().save(LocalSequenceEntity(SEQUENCE, seq))
-        return Stamp(recordedAt = now, seq = seq, deviceId = deviceId, source = source)
-    }
+    internal var wrote: Boolean = false
+        private set
+    internal var outboxed: Boolean = false
+        private set
 
-    /** La ligne d'outbox de cette écriture ; son `payload` porte la version de son schéma. */
+    public val farmWrites: FarmWriteDao
+        get() = db.farmWriteDao().also { wrote = true }
+
+    public val partyWrites: PartyWriteDao
+        get() = db.partyWriteDao().also { wrote = true }
+
+    /** Colonnes communes ; `seq` est incrémenté dans la transaction et ne recule jamais. */
+    public suspend fun stamp(source: RecordSource = RecordSource.Entry): Stamp =
+        Stamp(recordedAt = now.toEpochMilliseconds(), seq = next(HISTORY), deviceId = deviceId, source = source)
+
+    /**
+     * La ligne d'outbox de cette écriture ; son `payload` porte la version de son schéma. Son `seq`
+     * fixe l'ordre d'envoi : l'`opId`, pris sur l'horloge, se désordonne quand elle recule.
+     */
     public suspend fun outbox(
         scope: OutboxScope,
         entityType: String,
@@ -31,23 +47,32 @@ public class WriteScope internal constructor(
         kind: OutboxKind,
         payload: JsonObject,
     ) {
-        db.outboxDao().insert(
+        db.outboxWriteDao().insert(
             OutboxEntity(
-                opId = PiscaId.new().value,
+                opId = PiscaId.at(now).value,
+                seq = next(OUTBOX),
                 scope = scope.code,
                 entityType = entityType,
                 entityId = entityId,
                 kind = kind.code,
                 payload = payload.toString(),
-                occurredAt = now,
+                occurredAt = now.toEpochMilliseconds(),
                 attempts = 0,
                 lastError = null,
                 sentAt = null,
             ),
         )
+        outboxed = true
+    }
+
+    private suspend fun next(name: String): Long {
+        val value = (db.deviceDao().sequence(name) ?: 0L) + 1
+        db.deviceDao().save(LocalSequenceEntity(name, value))
+        return value
     }
 
     private companion object {
-        const val SEQUENCE = "history"
+        const val HISTORY = "history"
+        const val OUTBOX = "outbox"
     }
 }

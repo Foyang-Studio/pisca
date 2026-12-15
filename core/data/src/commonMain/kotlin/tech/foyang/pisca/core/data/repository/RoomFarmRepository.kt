@@ -23,7 +23,7 @@ public class RoomFarmRepository(
         writer.write {
             val farm = Farm(FarmId.new(), name, countryCode, timeZone)
             val stamp = stamp()
-            db.farmDao().insert(
+            farmWrites.insert(
                 FarmEntity(
                     farmId = farm.id.value,
                     name = name,

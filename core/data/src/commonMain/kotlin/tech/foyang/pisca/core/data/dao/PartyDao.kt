@@ -1,19 +1,16 @@
 package tech.foyang.pisca.core.data.dao
 
 import androidx.room3.Dao
-import androidx.room3.Insert
 import androidx.room3.Query
 import tech.foyang.pisca.core.data.entity.PartyEntity
 import tech.foyang.pisca.core.data.entity.PartyFarmEntity
 
+/**
+ * Lectures des contacts. Une ferme ne voit un contact qu'à travers `party_farm` (ADR-015 §1) ; seule
+ * [party], par identifiant, est exemptée, pour vérifier un contact avant de le relier.
+ */
 @Dao
 public interface PartyDao {
-    @Insert
-    public suspend fun insert(party: PartyEntity)
-
-    @Insert
-    public suspend fun insert(link: PartyFarmEntity)
-
     @Query("SELECT * FROM party WHERE id = :partyId")
     public suspend fun party(partyId: String): PartyEntity?
 
@@ -24,17 +21,10 @@ public interface PartyDao {
     )
     public suspend fun partiesOf(farmId: String): List<PartyEntity>
 
+    /** Le lien, vivant ou effacé : un lien effacé se relie (il n'y en a qu'un par couple). */
     @Query("SELECT * FROM party_farm WHERE farmId = :farmId AND partyId = :partyId")
     public suspend fun link(
         partyId: String,
         farmId: String,
     ): PartyFarmEntity?
-
-    /** Purge (ENF-7.6), seulement par `FarmPurge` : les liens de la ferme partent avec elle. */
-    @Query("DELETE FROM party_farm WHERE farmId = :farmId")
-    public suspend fun purgeLinks(farmId: String)
-
-    /** Purge (ENF-7.6) : un contact lié à aucune ferme est supprimé (ADR-015 §1). */
-    @Query("DELETE FROM party WHERE NOT EXISTS (SELECT 1 FROM party_farm WHERE party_farm.partyId = party.id)")
-    public suspend fun purgeOrphans()
 }
