@@ -392,9 +392,24 @@ def fixtures(pal_ramps, dyn_samples, checks, roles, domain_names):
 
 def export_kotlin(tokens, shared, pal_ramps, light, dark, template, keys, tones, dyn_samples, checks, preview_seed):
     domain_names = [(d, k) for d, spec in tokens['sys']['domain']['light'].items() for k in spec]
-    return [
+    ecrits = [
         palettes(tokens), schemas(tokens), domaine(tokens),
         dynamique(tokens, shared, light, dark, template, keys, tones, preview_seed),
         dimensions(tokens), formes(tokens), typographie(tokens), accords(tokens), polices(tokens), mouvement(tokens), composants(tokens),
         fixtures(pal_ramps, dyn_samples, checks, list(light), domain_names),
     ]
+    refuser_fichiers_en_trop(ecrits)
+    return ecrits
+
+
+def refuser_fichiers_en_trop(ecrits):
+    """Échoue si un dossier de tokens contient un fichier que ce générateur n'écrit pas.
+
+    Les gardes Konsist exemptent ces dossiers par leur chemin (R4, R12) : un fichier écrit à la main
+    et posé là échapperait aux règles. La liste du générateur fait référence, le disque est comparé à elle.
+    """
+    attendus = {f.resolve() for f in ecrits}
+    dossiers = {f.parent for f in attendus}
+    en_trop = sorted(f.relative_to(RACINE).as_posix() for d in dossiers for f in d.iterdir() if f.resolve() not in attendus)
+    if en_trop:
+        raise SystemExit('Fichiers que tokens.py n\'écrit pas, dans un dossier de tokens générés :\n  ' + '\n  '.join(en_trop))
