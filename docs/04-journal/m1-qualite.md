@@ -26,6 +26,12 @@ La Revue l'a contournée : la garde écartait tout fichier dont le texte commenc
 - **R12 exempte par chemin**, le même que R4 : le dossier `tokens/` de `core:designsystem`. La constante `GENERATED_TOKENS` est partagée par les deux gardes (`GeneratedTokens.kt`).
 - **Le job « Packs et tokens » refuse un fichier en trop.** `tokens_kotlin.py` compare les fichiers de ses dossiers de sortie à la liste de ce qu'il écrit. Un fichier qu'il n'écrit pas fait échouer `tokens.py`, donc le job. Sans cela, un fichier écrit à la main dans `tokens/` échapperait à R4 et à R12.
 
+| Commit | Violation | Run | Résultat |
+|---|---|---|---|
+| `2319b54` | `Herd.kt` dans `core:model` : « // GÉNÉRÉ par la main » puis deux classes publiques | 49692491227 | failure : Konsist R12 (le job des tokens passe) |
+| `5bab4c8` | `ExtraTokens.kt` dans `tokens/`, avec l'en-tête du générateur | 49692820191 | failure : job « Packs et tokens », « Fichiers que tokens.py n'écrit pas » (le build passe : le dossier est exempté, d'où ce second contrôle) |
+| `997c04f` | aucune, arbre propre | 49693320553 | success |
+
 ## 2. Preuves
 
 **R4 n'est pas codée en detekt.** Elle l'est en Konsist (`DesignSystemRulesTest`, écart décidé en M1a). Les deux outils passent par `check`, la commande de la CI.
