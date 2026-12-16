@@ -33,6 +33,8 @@ spotless {
 // analysent sans résolution de types : les règles qui ont besoin des types, comme ForbiddenMethodCall (R6),
 // n'y relèvent rien. On branche donc sur check les tâches avec résolution de types du code principal :
 // detektMain (module JVM), detektMainJvm et detektMainAndroid (module KMP, commonMain compris).
+// Pour Wasm, detekt n'a pas de tâche typée : wasmJsMain et webMain gardent leur tâche par jeu de sources,
+// sans types (ADR-001 §8).
 tasks.named("check") {
     dependsOn(tasks.matching { it.name in TYPED_DETEKT_TASKS })
 }
@@ -42,4 +44,5 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
     exclude { it.file.invariantSeparatorsPath.contains("/build/") }
 }
 
-val TYPED_DETEKT_TASKS = setOf("detektMain", "detektMainJvm", "detektMainAndroid")
+val TYPED_DETEKT_TASKS =
+    setOf("detektMain", "detektMainJvm", "detektMainAndroid", "detektWasmJsMainSourceSet", "detektWebMainSourceSet")

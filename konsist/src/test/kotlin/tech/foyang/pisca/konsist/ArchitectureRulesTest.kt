@@ -62,15 +62,18 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    fun `R12 - au plus une classe ou interface publique de premier niveau par fichier, hors sealed et leurs sous-types`() {
+    fun `R12 - au plus une classe, interface ou object public de premier niveau par fichier, hors sealed et leurs sous-types`() {
         val offenders =
-            production.files.mapNotNull { file ->
+            // Les fichiers générés (tokens.py) suivent le découpage de leur générateur, une famille de tokens par fichier.
+            production.files.filterNot { it.text.startsWith(GENERATED_HEADER) }.mapNotNull { file ->
                 val classes = file.classes(includeNested = false).filter { it.hasPublicOrDefaultModifier }
                 val interfaces = file.interfaces(includeNested = false).filter { it.hasPublicOrDefaultModifier }
+                val objects = file.objects(includeNested = false).filter { it.hasPublicOrDefaultModifier && !it.hasCompanionModifier }
                 val sealed = (classes.filter { it.hasSealedModifier }.map { it.name } + interfaces.filter { it.hasSealedModifier }.map { it.name }).toSet()
                 val concepts =
                     classes.filterNot { it.hasSealedModifier || it.parents().any { p -> p.name in sealed } }.map { it.name } +
                         interfaces.filterNot { it.hasSealedModifier }.map { it.name } +
+                        objects.filterNot { it.parents().any { p -> p.name in sealed } }.map { it.name } +
                         sealed
                 if (concepts.size > 1) "${file.path} : ${concepts.joinToString()}" else null
             }
@@ -86,3 +89,5 @@ class ArchitectureRulesTest {
 }
 
 private const val BACKSLASH = "\\"
+
+private const val GENERATED_HEADER = "// GÉNÉRÉ par"
