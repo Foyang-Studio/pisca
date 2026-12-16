@@ -64,8 +64,9 @@ class ArchitectureRulesTest {
     @Test
     fun `R12 - au plus une classe, interface ou object public de premier niveau par fichier, hors sealed et leurs sous-types`() {
         val offenders =
-            // Les fichiers générés (tokens.py) suivent le découpage de leur générateur, une famille de tokens par fichier.
-            production.files.filterNot { it.text.startsWith(GENERATED_HEADER) }.mapNotNull { file ->
+            // Les tokens générés (tokens.py) suivent le découpage de leur générateur, une famille par fichier.
+            // L'exemption tient au chemin, comme pour R4 : un en-tête « GÉNÉRÉ » se copie partout.
+            production.files.filterNot { it.path.replace(BACKSLASH, "/").contains(GENERATED_TOKENS) }.mapNotNull { file ->
                 val classes = file.classes(includeNested = false).filter { it.hasPublicOrDefaultModifier }
                 val interfaces = file.interfaces(includeNested = false).filter { it.hasPublicOrDefaultModifier }
                 val objects = file.objects(includeNested = false).filter { it.hasPublicOrDefaultModifier && !it.hasCompanionModifier }
@@ -89,5 +90,3 @@ class ArchitectureRulesTest {
 }
 
 private const val BACKSLASH = "\\"
-
-private const val GENERATED_HEADER = "// GÉNÉRÉ par"

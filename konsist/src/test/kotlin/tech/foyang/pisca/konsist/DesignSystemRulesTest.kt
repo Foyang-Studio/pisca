@@ -121,7 +121,6 @@ class DesignSystemRulesTest {
         const val DESIGN_SYSTEM = "/core/designsystem/src/"
         /** Le générateur OKLCH : il calcule les couleurs (tons 0 et 100 = noir et blanc), il n'en choisit aucune. */
         const val COLOR_GENERATOR = "/core/designsystem/src/commonMain/kotlin/tech/foyang/pisca/core/designsystem/color/"
-        const val GENERATED_TOKENS = "/core/designsystem/src/commonMain/kotlin/tech/foyang/pisca/core/designsystem/tokens/"
         const val BACKSLASH = "\\"
         val BLOCK_COMMENT = Regex("""/\*[\s\S]*?\*/""")
         val LINE_COMMENT = Regex("""//[^\n]*""")

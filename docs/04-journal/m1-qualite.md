@@ -16,8 +16,15 @@
 | R12 | `tests.md` citait une garde Konsist (« au plus une classe ou interface publique de premier niveau par fichier, hors `sealed` »). **Elle n'existait pas.** Et `MatchingDeclarationName` ne voit rien quand un fichier a deux classes. La garde est écrite dans `ArchitectureRulesTest`, et `main` la passe sans exception |
 | Wasm (correction de la Revue) | Les tâches typées ne couvrent que JVM et Android : sans autre réglage, `wasmJsMain` n'était plus analysé (un `catch` vide y passait). `check` dépend aussi de `detektWasmJsMainSourceSet` et `detektWebMainSourceSet`, sans types : les règles typées ne s'appliquent pas au code Wasm (ADR-001 §8). En M6, R6 y reste tenue par Konsist |
 | `webApp` | N'applique pas detekt (ni `pisca.quality`) : à brancher en M6, quand le module aura du code (décision de la coordination) |
-| R12 et les `object` | Décision de la coordination : un `object` public est un concept ; les `companion object` ne comptent pas. Sur `main`, deux fichiers dépassaient : `PiscaDatabase.kt` (`PiscaDatabaseConstructor` déplacé dans son propre fichier) et `DimensionTokens.kt`, généré par `tokens.py` (une famille de tokens par fichier). Les fichiers qui portent l'en-tête « // GÉNÉRÉ par » sont exemptés, comme pour R4. Violation volontaire (`Pond` et `object Ponds` dans un fichier) : FAILED |
+| R12 et les `object` | Décision de la coordination : un `object` public est un concept ; les `companion object` ne comptent pas. Sur `main`, deux fichiers dépassaient : `PiscaDatabase.kt` (`PiscaDatabaseConstructor` déplacé dans son propre fichier) et `DimensionTokens.kt`, généré par `tokens.py` (une famille de tokens par fichier). Les fichiers qui portaient l'en-tête « // GÉNÉRÉ par » étaient exemptés. Exemption corrigée ensuite (§1.1). Violation volontaire (`Pond` et `object Ponds` dans un fichier) : FAILED |
 | Documents | ADR-001 : ligne de detekt au §3.3 et avenant daté au §8. `tests.md` : lignes de R6 et R12, et paragraphe « Pourquoi Konsist » |
+
+### 1.1 Exemption R12 des fichiers générés (PR m1-r12-generes)
+
+La Revue l'a contournée : la garde écartait tout fichier dont le texte commence par « // GÉNÉRÉ par ». Un faux en-tête dans `core:model`, sur un fichier de deux classes publiques, passait le contrôle.
+
+- **R12 exempte par chemin**, le même que R4 : le dossier `tokens/` de `core:designsystem`. La constante `GENERATED_TOKENS` est partagée par les deux gardes (`GeneratedTokens.kt`).
+- **Le job « Packs et tokens » refuse un fichier en trop.** `tokens_kotlin.py` compare les fichiers de ses dossiers de sortie à la liste de ce qu'il écrit. Un fichier qu'il n'écrit pas fait échouer `tokens.py`, donc le job. Sans cela, un fichier écrit à la main dans `tokens/` échapperait à R4 et à R12.
 
 ## 2. Preuves
 
@@ -52,6 +59,6 @@ Une violation par commit, retirée au commit suivant. La commande de la CI n'a p
 
 ## 4. Non vérifié à ce stade
 
-- **Le contenu des 21 erreurs** de la tâche de baseline Android de `core:designsystem`. Seules les 6 de `detektMainJvm` ont été lues. La même cause est probable, mais non vérifiée.
+- **La composition exacte des 21 erreurs** de la tâche de baseline de `core:designsystem`. La tâche de `check`, `detektMainAndroid`, en signale 6, toutes des paires `expect`/`actual` (lues le 2026-12-16), comme `detektMainJvm`. La tâche de baseline n'applique pas l'exclusion de `/build/` : elle lit aussi le code généré des ressources Compose, ce qui ajoute des erreurs. Elle n'a pas été relancée, pour ne pas réécrire la baseline.
 - **Valeurs littérales non relevées.** La configuration par défaut de `MagicNumber` n'a pas relevé `42` ni `300` dans des variables locales. R4 (durées) est tenue par Konsist.
 - **La 2.0.0-alpha.7 est une préversion.** Une fausse remarque pourrait casser le build. Si cela arrive, elle va dans la baseline avec son motif, consigné dans l'ADR-001 §8.
