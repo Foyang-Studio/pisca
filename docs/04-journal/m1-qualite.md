@@ -43,6 +43,8 @@ Une violation par commit, retirée au commit suivant. La commande de la CI n'a p
 | `f7b7dc5` | `Thread.sleep(10)`, par une constante nommée pour isoler R6 | 49682761524 | failure : `desktopApp:detektMain`, `[ForbiddenMethodCall]` « R6 : jamais de Thread.sleep » |
 | `d0848c8` | deux classes publiques dans un fichier | 49683238938 | failure : Konsist R12 |
 | `02ced42` | aucune, arbre propre | 49683786134 | success |
+| `312e422` | `catch` vide dans `wasmJsMain` de `core:designsystem` (correction de la Revue) | 49688521897 | failure : `detektWasmJsMainSourceSet`, `[EmptyCatchBlock]` et `[SwallowedException]` |
+| `b7b6052` | aucune, arbre propre | 49689283185 | success |
 
 ## 3. « N compiler errors found during analysis »
 
