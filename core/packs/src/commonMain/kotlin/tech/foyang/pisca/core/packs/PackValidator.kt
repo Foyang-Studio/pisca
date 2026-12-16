@@ -28,39 +28,48 @@ public object PackValidator {
 
     public fun validate(pack: JsonObject): List<String> =
         buildList {
-            val type = pack.text("packType")
-            if (type == null || PackType.of(type) == null) add("packType inconnu : $type")
-            if (pack.text("id").isNullOrBlank()) add("id absent")
-            if (pack.text("version")?.let(SEMVER::matches) != true) add("version hors SemVer : ${pack.text("version")}")
-            val schema = (pack["schemaVersion"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
-            if (schema == null || schema !in SUPPORTED_SCHEMAS) add("schemaVersion $schema non lu par cette version de l'app")
-
             val sources = pack["sources"] as? JsonObject ?: JsonObject(emptyMap())
-            sources.forEach { (key, source) ->
-                if ((source as? JsonObject)?.text("sourceGrade") !in GRADES) add("sources.$key : sourceGrade absent ou inconnu")
-            }
+            envelope(pack)
+            grades(sources)
             walk(pack, "") { path, node ->
-                if (path.startsWith("sources")) return@walk
-                node.text("source")?.let { source ->
-                    val key = source.split(SOURCE_KEY, limit = 2).first()
-                    if (key !in sources && DOCUMENT_SOURCES.none(key::startsWith)) add("$path : source « $source » absente de sources")
-                }
-                if (!isValueObject(node)) return@walk
-                when (node.text("status")) {
-                    "HYPOTHESIS" -> {
-                        if (node.flag("editable") != true ||
-                            "confidence" !in node
-                        ) {
-                            add("$path : HYPOTHÈSE sans editable:true ou sans confidence")
-                        }
-                    }
-
-                    "INVARIANT" -> {
-                        if (node.flag("editable") != false) add("$path : INVARIANT modifiable")
-                    }
-                }
+                if (!path.startsWith("sources")) node(path, node, sources)
             }
         }
+
+    /** Type, identifiant, version SemVer et schéma que l'app sait lire. */
+    private fun MutableList<String>.envelope(pack: JsonObject) {
+        val type = pack.text("packType")
+        if (type == null || PackType.of(type) == null) add("packType inconnu : $type")
+        if (pack.text("id").isNullOrBlank()) add("id absent")
+        if (pack.text("version")?.let(SEMVER::matches) != true) add("version hors SemVer : ${pack.text("version")}")
+        val schema = (pack["schemaVersion"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+        if (schema == null || schema !in SUPPORTED_SCHEMAS) add("schemaVersion $schema non lu par cette version de l'app")
+    }
+
+    /** Chaque entrée de `sources` a un grade connu. */
+    private fun MutableList<String>.grades(sources: JsonObject) {
+        sources.forEach { (key, source) ->
+            if ((source as? JsonObject)?.text("sourceGrade") !in GRADES) add("sources.$key : sourceGrade absent ou inconnu")
+        }
+    }
+
+    /** Un nœud du pack : sa source citée existe ; s'il est un objet valeur, son statut est respecté. */
+    private fun MutableList<String>.node(
+        path: String,
+        node: JsonObject,
+        sources: JsonObject,
+    ) {
+        node.text("source")?.let { source ->
+            val key = source.split(SOURCE_KEY, limit = 2).first()
+            if (key !in sources && DOCUMENT_SOURCES.none(key::startsWith)) add("$path : source « $source » absente de sources")
+        }
+        if (!isValueObject(node)) return
+        val editable = node.flag("editable")
+        when (node.text("status")) {
+            "HYPOTHESIS" -> if (editable != true || "confidence" !in node) add("$path : HYPOTHÈSE sans editable:true ou sans confidence")
+            "INVARIANT" -> if (editable != false) add("$path : INVARIANT modifiable")
+        }
+    }
 
     private fun isValueObject(node: JsonObject): Boolean = node.text("status") in STATUSES && ("value" in node || "terms" in node)
 
